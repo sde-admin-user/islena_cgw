@@ -1,10 +1,12 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar color="any">
+<ion-header mode="ios"  >
+  <ion-toolbar mode="md"  >
+    <ion-button slot="start" (click)="cerrarModal()" fill="clear">
+      <ion-icon  size="large" slot="icon-only" name="arrow-back"></ion-icon>
+    </ion-button>
     <ion-title>Perfil Usuario</ion-title>
- 
- 
   </ion-toolbar>
 </ion-header>
+
 
 <ion-content class="ion-padding">
 
@@ -16,32 +18,31 @@
   </ion-avatar>
  
 </ion-list-header>
-<ion-item>
-  <ion-label>Nombre</ion-label>
-  <ion-label>{{usuariosService.usuario.nombre}} {{usuariosService.usuario.apellido}}</ion-label>
-</ion-item>
  
-<ion-item>
-  <ion-label>Usuario</ion-label>
-  <ion-label>{{usuariosService.usuario.usuario}}</ion-label>
-</ion-item>
-<ion-item>
-  <ion-label>Correo</ion-label>
-  <ion-label>{{usuariosService.usuario.correo}}</ion-label>
-</ion-item>
-<ion-item>
-  <ion-label>Estado</ion-label>
-  <ion-label><ion-badge color="warning" mode="ios">{{usuariosService.usuario.estatus ? 'Activo' : 'Inactivo'}}</ion-badge></ion-label>
-</ion-item>
-
+<ion-grid >
+  <ion-row>
+    <ion-col size="6">
+      <ion-label class="label">Nombre</ion-label>
+      <ion-input readonly class="input" type="text" value="{{usuariosService.usuario.nombre}}"></ion-input>
+    </ion-col>
+    <ion-col size="6">
+      <ion-label class="label">Apellido</ion-label>
+      <ion-input readonly class="input" type="text" value="{{usuariosService.usuario.apellido}}"></ion-input>
+    </ion-col>
+    <ion-col size="6">
+      <ion-label class="label">Usuario</ion-label>
+      <ion-input readonly class="input" type="text" value="{{usuariosService.usuario.usuario}}"></ion-input>
+    </ion-col>
+    <ion-col size="6">
+      <ion-label class="label">Correo</ion-label>
+      <ion-input readonly class="input" type="text" value="{{usuariosService.usuario.correo}}"></ion-input>
+    </ion-col>
+  </ion-row>
+</ion-grid>
+ 
+ 
+ 
 
   </ion-list>
 </ion-content>
  
-
- <ion-footer      class="ion-no-border ion-padding"  >
-  <ion-toolbar>
-    <app-button  (click)="cerrarModal()"   label="CERRAR PERFIL"></app-button>
- 
-  </ion-toolbar>
- </ion-footer>

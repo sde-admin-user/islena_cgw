@@ -8,7 +8,7 @@ export const environment = {
   preURL: 'https://sde1.sderp.site/',
   TestURL: '_test',
   preURL2:'https://api_isa',
-  postURL: 'api-coris-control-viaticos/api/',
+  postURL: 'coris/pruebas/apis/control_viaticos/api/',
   prdMode: true,
   
   // APIS
@@ -166,6 +166,15 @@ deleteAprobador:'delete/aprobador?id=',
 
 anticipoCompaniaMonedaEstadoRangoFecha:'get/anticipo/compania/moneda/estado/rango/fecha?compania=',
 solitudesCompaniaMonedaEstadoRangoFecha:'get/solicitudes/compania/moneda/estado/rango/fecha?compania=',
+
+// new
+getLiquidacionSinAnticipos:'get/liquidacion/sin/anticipo',
+postLiquidacionSinAnticipo:'post/liquidacion/sin/anticipo',
+putLiquidacionSinAnticipo:'put/liquidacion/sin/anticipo?id=',
+getLiquidacionSinAnticipo:'get/liquidacion/sin/anticipo?id=',
+
+// get gastos lineas
+getGastosSinAnticipoLinea:'get/gastos/sin/anticipo/linea?id=',
  
 };
 

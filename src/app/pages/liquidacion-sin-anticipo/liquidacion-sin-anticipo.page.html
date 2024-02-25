@@ -1,129 +1,122 @@
-<ion-header class="ion-no-border" >
-  <ion-toolbar>
-    <ion-button (click)="cerrarModal()"   fill="clear"  slot="start">
-     <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+<ion-header mode="ios">
+  <ion-toolbar mode="md" >
+    <ion-button (click)="regresar()" fill="clear" slot="start"  size="medium">
+      <ion-icon color="dark" slot="icon-only" name="chevron-back-outline"></ion-icon>
     </ion-button>
-    <h5 style="margin-right: 1rem;" slot="end"><strong>CIERRE CONTABLE</strong></h5>
-
-
+ 
+    <ion-title>Liquidacion Sin Anticipo {{gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA}} # {{gastosSinAnticipoService.liquidacionAnticipo.id}}
+    </ion-title>
+ 
+ 
+   
   </ion-toolbar>
-
 </ion-header>
-<ion-content>
- 
-  <ion-list *ngIf="gastosSinAnticipo.length > 0">
- 
-    <h5 style="margin-left: 1rem;"><strong>GASTOS USUARIOS</strong></h5>
-    <ion-item lines="full"  >
-      <ion-grid >
-        <ion-row>
-          <ion-col size="2">
-            <ion-label><strong>
-            Referencia
-            </strong></ion-label>
-                  </ion-col>
-          <ion-col size="2">
-    <ion-label><strong>
-      Usuario
-    </strong></ion-label>
-          </ion-col>
-          <ion-col size="4">
-    <ion-label><strong>
-      Fecha
-    </strong></ion-label>
-          </ion-col>
-    
-          <ion-col size="2">
-          <ion-label><strong>
-            Monto
-          </strong></ion-label>
-          </ion-col>
-          <ion-col size="2">
-            <ion-label><strong>
-              Descripcion
-            </strong></ion-label>
-            </ion-col>
-     
-        </ion-row>
-      </ion-grid>
-    </ion-item>
-  
-     <ion-item *ngFor="let usuario of gastosSinAnticipo">
-<ion-grid >
-  <ion-row *ngFor="let gasto of usuario.gastos">
-    <ion-col size="2">
-      {{gasto.referencia }}
-    </ion-col>
-    <ion-col size="2">
-      <ion-label> {{usuario.usuario}}</ion-label>
-            </ion-col>
- 
-    <ion-col size="4">
-<ion-label>  {{gasto.fechA_INICIAL | date }} /  {{gasto.fechA_FINAL | date }}</ion-label>
-    </ion-col>
-
-    <ion-col size="2">
-    <ion-label>  {{gasto.monto | colones : 2 : '.' : ',' :  gasto.moneda  }}</ion-label>
-    </ion-col>
-    <ion-col size="2">
-       {{gasto.descripcion}}
-    </ion-col>
- 
-  </ion-row>
-</ion-grid>
-     </ion-item>
-         
-
-   </ion-list>
-       <ion-list *ngIf="postAsiento">
-         
-        <h5 style="margin-left: 1rem;"><strong>LIQUIDACIÓN GASTOS SIN ANTICIPO</strong></h5>
-      <ion-item>
-     <ion-grid >
-      <ion-row>
-        <ion-col ><strong># Asiento</strong></ion-col>
-        <ion-col ><strong>CeCosto</strong></ion-col>
-        <ion-col><strong>CuConta</strong></ion-col>
-        <ion-col ><strong>Deb Total</strong></ion-col>
-        <ion-col ><strong>Cred Local</strong></ion-col>
-        <ion-col ><strong>Referencia</strong></ion-col>
-      </ion-row>
-     </ion-grid>
-      </ion-item>
-      <ion-item  >
-        <ion-grid >
-         <ion-row style="font-size: 14px;" class="ion-text-left">
-           <ion-col >
-            {{postAsiento.asiento}}
-  
-           </ion-col>
-           <ion-col >
-            {{postAsiento.centrO_COSTO   }}
-           </ion-col>
-           <ion-col >
-            {{postAsiento.cuentA_CONTABLE   }}
-           </ion-col>
-           <ion-col >
-            {{postAsiento.debitO_LOCAL  | colones : 2 : '.' : ',' :  '' }}
-           </ion-col>
-           <ion-col >
-            {{postAsiento.creditO_LOCAL  | colones : 2 : '.' : ',' :  '' }}
-           </ion-col>
-           <ion-col >
-            {{postAsiento.referencia}}
-           </ion-col>
-         </ion-row>
-        </ion-grid>
-         </ion-item>
-         
-    
-       </ion-list>
-       
-</ion-content>
-<ion-footer      class="ion-no-border ion-padding">
-  <ion-toolbar>
-    <ion-button (click)="liquidar()"  expand="block" fill="solid" color="dark">
- Liquidar Anticipo
-      </ion-button>
+<ion-header mode="ios">
+  <ion-toolbar mode="md" >
+    <ion-title >Desgloce Anticipo</ion-title>
+    <ion-label slot="end" style="margin-right: 20px" ><strong>Fuente</strong></ion-label>
+    <ion-select slot="end" mode="ios" (ionChange)="fuenteChange($event)"   value="CG"  placeholder="">
+      <ion-select-option value="CB">CB</ion-select-option>
+      <ion-select-option value="CG">CG</ion-select-option>
+    </ion-select>
+  <ion-label slot="end"  style="margin-right: 20px">Todos</ion-label>
+  <ion-checkbox slot="end"  (ionChange)="todos($event)" style="margin-right: 40px"></ion-checkbox>
   </ion-toolbar>
- </ion-footer>
+</ion-header>
+<ion-content class="ion-padding">
+
+ 
+
+ 
+
+ 
+  <table class="customers">
+    <thead>
+      <tr>
+        <th>Centro de Costo</th>
+        <th>Cuenta Contable</th>
+        <th>Fuente</th>
+        <th>Referencia</th>
+        <th>Debito</th>
+        <th>Credito</th>
+        <th></th>
+        <!-- Agregar más columnas según sea necesario -->
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Aquí puedes usar *ngFor para iterar sobre los datos y llenar las filas -->
+      <tr *ngFor="let diario of paginatedData">
+        <td style="width:200px;">
+          {{diario.centrO_COSTO   }}
+
+        </td>
+        <td style="width:200px;">  
+ 
+          {{diario.cuentA_CONTABLE   }}
+        
+        </td>
+        <td>{{diario.fuente   }}</td>
+        <td>{{diario.referencia  | lowercase  }}</td>
+        <td>     {{ diario.debitO_LOCAL   | colones : 2 : '.' : ',' :   gastosSinAnticipoService.liquidacionAnticipo.moneda }} </td>
+        <td>    {{ diario.creditO_LOCAL   | colones : 2 : '.' : ',' :   gastosSinAnticipoService.liquidacionAnticipo.moneda }}</td>
+        <!-- Agregar más celdas según sea necesario -->
+        <td></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="7">
+          <div class="foot">
+            <ion-label>Total {{ data.length }}</ion-label>
+            <div class="tfoot">
+              <!-- Your existing code for pagination goes here -->
+              <ion-button size="small" fill="clear" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1" class="left">
+                <ion-icon name="chevron-back-outline"></ion-icon>
+              </ion-button>
+              <ion-label>{{ currentPage }} of {{ totalPages }}</ion-label>
+              <ion-button size="small" fill="clear" [disabled]="currentPage === totalPages" (click)="currentPage = currentPage + 1" class="right">
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </tfoot>
+    <tfoot>
+      <tr>
+        <td colspan="4"><strong>Total Gastos</strong></td>
+        <td colspan="1"><strong> Débitos</strong></td>
+        <td colspan="1"> <strong> Créditos</strong></td>
+        <td colspan="1"><strong>Saldos</strong></td>
+         
+        <!-- Agregar más celdas según sea necesario -->
+      </tr>
+      <tr>
+        <td colspan="4"><strong>{{total   | colones : 2 : '.' : ',' :   gastosSinAnticipoService.liquidacionAnticipo.moneda }}</strong></td>
+        <td colspan="1"><strong>{{ totalDebito | colones : 2 : '.' : ',' :   gastosSinAnticipoService.liquidacionAnticipo.moneda}}</strong></td>
+        <td colspan="1"> <strong>{{ totalCredito | colones : 2 : '.' : ',' :   gastosSinAnticipoService.liquidacionAnticipo.moneda }}</strong></td>
+        <td colspan="1"><strong>{{ totalDebito - totalDebito  | colones : 2 : '.' : ',' :   gastosSinAnticipoService.liquidacionAnticipo.moneda }}</strong></td>
+      </tr>
+    </tfoot>
+    <tfoot >
+      <tr>
+        <td colspan="4"><strong>   </strong></td>
+        <td colspan="3">
+          <ion-button (click)="liquidar()"   expand="block" fill="solid" color="success" shape="round">
+            Liquidar Gastos Sin Anticipo
+          </ion-button>
+        </td>
+
+        <!-- Agregar más celdas según sea necesario -->
+      </tr>
+    </tfoot>
+  </table>
+
+
+
+
+
+ 
+        
+</ion-content>
+ 

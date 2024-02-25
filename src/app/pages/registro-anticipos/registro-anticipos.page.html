@@ -53,7 +53,7 @@
             <ion-label  class="label">Moneda</ion-label>
             <ion-select placeholder="seleccionar una opcion"  class=select  name="moneda"   [(ngModel)]="adelantoViatico.moneda" >
               <ion-select-option value="₡">₡</ion-select-option>
-              <ion-select-option value=":'$',">$</ion-select-option>
+              <ion-select-option value="$">$</ion-select-option>
             </ion-select>
             
           </ion-col>
@@ -165,7 +165,7 @@
 <h5><strong>Total</strong></h5>
         </td>
         <td  >
-       <h5><strong>   {{adelantoViatico.monto | colones}}</strong></h5>
+       <h5><strong>   {{adelantoViatico.monto | colones : 2 : '.' : ',' : adelantoViatico.moneda }}</strong></h5>
         </td>
         <td colspan="1">
 

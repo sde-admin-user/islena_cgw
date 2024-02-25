@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { NgForm } from '@angular/forms';
-import { ModalController } from '@ionic/angular';
+import { AlertController, ModalController } from '@ionic/angular';
 import { GastoSinAnticipo } from 'src/app/models/gastoSinAnticipo';
 import { Notificaciones } from 'src/app/models/notificaciones';
 import { TiposGastos } from 'src/app/models/tiposGastos';
@@ -9,6 +9,7 @@ import { GastosSinAnticipoService } from 'src/app/services/gastos-sin-anticipo.s
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 import { VisorArchivosPage } from '../visor-archivos/visor-archivos.page';
+import { CentroCostosPage } from '../centro-costos/centro-costos.page';
 
 @Component({
   selector: 'app-editar-gasto-sin-anticipo',
@@ -46,7 +47,8 @@ export class EditarGastoSinAnticipoPage implements OnInit {
  public gastosSinAnticipoService:GastosSinAnticipoService ,
  public alertasService:AlertasService,
  public notificacionesService:NotificacionesService,
- public modalCtrl:ModalController  
+ public modalCtrl:ModalController  ,
+ public alertCtrl:AlertController
   ) { }
 
   ngOnInit() {
@@ -62,6 +64,63 @@ export class EditarGastoSinAnticipoPage implements OnInit {
   estadoGasto(fRegistroGasto){
     
   }
+
+  async ActualizarCentroCosto() {
+ console.log(this.nuevoGasto, 'gastooo')
+    const alert = await this.alertCtrl.create({
+      header: 'Actualizar Centro Costo',
+      mode: 'ios',
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+          handler: () => {
+             
+          },
+        },
+        {
+          text: 'Confirmar',
+          role: 'confirm',
+          handler: (data) => {
+            this.nuevoGasto.centrO_COSTOS = data[0];
+            
+          },
+        },
+      ],
+      inputs: [
+        {
+          placeholder: 'Centro Costo',
+        }
+      ],
+    });
+  
+    await alert.present();
+  }
+
+  async ActualizarCuentaContable() {
+    console.log(this.nuevoGasto, 'gastooo')
+    this.isOpen = true;
+
+    const modal = await this.modalCtrl.create({
+      component: CentroCostosPage,
+      cssClass: 'medium-modal',
+      mode: 'ios',
+      componentProps: {
+        compania: this.gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA, 
+      }
+    });
+
+    if (this.isOpen) {
+      modal.present();
+      const { data } = await modal.onWillDismiss();
+      this.isOpen = false;
+      if (data != undefined) {
+        this.nuevoGasto.cuentA_COSTOS = data.cuenta
+        console.log(data, 'data')
+      }
+    }
+  }
+
   actualizarGasto(ngForm:NgForm){
     this.alertasService.presentaLoading('Guardando cambios...')
     this.nuevoGasto.estatus = ngForm.value.estatus;

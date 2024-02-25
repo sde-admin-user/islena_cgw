@@ -66,13 +66,13 @@ export class ControlUsuariosPage {
   cargarDatos() {
     this.alertasService.presentaLoading('Cargando datos...');
     this.usuariosService.syncGetUsuariosToPromise().then(
-      (res) => {
-        this.alertasService.loadingDissmiss();
+     async  (res) => {
+        await   this.alertasService.loadingDissmiss();
         this.temp = [...res];
         this.data = res;
       },
-      (error) => {
-        this.alertasService.loadingDissmiss();
+    async  (error) => {
+      await   this.alertasService.loadingDissmiss();
         this.alertasService.message('D1', 'Error cargando usuarios...');
       }
     );
@@ -253,12 +253,12 @@ export class ControlUsuariosPage {
                 this.centroCostosService.syncDeleteUsuarioCentroCostoToPromise(
                   usuario.usuario
                 ).then(
-                  (resp) => {
-                    this.alertasService.loadingDissmiss();
+                 async  (resp) => {
+                    await   this.alertasService.loadingDissmiss();
                     this.cargarDatos();
                   },
-                  (error) => {
-                    this.alertasService.loadingDissmiss();
+                 async  (error) => {
+                    await    this.alertasService.loadingDissmiss();
                     this.alertasService.message(
                       'D1',
                       'Lo sentimos algo salio mal...'
@@ -266,8 +266,8 @@ export class ControlUsuariosPage {
                   }
                 );
               },
-              (error) => {
-                this.alertasService.loadingDissmiss();
+             async  (error) => {
+                await  this.alertasService.loadingDissmiss();
                 this.alertasService.message(
                   'D1',
                   'Lo sentimos algo salio mal...'

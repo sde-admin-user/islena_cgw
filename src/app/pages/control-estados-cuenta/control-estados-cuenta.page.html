@@ -1,32 +1,46 @@
-<app-menu-button [mostrarUsuario]="true"></app-menu-button>
  
-<ion-content class="ion-padding">
-  <ion-grid >
-    <ion-row>
-      <ion-col size="4">
-    <h3>Estados De Cuenta</h3>
-      </ion-col>
-      <ion-col size="8" class="search-box">
-<ion-item  >
-  <ion-icon slot="start" name="search"></ion-icon>
-<ion-input (ionInput)="updateFilter($event)" type="text" placeholder="Buscar {{filtro.nombre}}"></ion-input>
-</ion-item>
+
+<app-encabezado  ></app-encabezado>
+
+
+
+<ion-content  class="ion-padding">
+ 
+  <table class="custom-table">
+    <thead>
+
+      <tr>
+        <th colspan="6" class="header-th">
+          <ion-grid  class="header-grid">
+            <ion-row>
+              <ion-col size="4"  >
+                 
+     <ion-title>Control Estados De Cuenta</ion-title>
+              </ion-col>
+              <ion-col size="8" class="search-box">
+        <ion-item  >
+          <ion-icon slot="start" name="search"></ion-icon>
+        <ion-input (ionInput)="updateFilter($event,filtro)" type="text" placeholder="Buscar {{filtro.nombre}}"></ion-input>
+        </ion-item>
         <span class="fab-buttons">
           <ion-button color="dark"    *ngIf="usuariosService.moduloAcceso.r"    (click)="filtrarData()"    >
             <ion-icon slot="start" color="light" slot="start" name="options"></ion-icon>
             <ion-label color="light">Filtrar</ion-label>
                </ion-button>
- 
+      <ion-button    *ngIf="usuariosService.moduloAcceso.c"    (click)="crearDepartamento()"    >
+   <ion-icon slot="start" color="light" slot="start" name="add"></ion-icon>
+   <ion-label color="light">Agregar</ion-label>
+      </ion-button>
       <ion-button color="secondary"    *ngIf="usuariosService.moduloAcceso.c"    (click)="descargarDatos()"    >
         <ion-icon slot="start" color="light" slot="start" name="download"></ion-icon>
         <ion-label color="light">Exportar</ion-label>
            </ion-button>
         </span>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
-  <table class="custom-table">
-    <thead>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </th>
+      </tr>
       <tr>
         <th>
           <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
@@ -56,12 +70,16 @@
         <td>{{ item.usuario}}</td>
         <td>{{ item.fecha  | date }}</td>
         <td>{{ item.monto | colones }}</td>
-        <td class="last-column">
-          <ion-button color="warning" size="small"  *ngIf="usuariosService.moduloAcceso.c"   (click)="descargarEstadoDeCuenta(item)">
-            <ion-icon  slot="start"   name="document-outline"></ion-icon>
-            <ion-label  >PDF</ion-label>
-          </ion-button>
    
+        <td class="last-column">
+          <ion-button fill="clear" *ngIf="usuariosService.moduloAcceso.u"  (click)="editarElemento(item)">
+            <ion-icon color="warning" slot="start" name="create"></ion-icon>
+            <ion-label color="warning">Editar</ion-label>
+          </ion-button>
+          <ion-button *ngIf="usuariosService.moduloAcceso.d"  fill="clear" (click)="borrarElemento(item)">
+            <ion-icon color="danger" slot="start" name="trash"></ion-icon>
+            <ion-label color="danger">Eliminar</ion-label>
+          </ion-button>
         </td>
       </tr>
     </tbody>
@@ -85,5 +103,6 @@
       </tr>
     </tfoot>
   </table>
-</ion-content>
-<app-pie-pagina></app-pie-pagina>
+   
+  </ion-content>
+  <app-pie-pagina></app-pie-pagina>

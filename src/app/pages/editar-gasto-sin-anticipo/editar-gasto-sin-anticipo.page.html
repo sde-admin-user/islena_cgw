@@ -20,7 +20,7 @@
     <ion-grid >
       <ion-row>
         <ion-col size="6">
-        <app-select [readonly]="nuevoGasto.estatus == 'RA' ? false : true" name="estatus"  (ionChange)="estadoGasto(fRegistroGasto)" ngModel="{{nuevoGasto.estatus}}" label="Estatus" [data]="estatus">
+        <app-select [readonly]="nuevoGasto.estatus != 'A' ? false : true" name="estatus"  (ionChange)="estadoGasto(fRegistroGasto)" ngModel="{{nuevoGasto.estatus}}" label="Estatus" [data]="estatus">
 
         </app-select>
  
@@ -29,8 +29,17 @@
           <app-input [readonly]="true"   name="fecha" type="text" label="Fecha" ngModel="{{nuevoGasto.fecha | date}}"></app-input>
  
         </ion-col>
+  
         <ion-col size="6">
           <app-input  [readonly]="true"  name="tipoGasto" type="text"   label="Tipo Gasto" ngModel="{{tipoGasto.descripcion }}"></app-input>
+ 
+        </ion-col>
+        <ion-col size="6">
+          <app-input (click)="ActualizarCentroCosto()" [readonly]="true"  name="centrO_COSTOS" type="text"   label="Centro Costo" ngModel="{{nuevoGasto.centrO_COSTOS }}"></app-input>
+ 
+        </ion-col>
+        <ion-col size="6">
+          <app-input (click)="ActualizarCuentaContable()"  [readonly]="true"  name="cuentA_COSTOS" type="text"   label="Cuenta Gastos" ngModel="{{nuevoGasto.cuentA_COSTOS }}"></app-input>
  
         </ion-col>
         <ion-col size="6">
@@ -64,7 +73,7 @@
         <ion-col size="6"   *ngIf="nuevoGasto.adjunto">
           <app-input   (click)="mostrarArchivo(nuevoGasto.adjunto)" name="adjunto" type="text" label="Adjunto" ngModel="{{nuevoGasto.adjunto}}"></app-input>
         </ion-col>
-        <ion-col size="12" *ngIf="nuevoGasto.estatus == 'RA'">
+        <ion-col size="12" *ngIf="nuevoGasto.estatus != 'A'">
           <app-button label="Actualizar"></app-button>
         </ion-col>
         

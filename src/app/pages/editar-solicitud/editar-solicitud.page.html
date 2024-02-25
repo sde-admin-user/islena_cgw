@@ -1,114 +1,135 @@
- 
-<ion-header mode="ios" class="ion-no-border">
+<ion-header mode="ios">
   <ion-toolbar mode="md">
-   <ion-button slot="start" (click)="regresar()" fill="clear">
-    <ion-icon  size="large" slot="icon-only" name="arrow-back"></ion-icon>
-   </ion-button>
-   <ion-title>Gestionar Solicitud</ion-title>
- 
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon size="large" slot="icon-only" name="arrow-back"></ion-icon>
+    </ion-button>
+    <ion-title>Solicitud Anticipo</ion-title>
   </ion-toolbar>
-  
- </ion-header>
- <ion-content class="ion-padding" *ngIf="solicitud">
-  
-   <form id="form" (ngSubmit)="actualziarGasto(fRegistroGasto)" #fRegistroGasto="ngForm">
-
-
-    <ion-grid >
+</ion-header>
+<ion-content class="ion-padding" *ngIf="solicitud">
+  <form
+    id="form"
+    (ngSubmit)="actualziarGasto(fRegistroGasto)"
+    #fRegistroGasto="ngForm"
+  >
+    <ion-grid>
       <ion-row>
-        <ion-col size="6">
-          <app-select  [readonly]="readonly"  name="compania"  [data]="companias"  label="Compañia" ngModel="{{solicitud.coD_COMPANIA}}"></app-select>
-
-        </ion-col>
-        <ion-col size="6">
-          <app-select     name="estatus"  label="Estatus" [data]="[{id:'A',valor:'Aprobado'},{id:'R',valor:'Rechazado'},{id:'P',valor:'Pendiente'}]" ngModel="{{solicitud.estatus }}"></app-select>
-    
-        </ion-col>
- 
-        <ion-col size="6">
-          <app-input [readonly]="readonly"    name="fechaInicio" type="text" label="Fecha Inico" ngModel="{{solicitud.fechA_INICIO | date}}"></app-input>
-          
-        </ion-col>
-
-        <ion-col size="6">
-          <app-input [readonly]="readonly"   name="fechaFin" type="text" label="Fecha Fin" ngModel="{{solicitud.fechA_FIN | date}}"></app-input>
-          
-        </ion-col>
-
- 
-
         <ion-col size="12">
-          <app-input   name="descripcion" type="text" label="Descripcion" ngModel="{{solicitud.descripcion}}"></app-input>
- 
-          
+          <ion-label class="label">Descripcion</ion-label>
+          <ion-input
+          [readonly]="readonly"
+            class="input"
+            name="descripcion"
+            type="text"
+            [(ngModel)]="solicitud.descripcion"
+          ></ion-input>
         </ion-col>
 
         <ion-col size="6">
-          <app-select   [readonly]="readonly"   name="moneda"  label="Moneda" [data]="[{id:'₡',valor:'Colones'},{id:'$',valor:'Dolares'}]" ngModel="{{solicitud.moneda == '¢' ? '₡' : solicitud.moneda }}"></app-select>
-    
+          <ion-label class="label">Compañia</ion-label>
+          <ion-select
+            class="select"
+            [disabled]="readonly"
+            name="compania"
+            [(ngModel)]="solicitud.coD_COMPANIA"
+          >
+            <ion-select-option
+              *ngFor="let compania of companias"
+              [value]="compania.id"
+              >{{compania.valor}}</ion-select-option
+            >
+          </ion-select>
         </ion-col>
         <ion-col size="6">
-  
-          <app-input   [readonly]="readonly" name="montO_SOLICITADO" type="number" label="Monto" ngModel="{{solicitud.montO_SOLICITADO}}"></app-input>
-          
+          <ion-label class="label">Estatus</ion-label>
+          <ion-select
+            class="select"
+            [disabled]="solicitud.estatus == 'F' || solicitud.estatus == 'R' || solicitud.estatus == 'A' ? true : false"
+            name="estatus"
+            [(ngModel)]="estatus"
+          >
+            <ion-select-option
+              *ngFor="let estatus of estatuses"
+              [value]="estatus.id"
+              >{{estatus.valor}}</ion-select-option
+            >
+          </ion-select>
         </ion-col>
 
-
-        <ion-col size="12">
-  
-          <app-input    name="montO_APROBADO" type="number" label="Monto Aprobado" ngModel="{{solicitud.montO_APROBADO}}"></app-input>
-          
+        <ion-col size="6">
+          <ion-label class="label">Fecha Inico</ion-label>
+          <ion-input
+            class="input"
+            [readonly]="readonly"
+            name="fechaInicio"
+            type="text"
+            ngModel="{{solicitud.fechA_INICIO | date}}"
+          ></ion-input>
         </ion-col>
 
-        <ion-col size="12">
-  
-          <app-input     name="resolucion" type="text" label="Resolucion" ngModel="{{solicitud.resolucion}}"></app-input>
-          
+        <ion-col size="6">
+          <ion-label class="label">Fecha Fin</ion-label>
+          <ion-input
+            class="input"
+            [readonly]="readonly"
+            name="fechaFin"
+            type="text"
+            ngModel="{{solicitud.fechA_FIN | date}}"
+          ></ion-input>
         </ion-col>
 
-        <ion-col size="12"  >
-
-          <app-button label="Gestionar Solicitud"></app-button>
+        <ion-col size="6">
+          <ion-label class="label">Moneda</ion-label>
+          <ion-select
+            class="select"
+            [disabled]="readonly"
+            name="moneda"
+            [(ngModel)]="solicitud.moneda"
+          >
+            <ion-select-option
+              *ngFor="let moneda of monedas"
+              [value]="moneda.id"
+              >{{moneda.valor}}</ion-select-option
+            >
+          </ion-select>
+        </ion-col>
+        <ion-col size="6">
+          <ion-label class="label">Monto Solicitado</ion-label>
+          <ion-input
+            class="input"
+            [readonly]="readonly"
+            name="montO_SOLICITADO"
+            type="text"
+            ngModel="{{solicitud.montO_SOLICITADO | colones : 2 : '.' : ',' : solicitud.moneda }}"
+          ></ion-input>
         </ion-col>
 
-        
+        <ion-col size="6">
+          <ion-label class="label">Monto Aprobado</ion-label>
+          <ion-input
+            class="input"
+            name="montO_APROBADO"
+            type="number"
+            [(ngModel)]="solicitud.montO_APROBADO"
+          ></ion-input>
+        </ion-col>
 
-        
+        <ion-col size="6">
+          <ion-label class="label">Resolución</ion-label>
+          <ion-input
+            class="input"
+            name="resolucion"
+            type="text"
+            [(ngModel)]="solicitud.resolucion"
+          ></ion-input>
+        </ion-col>
+
+        <ion-col size="12" *ngIf="solicitud.estatus != 'A'">
+         <ion-button type="submit"   expand="block"  >
+          Editar Solicitud
+         </ion-button>
+        </ion-col>
       </ion-row>
     </ion-grid>
- 
-    
- 
- 
-     
- 
-  
-    
-  
- 
-    
- 
- 
-    
- 
-  
- 
-
- 
-
- 
- 
-  
- 
- 
- 
-    
-    
-     
-   </form>
- 
-   
- </ion-content>
- 
-  
-  
+  </form>
+</ion-content>

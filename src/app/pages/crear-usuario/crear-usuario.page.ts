@@ -23,6 +23,7 @@ interface data {
   styleUrls: ['./crear-usuario.page.scss'],
 })
 export class CrearUsuarioPage implements OnInit {
+  softland = false;
   usuarioSeleccionado:Boolean = false;
   usuarioConfirmado:Boolean = false;
   codCompania = null;
@@ -109,26 +110,28 @@ this.matriz = await this.retornarArreglo(matriz,'iD_MATRIZ_ACCESO','nombre');
  }
 
  async compania(form: NgForm) {
-  // this.adelantoViatico.coD_COMPANIA = $event.detail.value;
   console.log(form.value)
   this.departamentos = [];
   this.usuarios = [];
+
+  if(!this.softland) return
   this.alertasService.presentaLoading('Cargando departamentos..')
-  this.codCompania = form.value.coD_COMPANIA;
-  this.departamentoService.syncGetDepartamentosSofland(form.value.coD_COMPANIA).then((departamentos) => {
-    departamentos.forEach((dep, index) => {
+  this.departamentoService.syncGetDepartamentosSofland(this.codCompania).then((departamentos) => {
+    console.log(departamentos,'departamentos')
+    departamentos.forEach(async (dep, index) => {
       let departamento = {
-        id: form.value.coD_COMPANIA  == 'COOK' ? dep.departamentO1 : dep.departamento,
+        id: this.codCompania  == 'COOK' ? dep.departamentO1 : dep.departamento,
         valor: dep.descripcion,
       };
       this.departamentos.push(departamento);
       if (index == departamentos.length - 1) {
-        this.alertasService.loadingDissmiss();
+        await  this.alertasService.loadingDissmiss();
+        console.log(this.departamentos,'departamentos')
        
       }
     });
-  }, error =>{
-    this.alertasService.loadingDissmiss();
+  }, async (error) =>{
+    await   this.alertasService.loadingDissmiss();
     this.alertasService.message('D1', 'Lo sentimos algo salio mal');
   })
  
@@ -140,19 +143,17 @@ this.matriz = await this.retornarArreglo(matriz,'iD_MATRIZ_ACCESO','nombre');
  }
  async departamento(form: NgForm) {
   if(this.usuarioConfirmado)  return 
-  console.log(form.value)
   this.usuarios = [];
   this.alertasService.presentaLoading('Cargando usuarios..')
-  this.codDepartamento = form.value.departamento;
-  this.usuariosService.syncGetUsuariosSofland(form.value.coD_COMPANIA,form.value.departamento).then((usuarios) => {
+  this.usuariosService.syncGetUsuariosSofland(this.codCompania,this.codDepartamento).then(async (usuarios) => {
     this.usuarios = usuarios;
-    this.alertasService.loadingDissmiss();
+    await this.alertasService.loadingDissmiss();
     if(this.usuarios.length == 0){
       this.alertasService.message('D1', 'No hay usuarios en este departamento');
     }
     console.log(this.usuarios)
-  }, error =>{
-    this.alertasService.loadingDissmiss();
+  }, async (error) =>{
+    await  this.alertasService.loadingDissmiss();
     this.alertasService.message('D1', 'Lo sentimos algo salio mal');
   })
 
@@ -162,31 +163,23 @@ this.matriz = await this.retornarArreglo(matriz,'iD_MATRIZ_ACCESO','nombre');
   console.log($event)
   this.usuarioSeleccionado = true;
   let usuario =  this.usuarios.filter(usuario => usuario.identificacion == $event.detail.value)[0];
-this.usuarioSofland = usuario;
-  console.log(usuario,'usuario')
+ this.usuarioSofland = usuario;
+ this.centro.centrO_COSTO = usuario.centrO_COSTO;
+ this.usuario.usuario = this.usuarioSofland.identificacion;
+  this.usuario.nombre = this.usuarioSofland.nombre;
+  this.usuario.apellido = this.usuarioSofland.primeR_APELLIDO;
+
  }
- crearUsuario(form:NgForm){
-let data = form.value;
-if(!this.usuarioSeleccionado){
+ crearUsuario(){
+ 
+if(!this.usuarioSeleccionado &&  this.usuarioSofland){
   this.alertasService.message('D1', 'Seleciona un usuario para continuar!.')
   return
 }
-
-console.log(data,'data') 
-this.usuario.nombre = data.nombre;
-
-
-this.usuario.usuario = this.usuarioSofland.identificacion;
-this.usuario.nombre = this.usuarioSofland.nombrE_PILA;
-this.usuario.apellido = this.usuarioSofland.primeR_APELLIDO + ' ' + this.usuarioSofland.segundO_APELLIDO;
-this.usuario.correo = data.correo;
-this.usuario.clave = data.clave;
-this.usuario.telefono = data.telefono;
-this.centro.usuario = this.usuarioSofland.identificacion;
+this.centro.usuario = this.usuario.usuario;
 this.centro.coD_COMPANIA = this.codCompania;
-this.centro.centrO_COSTO = this.usuarioSofland.centrO_COSTO;
-if(!this.usuarioConfirmado) {
- // this.usuario.web = true; this.cd.detectChanges();
+ 
+if(!this.usuarioConfirmado && this.softland) {
     this.usuarioConfirmado = true;
     let indexD = this.departamentos.findIndex(departamento => departamento.id == this.codDepartamento);
     if(indexD >= 0){
@@ -197,17 +190,15 @@ if(!this.usuarioConfirmado) {
 
 }
 
-if(data.roles){
-  this.roles = data.roles
-}
+ 
 this.alertasService.presentaLoading('guardando cambios..')
-this.usuariosService.syncPostUsuarioToPromise(this.usuario).then((resp:Usuarios) =>{
-this.usuariosCentroCostoService.syncPostUsuarioCentroCostoToPromise(this.centro).then((resp:UsuarioCentroCosto) =>{
-  console.log('post user',resp)
+this.usuariosService.syncPostUsuarioToPromise(this.usuario).then((usuario:Usuarios) =>{
+this.usuariosCentroCostoService.syncPostUsuarioCentroCostoToPromise(this.centro).then( async (resp:UsuarioCentroCosto) =>{
+  console.log('post user',usuario)
   console.log('post roles',this.roles)
-  console.log('data', data)
-  if(!data.roles){
-    this.alertasService.loadingDissmiss();
+ 
+  if(this.roles.length == 0){
+    await  this.alertasService.loadingDissmiss();
     this.modalCtrl.dismiss(true);
     this.alertasService.message('D1', 'usuario Creado')
     return
@@ -216,14 +207,14 @@ this.roles.forEach(async (role, index) =>{
 let rod:UsuariosMatrizAcceso = {
   id:null,
   iD_ONE_MATRIZ_ACCESO: role,
-  iD_USUARIO: resp.id
+  iD_USUARIO: usuario.id
 }
 console.log(rod)
 await  this.usuariosMatrizAccesoService.syncPostUsuarioMatrizAccesoToPromise(rod);
 if(index == this.roles.length -1){
 
 
-    this.alertasService.loadingDissmiss();
+  await  this.alertasService.loadingDissmiss();
     this.modalCtrl.dismiss(true);
     this.alertasService.message('D1', 'usuario Creado')
 
@@ -239,9 +230,9 @@ if(index == this.roles.length -1){
  
 
     
-    }, error =>{
+    }, async (error) =>{
       console.log(error)
-      this.alertasService.loadingDissmiss();
+      await   this.alertasService.loadingDissmiss();
       this.alertasService.message('D1', 'Lo sentimos algo salio mal')
     })
   }

@@ -1,0 +1,44 @@
+<ion-header mode="ios" >
+  <ion-toolbar mode="md" color="any">
+    <ion-button (click)="cerrarModal()"   fill="clear"  slot="start">
+      <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+    </ion-button>
+<ion-title>Liquidar Gastos Sin Anticipo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content >
+  <ion-content >
+    <table class="custom-table">
+      <thead>
+          <tr>
+              <th>Compania</th>
+              <th>Moneda</th>
+              <th>Monto</th>
+              <th>Opciones</th>
+          </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="gastosSinA.length == 0 ">
+          <td colspan="4"  >
+    <span style="display: flex;justify-content: flex-start;align-items: center;">
+      <ion-icon  size="large"  name="information-circle-outline" color="danger" style="margin-right: 10px;"></ion-icon>
+      No hay liquidaciones que mostrar!
+    </span>
+          
+          </td>
+          
+      </tr>
+          <tr *ngFor="let liquidacion of gastosSinA">
+              <td>{{liquidacion.compania}}</td>
+              <td>{{liquidacion.moneda}}</td>
+              <td>{{liquidacion.monto}}</td>
+              <td><ion-button (click)="liquidacionGastos(liquidacion)"  size="small" color="warning"   >
+              <ion-icon slot="start" name="create-outline"></ion-icon>
+              Liquidar
+              </ion-button></td>
+          </tr>
+      </tbody>
+  </table>
+  </ion-content>
+</ion-content>

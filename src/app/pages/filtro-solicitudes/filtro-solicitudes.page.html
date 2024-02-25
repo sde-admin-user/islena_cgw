@@ -1,5 +1,5 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar color="any">
+<ion-header mode="ios">
+  <ion-toolbar mode="md" color="any">
     <ion-button (click)="cerrarModal()"   fill="clear"  slot="start">
       <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
     </ion-button>
@@ -16,35 +16,48 @@
   <ion-grid >
     <ion-row>
       <ion-col size="12">
-        <app-input name="valor1" [readonly]="true" label="Fecha Inicial" (click)="fecha('valor1')" ngModel="{{valor1  | date}}">
-        </app-input>
+        <ion-label class="label">Fecha Inicial</ion-label>
+        <ion-input name="valor1" [readonly]="true"  class="input" (click)="fecha('valor1')" ngModel="{{valor1  | date}}">
+        </ion-input>
       
  
       </ion-col>
       <ion-col size="12">
-        <app-input name="valor2" [readonly]="true" label="Fecha Final" (click)="fecha('valor2')" ngModel="{{valor2  | date}}">
-        </app-input>
+        <ion-label class="label">Fecha Final</ion-label>
+        <ion-input name="valor2" [readonly]="true" class="input" (click)="fecha('valor2')" ngModel="{{valor2  | date}}">
+        </ion-input>
            
       </ion-col>
       <ion-col size="12">
-        <app-select name="compania" label="Compañia" [data]="companias" ngModel="{{compania}}">
-        </app-select>
-        
-      </ion-col>
-      <ion-col size="12">
-        <app-select name="estatus" label="Estatus" [data]="estatuses" ngModel="{{estatus}}">
-        </app-select>
+     <ion-label class="label">Compañia</ion-label>
+        <ion-select class="select"  name="compania" [(ngModel)]="compania" placeholder="Seleccionar">
+          <ion-select-option [value]="compania.id" *ngFor="let compania of companias">{{compania.valor}}</ion-select-option>
           
+        </ion-select>
       </ion-col>
       <ion-col size="12">
-        <app-select name="moneda" label="Moneda" [data]="monedas" ngModel="{{moneda}}">
-        </app-select>
+    
+        <ion-label class="label">Estatus</ion-label>
+        <ion-select class="select"  name="estatus" [(ngModel)]="estatus" placeholder="Seleccionar">
+          <ion-select-option [value]="est.id" *ngFor="let est of estatuses">{{est.valor}}</ion-select-option>
+          
+        </ion-select>
+      </ion-col>
+      <ion-col size="12">
  
+    
+        <ion-label class="label">Moneda</ion-label>
+        <ion-select class="select"  name="moneda" [(ngModel)]="moneda" placeholder="Seleccionar">
+          <ion-select-option [value]="mone.id" *ngFor="let mone of monedas">{{mone.valor}}</ion-select-option>
+          
+        </ion-select>
 
       </ion-col>
       <ion-col size="12">
         
-  <app-button   label="Filtrar Gastos"></app-button>
+<ion-button   expand="block"  type="submit" mode="ios">
+  Filtrar Gastos
+</ion-button>
       </ion-col>
     </ion-row>
   </ion-grid>

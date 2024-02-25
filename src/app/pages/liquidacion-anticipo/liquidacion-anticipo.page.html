@@ -46,16 +46,12 @@
       <!-- Aquí puedes usar *ngFor para iterar sobre los datos y llenar las filas -->
       <tr *ngFor="let diario of paginatedData">
         <td>
-<ion-button   fill="clear"  >
-  <a >{{diario.centrO_COSTO   }}</a>
-</ion-button>
+          {{diario.centrO_COSTO   }}
 
         </td>
         <td>  
  
-          <ion-button   fill="clear"  >
-            <a >{{diario.cuentA_CONTABLE   }}</a>
-          </ion-button>
+          {{diario.cuentA_CONTABLE   }}
         
         </td>
         <td>{{diario.fuente   }}</td>
@@ -87,17 +83,17 @@
     </tfoot>
     <tfoot>
       <tr>
-        <td colspan="4"><strong>Totales</strong></td>
-        <td colspan="1"><strong>Total Débitos</strong></td>
-        <td colspan="1"> <strong>Total Créditos</strong></td>
+        <td colspan="4"><strong>Total</strong></td>
+        <td colspan="1"><strong> Débitos</strong></td>
+        <td colspan="1"> <strong> Créditos</strong></td>
         <td colspan="1"><strong>Saldos</strong></td>
          
         <!-- Agregar más celdas según sea necesario -->
       </tr>
       <tr>
         <td colspan="4"><strong></strong></td>
-        <td colspan="1"><strong>{{ adelantosService.adelantoViatico.monto | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda }}</strong></td>
-        <td colspan="1"> <strong>{{ adelantosService.adelantoViatico.monto | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda }}</strong></td>
+        <td colspan="1"><strong>{{ totalDebito | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda }}</strong></td>
+        <td colspan="1"> <strong>{{ totalCredito | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda }}</strong></td>
         <td colspan="1"><strong>{{ 0  | colones : 2 : '.' : ',' :  adelantosService.adelantoViatico.moneda }}</strong></td>
       </tr>
     </tfoot>

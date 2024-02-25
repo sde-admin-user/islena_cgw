@@ -254,9 +254,7 @@ async accionSolicitudes() {
         role: 'confirm',
         handler: (data) => {
           console.log(data,'data')
-          if(data == 'APROBADORES'){
-            this.notificarAprobadores(); 
-          }else if(data == 'FILTRO'){
+       if(data == 'FILTRO'){
             this.FiltroSolicitud();
           } else{
             this.crearAnticipo();
@@ -265,11 +263,6 @@ async accionSolicitudes() {
       },
     ],
     inputs: [
-      {
-        label: 'Notificar Aprobadores',
-        type: 'radio',
-        value: 'APROBADORES',
-      },
       {
         label: 'Filtro Avanzado',
         type: 'radio',
@@ -294,7 +287,7 @@ async accionSolicitudes() {
 notificarAprobadores(){
   if(this.aprobadores.length == 0) return this.alertasService.message('D1','No hay aprobadores configurados.');
   this.alertasService.presentaLoading('Notificando Aprobadores...')
-  this.aprobadores.forEach( (aprobador, index) =>{
+  this.aprobadores.forEach(async  (aprobador, index) =>{
     let i  =  this.usuarios.findIndex(e => e.usuario == aprobador.usuario);
     console.log(i,'i')
     console.log(this.usuarios[i],'usuario')
@@ -365,7 +358,7 @@ notificarAprobadores(){
       this.correosService.syncPostEmailToPromise(email)
     }
     if(index == this.aprobadores.length -1){
-      this.alertasService.loadingDissmiss();
+      await  this.alertasService.loadingDissmiss();
       this.alertasService.message('D1ONE','Aprobadores Notificados!')
     }
   })

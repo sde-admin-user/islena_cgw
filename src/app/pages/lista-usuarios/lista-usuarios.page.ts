@@ -16,6 +16,7 @@ export class ListaUsuariosPage implements OnInit {
   usuariosAnticipo=[]
   textoBuscar = '';
   totalUsuarios = 0;
+  filtro = 'nombre'
   constructor(
 public usuariosService: UsuariosService,
 public alertasService:AlertasService,
@@ -117,6 +118,49 @@ public alertCtrl:AlertController
 
     await alert.present();
   }
+
+
+
+  async filtrarUsuario() {
+    const alert = await this.alertCtrl.create({
+      header: 'D1',
+      subHeader:'Filtrar usuarios por',
+      buttons: [
+        {
+          text: 'Cancel',
+          role: 'cancel',
+          handler: () => {
+ 
+          },
+        },
+        {
+          text: 'OK',
+          role: 'confirm',
+          handler: (data) => {
+          this.filtro = data;
+          },
+        },
+      ],
+      mode:'ios',
+      inputs: [
+        {
+          label: 'Nombre',
+          type: 'radio',
+          value: 'nombre',
+        },
+        {
+          label: 'Usuario',
+          type: 'radio',
+          value: 'usuario',
+        }
+      ],
+    });
+
+    await alert.present();
+  }
+
+
+
 
   cerrarModal(){
     this.modalCtrl.dismiss();

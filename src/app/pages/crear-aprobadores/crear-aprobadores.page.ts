@@ -4,16 +4,19 @@ import { Usuarios } from 'src/app/models/usuarios';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { AprobadoresService } from 'src/app/services/aprobadores.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
-
+interface roles {
+  id:string,
+  nombre:string
+}
 @Component({
   selector: 'app-crear-aprobadores',
   templateUrl: './crear-aprobadores.page.html',
   styleUrls: ['./crear-aprobadores.page.scss'],
 })
 export class CrearAprobadoresPage implements OnInit {
-role = '01';
+role:string = '01';
 compania = 'CVET';
-roles = [
+roles:roles[] = [
   {
     id:'01',
     nombre:'Aprobador Solicitudes'

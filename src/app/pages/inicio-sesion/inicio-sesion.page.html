@@ -1,39 +1,25 @@
-<ion-content class="ion-padding">
-
-  <form  (ngSubmit)="login(fLogin)" #fLogin="ngForm">
-    <ion-grid>
-      <ion-row>
-        <ion-col size="12" class="ion-text-center">
-     
-          <img   src="assets/coris.png" alt="">
-     
-  
-        </ion-col>
-        <ion-col size="12" class="ion-text-center">
-          <h2>Inicio Sesión</h2>
-        </ion-col>
-        <ion-col size="12">
-          <app-input    name="correo" type="text" label="Correo" ngModel="{{correo}}"></app-input>
-           
-        </ion-col>
-  <ion-col size="12">
-    <app-input   name="clave" type="password" label="Contraseña" ngModel="{{clave}}"></app-input>
-    
-  </ion-col>
-  <ion-col size="12">
-    <a routerLink="/recuperar-contrasena" class="forgot-password-link">Recuperar Contrasena </a>
- 
-  </ion-col>
-  <ion-col size="12">
-          
-    <app-button label="Iniciar Sesión"></app-button>
-  </ion-col>
-      </ion-row>
-    </ion-grid>
- 
- 
-
+<ion-content>
+  <form (ngSubmit)="login(fLogin)" #fLogin="ngForm" class="login-form">
+    <div class="login-container">
+      <img src="assets/coris.png" alt="">
+      <h2>Control Viáticos</h2>
+      <div class="form-group">
+        <label for="email" class="label">Correo</label>
+        <ion-input class="input" name="correo" type="email" [(ngModel)]="correo" placeholder="ejemplo@dominio.com"></ion-input>
+      </div>
+      <div class="form-group">
+        <label for="password" class="label">Contraseña</label>
+        <span class="password-container">
+          <ion-input class="input" name="clave" [type]="tipo"  [(ngModel)]="clave" placeholder="*******"></ion-input>
+          <ion-button class="show-password-btn" (click)="mostrarContrasena()" expand="block" fill="clear">
+            <ion-icon slot="icon-only" [name]="showPass ? 'eye':'eye-off'"></ion-icon>
+          </ion-button>
+        </span>
+      </div>
+      <ion-button size="small" type="submit" class="login-button">Iniciar Sesión</ion-button>
+      <p class="options">
+        <a href="/recuperar-contrasena">Recuperar contraseña?</a>
+      </p>
+    </div>
   </form>
-
-
 </ion-content>

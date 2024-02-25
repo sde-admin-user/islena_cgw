@@ -4,6 +4,7 @@ import { ModalController } from '@ionic/angular';
 import { UsuariosMatrizAcceso } from 'src/app/models/matrizAcceso';
 import { Usuarios } from 'src/app/models/usuarios';
 import { AlertasService } from 'src/app/services/alertas.service';
+import { DepartamentosService } from 'src/app/services/departamentos.service';
 import { MatrizAccesoService } from 'src/app/services/matriz-acceso.service';
 import { UsuariosMatrizAccesoService } from 'src/app/services/usuarios-matriz-acceso.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
@@ -17,21 +18,34 @@ export class EditarUsuarioPage {
   @Input() roles: any[] = [];
   @Input() matriz: any[] = [];
   multiple = true;
+  departamentos = [];
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
     public modalCtrl: ModalController,
     public matrizAccesoService: MatrizAccesoService,
-    public usuariosMatrizAccesoService: UsuariosMatrizAccesoService
+    public usuariosMatrizAccesoService: UsuariosMatrizAccesoService,
+    public departamentoService:DepartamentosService
   ) {}
 
+  ionViewWillEnter(){
+    console.log(this.usuario, 'usuario');
+    this.departamentoService.syncGetDepartamentoToPromise().then(
+      (departamentos) => {
+        this.departamentos = departamentos;
+        console.log(this.departamentos, 'departamentos');
+      },
+      (error) => {
+        console.log(error);
+      }
+    );
+  }
   async editarUsuario(form: NgForm) {
     let data = form.value;
     this.usuario.nombre = data.nombre;
     this.usuario.apellido = data.apellido;
     this.usuario.correo = data.correo;
     this.usuario.usuario = data.usuario;
-    this.usuario.departamento = data.departamento;
     this.usuario.clave = data.clave;
     this.usuario.telefono = data.telefono;
     this.roles = data.roles;
@@ -46,14 +60,14 @@ export class EditarUsuarioPage {
             this.usuariosService.usuarios = usuarios;
             if (!this.roles || this.roles.length == 0) {
               this.usuariosService.syncGetUsuariosToPromise().then(
-                (usuarios) => {
+               async  (usuarios) => {
                   this.usuariosService.usuarios = usuarios;
-                  this.alertasService.loadingDissmiss();
+                  await this.alertasService.loadingDissmiss();
                   this.modalCtrl.dismiss(true);
                   this.alertasService.message('D1', 'usuario Editado');
                 },
-                (error) => {
-                  this.alertasService.loadingDissmiss();
+                async (error) => {
+                  await  this.alertasService.loadingDissmiss();
                 }
               );
             }
@@ -68,26 +82,26 @@ export class EditarUsuarioPage {
               );
               if (index == this.roles.length - 1) {
                 this.usuariosService.syncGetUsuariosToPromise().then(
-                  (usuarios) => {
+                  async (usuarios) => {
                     this.usuariosService.usuarios = usuarios;
-                    this.alertasService.loadingDissmiss();
+                    await  this.alertasService.loadingDissmiss();
                     this.modalCtrl.dismiss(true);
                     this.alertasService.message('D1', 'usuario Editado');
                   },
-                  (error) => {
-                    this.alertasService.loadingDissmiss();
+                 async  (error) => {
+                    await   this.alertasService.loadingDissmiss();
                   }
                 );
               }
             });
           },
-          (error) => {
-            this.alertasService.loadingDissmiss();
+         async  (error) => {
+          await this.alertasService.loadingDissmiss();
           }
         );
       },
-      (error) => {
-        this.alertasService.loadingDissmiss();
+     async  (error) => {
+      await this.alertasService.loadingDissmiss();
       }
     );
   }

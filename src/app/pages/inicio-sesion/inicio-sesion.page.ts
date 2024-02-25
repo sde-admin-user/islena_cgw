@@ -17,22 +17,27 @@ export class InicioSesionPage {
   correo: string = null;
   clave: string = null;
   logingURL = '';
-
+tipo = 'password';
   constructor( public route: Router,
     private alertas: AlertasService,
     public usuariosService: UsuariosService,
     public activatedRoute: ActivatedRoute,
     public configuracionesService: ConfiguracionesService) { }
 
+    mostrarContrasena(){
+      this.showPass = !this.showPass;
+      if(this.showPass){
+        this.tipo = 'text';
+      }else{
+        this.tipo = 'password';
+      }
+    }
 ionViewWillEnter(){
 this.logingURL = this.activatedRoute.snapshot.queryParamMap.get('returnto') || 'inicio/detalle';
 this.configuracionesService.title = this.logingURL.split('/')[2];
   }
   login(fLogin: NgForm){
-    this.correo =  fLogin.value.correo;
-    this.clave =  fLogin.value.clave;
-    console.log(this.correo);
-    console.log(this.clave);
+
     this.alertas.presentaLoading('Cargando datos..');
     this.usuariosService.getUsuarioToPromise(this.correo).then(resp =>{
       this.alertas.loadingDissmiss();

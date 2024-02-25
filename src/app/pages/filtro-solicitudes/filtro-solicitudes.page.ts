@@ -120,9 +120,9 @@ export class FiltroSolicitudesPage implements OnInit {
     this.compania = data.compania;
   if(!this.compania)  return this.alertasService.message('D1','Debes de seleccionar una compañia para continuar!..')
     let filtro = {
-      compania:data.compania,
-      moneda:data.moneda,
-      estatus:data.estatus,
+      compania:this.compania,
+      moneda:this.moneda,
+      estatus:this.estatus,
       valor1: new Date(format(this.valor1, 'yyy-MM-dd')).toISOString().split('T')[0],
       valor2: new Date(format(this.valor2, 'yyy-MM-dd')).toISOString().split('T')[0]
     }

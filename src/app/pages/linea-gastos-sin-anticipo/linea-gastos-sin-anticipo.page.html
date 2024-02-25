@@ -1,71 +1,31 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar>
+<ion-header mode="ios">
+  <ion-toolbar mode="md">
     <ion-button (click)="cerrarModal()"   fill="clear"  slot="start">
      <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
     </ion-button>
-    <ion-title>USUARIO {{gastosSinAnticipo.usuario}}   /  ESTATUS   <ion-badge color="primary" mode="ios"> </ion-badge></ion-title>
+    <ion-title>USUARIO   /  ESTATUS   <ion-badge color="primary" mode="ios"></ion-badge></ion-title>
 
 
   </ion-toolbar>
-<ion-grid >
-<ion-row>
- 
-  <ion-col size="12">
-    <ion-item lines="full" *ngIf="gastosSinAnticipo.utilizado > 0" mode="md">
-      <ion-label><strong>Monto Utilizado</strong> </ion-label>
-      <ion-label slot="end">{{gastosSinAnticipo.utilizado  | colones : 2 : '.' : ',' :  gastosSinanticipoService.moneda  }}</ion-label>
-     </ion-item>
- 
-  </ion-col>
- 
- 
-</ion-row>
-</ion-grid>
-   
 </ion-header>
 
-<ion-content class="ion-padding">
+<ion-item lines="full"   mode="md">
+  <ion-label><strong>Monto Utilizado</strong> </ion-label>
+  <ion-label slot="end">{{ 0 | colones}}</ion-label>
+ </ion-item>
 
-     
-   
-  <ngx-datatable 
-  class="material   striped"  
-  [limit]="8" 
-  [rows]="rows" 
-  [columns]="columns" 
-  [rowHeight]="70" 
-  [columnMode]="'force'" 
-  [sortType]="multi" 
-  [headerHeight]="50" 
-  [footerHeight]="50"
-  >
+<ion-content>
 
 
-  <ng-template  ngFor let-column [ngForOf]="columns" let-i="index"  >
-    <ngx-datatable-column class="strong"   *ngIf="column.id != 'opciones'" name="{{column.label}}" prop="{{column.id}}">
-
-    </ngx-datatable-column>
-  </ng-template>
-  <ngx-datatable-column name="opciones"  prop="opciones">
-    <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-<ion-button (click)="editarElemento(row)"  fill="clear"  >
-<ion-icon color="warning"   name="eye"></ion-icon>
-</ion-button>
-
-    </ng-template>
-</ngx-datatable-column>
-
-</ngx-datatable>
- 
-
-
-
+  <ion-list>
+    <ion-item class="ion-item"  *ngFor="let row of rows" (click)="editarElemento(row)">
+      <ion-button slot="start"   fill="clear"  >
+        <ion-icon size="large" [color]="row.estatus == 'A' ? 'success' : 'warning'"  [name]="row.estatus == 'A' ? 'checkmark' : 'timer'"></ion-icon>
+      </ion-button>
+      <ion-label>{{ row.descripcion }}</ion-label>
+      <ion-note  >{{ row.monto  | colones }}</ion-note>
+  
+    </ion-item>
+  </ion-list>
 
 </ion-content>
-<ion-footer class="ion-no-border"   *ngIf="this.gastosSinAnticipo.pendientes  == 0">
-  <ion-toolbar class="ion-padding">
-    <app-button  label="Completar Gastos Sin Anticipo"></app-button>
-     
-  </ion-toolbar>
-</ion-footer>
-

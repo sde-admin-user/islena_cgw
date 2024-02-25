@@ -1,64 +1,104 @@
 import { Injectable } from '@angular/core';
-import { LoadingController, AlertController } from '@ionic/angular';
+import { LoadingController, AlertController, ToastController } from '@ionic/angular';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AlertasService {
-
   isLoading = false;
-  loading: HTMLIonLoadingElement;
+  loading: HTMLIonLoadingElement ;
+
 
   constructor(
     public loadingCtrl: LoadingController,
-    public alertCtrl: AlertController
+    public alertCtrl: AlertController,
+    private toastCtrl: ToastController
   ) { }
-
-  async dismissAllLoaders() {
-    let topLoader = await this.loadingCtrl.getTop();
-    while (topLoader) {
-      if (await topLoader.dismiss().catch(() => false)) {
-        // Dismiss successful, move on to the next loader
-        topLoader = await this.loadingCtrl.getTop();
-      } else {
-        // Dismiss failed, log the error and move on
-        //console.error('Error dismissing loader.');
-        topLoader = null;
-      }
-    }
-  }
- 
-  async presentaLoading(message: string) {
-    this.isLoading = true;
-    this.loading = await this.loadingCtrl.create({
-      message: message ? message : 'Please wait...'
+  async presentToast(position, color,  message) {
+    const toast = await this.toastCtrl.create({
+      message: message,
+      duration: 3000,
+      mode:'ios',
+      position: position,
+      color: color
     });
 
-    await this.loading.present();
+    await toast.present();
+
+    const { role } = await toast.onDidDismiss();
+     
+  }
+  async presentToast2(position, color,  message) {
+    const toast = await this.toastCtrl.create({
+      message: message,
+      duration: 3000,
+      mode:'ios',
+      position: position,
+      color: color,
+      buttons: [
+        {
+          text: 'More Info',
+          role: 'info',
+          handler: () => {
+           
+          },
+        },
+        {
+          text: 'Dismiss',
+          role: 'cancel',
+          handler: () => {
+             
+          },
+        },
+      ],
+    });
+
+    await toast.present();
+
+    const { role } = await toast.onDidDismiss();
+     
+  }
+  async presentaLoading(message: string) {
+    // Check if a loader is already present
+    if (this.isLoading) {
+      return;
+    }
+
+    this.isLoading = true;
+    await this.loadingCtrl.create({
+      message: message ? message : 'Please wait...',
+      spinner: 'circles',
+      mode: 'ios',
+      translucent: true,
+      id: 'loading',
+    }).then(loader => {
+      this.loading = loader;  // Store the loader instance
+      loader.present().then(() => {
+        if (!this.isLoading) {
+          loader.dismiss();
+        }
+      });
+    });
   }
 
   async loadingDissmiss() {
     this.isLoading = false;
-
-    // Dismiss the current loading if it exists
     if (this.loading) {
-      await this.loading.dismiss();
-      this.loading = null; // Reset the loading variable
+      await this.loading.dismiss().catch(e => console.error('Error dismissing loading', e));
+      this.loading = null;  // Reset the stored loader instance
     }
-
-    // Dismiss any remaining loading indicators
-    await this.dismissAllLoaders();
   }
-
-  async message(header, message) {
+  
+  
+  async  message(header:string,message:string){
     const alert = await this.alertCtrl.create({
-      cssClass: 'alert-popup',
+      cssClass: 'my-custom-class',
       header: header,
-      mode: 'ios',
+      mode:'ios',
       message: message,
       buttons: ['OK']
     });
-
     await alert.present();
-  }
+}
+ 
 }

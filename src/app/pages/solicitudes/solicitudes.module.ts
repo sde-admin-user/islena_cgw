@@ -8,6 +8,7 @@ import { SolicitudesPageRoutingModule } from './solicitudes-routing.module';
 
 import { SolicitudesPage } from './solicitudes.page';
 import { ComponentModule } from 'src/app/components/component.module';
+import { PipesModule } from 'src/app/pipes/pipes.module';
 
 @NgModule({
   imports: [
@@ -15,7 +16,8 @@ import { ComponentModule } from 'src/app/components/component.module';
     FormsModule,
     IonicModule,
     SolicitudesPageRoutingModule,
-    ComponentModule
+    ComponentModule,
+    PipesModule
   ],
   declarations: [SolicitudesPage]
 })

@@ -1,0 +1,56 @@
+
+     ion-title {
+      font-size: 16px;
+      text-transform: uppercase;
+      font-weight: bold;
+     }
+
+    ion-grid, table {
+     // width: 95%;
+      margin: 0 auto;
+     // background: #fff;
+      box-shadow: none;
+    }
+    
+    .regular-table {
+     // border: 1px solid #ddd;
+      margin-bottom: 20px;
+    }
+    table {
+      border-collapse: collapse;
+      margin-top: 26px;
+     // margin-bottom: 26px;
+      width: 100%;
+     }
+     .table {
+      box-shadow: 0 2px 5px 0 rgba(0,0,0,0.25);
+     }
+    th, td{
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+      ion-checkbox{
+        margin-left: 8px;
+        margin-top: 8px;
+      }
+    }
+     .foot {
+      display: flex;
+      justify-content
+      :space-between;
+      align-items: center;
+     ion-label {
+      margin-right: 15px;
+     }
+    }
+    .tfoot{
+      display: flex;
+      align-items: center;
+    }
+    .left {
+      margin-right: 20px;
+    }
+    .right {
+      margin-left: 20px;
+    }
+    

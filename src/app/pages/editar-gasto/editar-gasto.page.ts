@@ -12,6 +12,7 @@ import { Notificaciones } from 'src/app/models/notificaciones';
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
 import { LineaGasto } from 'src/app/models/gastos';
 import { VisorArchivosPage } from '../visor-archivos/visor-archivos.page';
+import { CentroCostosPage } from '../centro-costos/centro-costos.page';
 
 @Component({
   selector: 'app-editar-gasto',
@@ -49,7 +50,7 @@ export class EditarGastoPage  {
   file = null;
 
   constructor(
-    public modalctrl: ModalController,
+    public modalCtrl: ModalController,
     public changeDetector: ChangeDetectorRef,
     public alertasService: AlertasService,
     public usuariosService: UsuariosService,
@@ -76,7 +77,61 @@ export class EditarGastoPage  {
     console.log(this.nuevoGasto,  'this.nuevoGasto')
    
   }
-
+  async ActualizarCentroCosto() {
+    console.log(this.nuevoGasto, 'gastooo')
+       const alert = await this.alertCtrl.create({
+         header: 'Actualizar Centro Costo',
+         mode: 'ios',
+         buttons: [
+           {
+             text: 'Cancelar',
+             role: 'cancel',
+             handler: () => {
+                
+             },
+           },
+           {
+             text: 'Confirmar',
+             role: 'confirm',
+             handler: (data) => {
+               this.nuevoGasto.centrO_COSTOS = data[0];
+               
+             },
+           },
+         ],
+         inputs: [
+           {
+             placeholder: 'Centro Costo',
+           }
+         ],
+       });
+     
+       await alert.present();
+     }
+   
+     async ActualizarCuentaContable() {
+       console.log(this.nuevoGasto, 'gastooo')
+       this.isOpen = true;
+   
+       const modal = await this.modalCtrl.create({
+         component: CentroCostosPage,
+         cssClass: 'medium-modal',
+         mode: 'ios',
+         componentProps: {
+           compania: 'COOK', 
+         }
+       });
+   
+       if (this.isOpen) {
+         modal.present();
+         const { data } = await modal.onWillDismiss();
+         this.isOpen = false;
+         if (data != undefined) {
+           this.nuevoGasto.cuentaA_CONTABLE = data.cuenta
+           console.log(data, 'data')
+         }
+       }
+     }
   
   estadoGasto(ngForm:NgForm){
     console.log(ngForm,'formulario')
@@ -108,7 +163,7 @@ export class EditarGastoPage  {
   }
 
   regresar() {
-    this.modalctrl.dismiss();
+    this.modalCtrl.dismiss();
   }
 
 async notificacion(ngForm:NgForm) {
@@ -188,7 +243,7 @@ console.log('resp usuario notificado', resp)
 
     this.isOpen = true;
 
-    const modal = await this.modalctrl.create({
+    const modal = await this.modalCtrl.create({
       component: VisorArchivosPage,
       cssClass: 'medium-modal',
       mode: 'ios',

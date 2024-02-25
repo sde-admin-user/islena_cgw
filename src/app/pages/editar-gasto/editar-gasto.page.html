@@ -20,7 +20,7 @@
     <ion-grid >
       <ion-row>
         <ion-col size="6">
-        <app-select [readonly]="nuevoGasto.estatus == 'RA' ? false : true" name="estatus"  (ionChange)="estadoGasto(fRegistroGasto)" ngModel="{{nuevoGasto.estatus}}" label="Estatus" [data]="estatus">
+        <app-select [readonly]="nuevoGasto.estatus == 'A' ? true : false" name="estatus"  (ionChange)="estadoGasto(fRegistroGasto)" ngModel="{{nuevoGasto.estatus}}" label="Estatus" [data]="estatus">
 
         </app-select>
  
@@ -64,7 +64,7 @@
         <ion-col size="6"  *ngIf="nuevoGasto.adjunto">
           <app-input   (click)="mostrarArchivo(nuevoGasto.adjunto)" name="adjunto" type="text" label="Adjunto" ngModel="{{nuevoGasto.adjunto}}"></app-input>
         </ion-col>
-        <ion-col size="12" *ngIf="nuevoGasto.estatus == 'RA'">
+        <ion-col size="12"  *ngIf="nuevoGasto.estatus != 'A'">
           <app-button label="Actualizar"></app-button>
         </ion-col>
         

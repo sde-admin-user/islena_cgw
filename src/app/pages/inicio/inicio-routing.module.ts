@@ -66,7 +66,10 @@ const routes: Routes = [
         path: 'liquidacion-anticipo',
         loadChildren: () => import('../liquidacion-anticipo/liquidacion-anticipo.module').then( m => m.LiquidacionAnticipoPageModule)
       },
-    
+      {
+        path: 'liquidacion-sin-anticipo',
+        loadChildren: () => import('../liquidacion-sin-anticipo/liquidacion-sin-anticipo.module').then( m => m.LiquidacionSinAnticipoPageModule)
+      },
     ]
   },
   

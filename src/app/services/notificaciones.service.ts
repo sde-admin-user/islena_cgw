@@ -7,7 +7,7 @@ import { Notificaciones } from '../models/notificaciones';
   providedIn: 'root'
 })
 export class NotificacionesService {
-
+  notificaciones:Notificaciones[]=[]
   constructor(
   public http:HttpClient  
   ) { }

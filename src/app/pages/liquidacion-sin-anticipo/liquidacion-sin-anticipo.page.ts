@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Router } from '@angular/router';
-import { ModalController } from '@ionic/angular';
+import { AlertController, ModalController, PopoverController } from '@ionic/angular';
 import { format } from 'date-fns';
 import { GastoSinAnticipo } from 'src/app/models/gastoSinAnticipo';
 import { ONE_Asiento_Diario, ONE_Diario, ONE_MOVDIR } from 'src/app/models/procesoContable';
@@ -13,10 +13,12 @@ import { GastosService } from 'src/app/services/gastos.service';
 import { LineasAnticiposService } from 'src/app/services/lineas-anticipos.service';
 import { ProcesoContableService } from 'src/app/services/proceso-contable.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
-import { gastos } from '../../models/gastos';
-import { Notificaciones } from 'src/app/models/notificaciones';
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
 import { EstadosCuenta } from 'src/app/models/estadosCuenta';
+import { cuentasBancos } from 'src/app/models/cuentasBancos';
+import { cuentasGastos } from 'src/app/models/cuentsaGastos';
+import { CompaniasService } from 'src/app/services/companias.service';
+
 interface gastosSin {
   usuario :string,
   totalColones:number,
@@ -30,14 +32,33 @@ interface gastosSin {
   styleUrls: ['./liquidacion-sin-anticipo.page.scss'],
 })
 export class LiquidacionSinAnticipoPage implements OnInit {
-@Input() gastos:GastoSinAnticipo[]
+
+  diarioDB: ONE_Diario[] = [];
+  dataDiarioDB: ONE_Diario[] = [];
+  nuevosDiarioDB: ONE_Diario[] = [];
+  asientoDB = [];
+  cuentasBancos: cuentasBancos[] = [];
+  cuentasGastos: cuentasGastos[] = [];
+  data = [];
+  rows = [];
+  temp = [];
+  pageSize = 4;
+  currentPage = 1;
+  
+centros = [];
+totalDebito = 0;
+totalCredito = 0;
+isOpen:boolean = false;
+
+@Input() gastos:GastoSinAnticipo[]=[]
+
 asientoDiario: ONE_Asiento_Diario;
   fecha: Date = new Date();
   ano = this.fecha.getFullYear();
   mes = this.fecha.getMonth();
   fechaInicioMes = new Date(this.ano, this.mes, 1).toISOString();
   fechaFinMes = new Date(this.ano, this.mes + 1, 0).toISOString();
-    diario: ONE_Diario[] = [];
+  diario: ONE_Diario[] = [];
   postAsiento: ONE_Diario = null;
   postSobrante: ONE_Diario = null;
   movDirSobrante: ONE_MOVDIR = null;
@@ -45,6 +66,7 @@ asientoDiario: ONE_Asiento_Diario;
   diarioSobrante: ONE_Diario[] = [];
   total = 0;
   gastosSinAnticipo:gastosSin[] = [];
+
   constructor(
     public modalCtrl: ModalController,
     public adelantosService: AdelantoViaticosService,
@@ -58,7 +80,10 @@ asientoDiario: ONE_Asiento_Diario;
     public estadosCuentaService:EstadosCuentaService,
     public gastosSinAnticipoService:GastosSinAnticipoService,
     public notificacionesService:NotificacionesService,
-    public adelantoViaticosService:AdelantoViaticosService
+    public adelantoViaticosService:AdelantoViaticosService,
+    public popOverCtrl:PopoverController,
+    public alertCtrl:AlertController,
+    public companiasService:CompaniasService
     ) { }
 
 
@@ -66,6 +91,14 @@ asientoDiario: ONE_Asiento_Diario;
 
       this.modalCtrl.dismiss(true)
     }
+    regresar(){
+
+      if(this.gastosSinAnticipoService.liquidacionAnticipo){
+        this.router.navigateByUrl('/inicio/liquidacion-gastos-sin-anticipo',{replaceUrl:true});
+      }else{
+        this.router.navigateByUrl('/inicio/gastos-sin-anticipo',{replaceUrl:true}); 
+      } 
+     }
 
     incrementString(paquete: string, str: string): string {
       let prefix = paquete; // get the first two letters
@@ -91,17 +124,29 @@ asientoDiario: ONE_Asiento_Diario;
         return this.incrementString(paquete, str);
       }
     }
+ 
+      ngOnInit() {
+     this.CargarDatos();
+    }
+    
+    async CargarDatos(){
+      this.total = 0;
+      this.totalCredito = 0;
+      this.totalDebito = 0;
 
-    async ngOnInit() {
+      this.gastos = this.gastosSinAnticipoService.gastos;
+      if(!this.gastosSinAnticipoService.liquidacionAnticipo){
+    return    this.router.navigateByUrl('/inicio/gastos-sin-anticipo',{replaceUrl:true}); 
+      } 
+      this.alertasService.presentaLoading('Cargando datos...')
       let index = 0;
       let paquete = 'CG';
       let consecutivo =
         await this.adelantoViaticosService.syncGetUltimoConsecutivo(
-          this.gastosSinAnticipoService.compania.nombre,
+        this.gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA,
           paquete
         );
-        let usuario = await this.usuariosService.syncGetUsuariosExactusID();
-        let centroCosto = usuario[0].centrO_COSTO;
+
       let numAsiento = this.incrementString(
         paquete,
         consecutivo ? consecutivo.asiento : null
@@ -111,54 +156,66 @@ asientoDiario: ONE_Asiento_Diario;
       let origen = 'CG';
       let clasE_ASIENTO = 'N';
       let gastoIndex = 0; // initialize gastoIndex to 0
-    
-      for (let gasto of this.gastos) {
+      let tiposGastos = await this.companiasService.syncGetCompaniaCuentaGastos(this.gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA);
+      for (let indexU = 0; indexU < this.gastos.length; indexU++) {
+        if(this.gastos[indexU]){  
+        let indexT = tiposGastos.findIndex(e => e.gasto == this.gastos[indexU].iD_TIPO_GASTO);
         gastoIndex++; // increment gastoIndex
         index++;
+
+
+        // new
+
         let gastoU = {
-          usuario: gasto.usuario ? gasto.usuario : 'SIN USUARIO',
-          totalColones: gasto.moneda == '¢' ? +gasto.monto : 0,
-          totalDolares: gasto.moneda == '$' ? +gasto.monto : 0,
-          gastos: [gasto]
+          usuario: this.gastos[indexU].usuario ? this.gastos[indexU].usuario : 'SIN USUARIO',
+          totalColones: this.gastos[indexU].moneda == '¢' ? +this.gastos[indexU].monto : 0,
+          totalDolares: this.gastos[indexU].moneda == '$' ? +this.gastos[indexU].monto : 0,
+          gastos: [this.gastos[indexU]]
         };
-        let i = this.gastosSinAnticipo.findIndex((e) => e.usuario == gasto.usuario);
+        let i = this.gastosSinAnticipo.findIndex((e) => e.usuario == this.gastos[indexU].usuario);
         if (i < 0) {
           this.gastosSinAnticipo.push(gastoU);
         } else {
-          this.gastosSinAnticipo[i].totalColones += gasto.monto;
-          this.gastosSinAnticipo[i].gastos.push(gasto);
+          this.gastosSinAnticipo[i].totalColones += this.gastos[indexU].monto;
+          this.gastosSinAnticipo[i].gastos.push(this.gastos[indexU]);
         }
-        let referencia = `Liquidación de viáticos ${gasto.usuario} ${format(
+
+
+
+        //
+
+        let referencia = `Liquidación gastos sin anticipo ${tiposGastos[indexT].descripcion} | ${this.gastos[indexU].usuario} ${format(
           new Date(this.fechaInicioMes),
           'MM/dd/yyyy'
         )} + ${format(new Date(this.fechaFinMes), 'MM/dd/yyyy')}`;
-        this.total += gasto.monto;
+        this.total += this.gastos[indexU].monto;
+        this.totalCredito += this.gastos[indexU].monto;
         // DIARIO
         this.diario.push(
           await this.cierreContableService.generarDiario(
             paquete,
-            this.gastosSinAnticipoService.compania.nombre,
+            this.gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA,
             numAsiento,
             gastoIndex, // use gastoIndex instead of gastoIndex++
-           gasto.centrO_COSTOS,
+            this.gastos[indexU].centrO_COSTOS,
             referencia,
             false,
             this.gastosSinAnticipoService.moneda,
-            gasto.monto,
+            this.gastos[indexU].monto,
             true,
             false
           )
         );
-        console.log('index', index);
-    
-        if (index == this.gastos.length) {
+if (index == this.gastos.length) {
+this.alertasService.loadingDissmiss();
+this.totalDebito =  this.total;
           this.postAsiento = await this.cierreContableService.generarDiario(
             paquete,
-            this.gastosSinAnticipoService.compania.nombre,
+            this.gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA,
             numAsiento,
             this.gastos.length +=1, // use gastoIndex instead of gastoIndex++
             '00-00-00',
-            numAsiento,
+            `Liquidacion Gastos Sin Anticipo Asiento #  ${numAsiento}`,
             false,
             this.gastosSinAnticipoService.moneda,
             this.total,
@@ -167,7 +224,7 @@ asientoDiario: ONE_Asiento_Diario;
           );
           this.diario.push(this.postAsiento);
           this.asientoDiario = await this.cierreContableService.generarAsiento(
-            this.gastosSinAnticipoService.compania.nombre,
+            this.gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA,
             numAsiento,
             numAsiento,
             paquete,
@@ -182,65 +239,141 @@ asientoDiario: ONE_Asiento_Diario;
             false,
             `Liquidacion Anticipo`
           );
-    
-          console.log('this.asientoDiario', this.asientoDiario);
-          console.log('this.postAsiento', this.postAsiento);
-          console.log('this.diario', this.diario);
+   
+this.data = this.diario;
+this.data = this.data.filter(e => e.fuente == 'CG');
+
+this.dataDiarioDB.forEach((diario, index) => {
+if(diario.fuente == 'CG'){
+ if(diario.creditO_LOCAL > 0){
+   this.totalCredito += diario.creditO_LOCAL;
+ } 
+} 
+});
+this.nuevosDiarioDB.sort((a, b) => a.consecutivo - b.consecutivo);
+          
+        }
         }
       }
     }
-  notificarUsuario(usuario){
 
+
+    async  liquidar(){
+      await this.alertasService.presentaLoading('guardando cambios...')
+      let indexG = 0;
+       indexG++;
+      this.gastos.forEach(async (gasto, index) =>{
+       
+        gasto.estatus = 'F';
+       if(   indexG == index){
+        await this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise(gasto) 
+        this.gastosSinAnticipo.forEach(async (gastoSin, index2) =>{
+       
+          let estadoCuenta:EstadosCuenta = {
+            id : null,
+            anticipo: false,
+            referencia : gasto.identificador,
+            usuario: gasto.usuario,
+            fecha: format(new Date(), 'MM/dd/yyyy'),
+            fechA_INICIAL: format(new Date(gasto.fechA_INICIAL), 'MM/dd/yyyy'),
+            fechA_FINAL:format(new Date(gasto.fechA_FINAL), 'MM/dd/yyyy'),
+            monto: gastoSin.totalColones > 0 
+            ? gastoSin.totalColones : gastoSin.totalDolares,
+            restante: 0,
+            utilizado:gastoSin.totalColones > 0 
+            ? gastoSin.totalColones : gastoSin.totalDolares,
+            observaciones:'observaciones'
+         }
+         await this.estadosCuentaService.syncPostEstadosCuentaToPromise(estadoCuenta);
+         if(this.gastosSinAnticipo.length-1 == index2){
+           if(this.diario){ await this.procesoContableService.syncPostDiarioToPromise(this.diario);}
+           await this.procesoContableService.syncPostAsientoDiarioToPromise(
+            this.asientoDiario
+          );
+          await   this.alertasService.loadingDissmiss();
+          this.alertasService.message('D1','Gastos Sin Anticipo liquidados!..')
+            this.router.navigateByUrl('/inicio/control-estados-cuenta',{replaceUrl:true})
+        
+           }
+      
+        })
+       }
+       
+      })
+        }
+
+
+ 
+   // PAGINATED DATA
+ get paginatedData(): any[] {
+  const startIndex = (this.currentPage - 1) * this.pageSize;
+  return this.data.slice(startIndex, startIndex + this.pageSize);
+}
+
+todos($event){
+  let todos = $event.detail.checked;
+  if(todos){
+    this.data = [...this.diario]
+  }else{
+    this.data = [...this.diario];
+    this.data = this.data.filter(e => e.fuente == 'CG');
+  }
+  this.actualizarMontos();
   }
 
- async  liquidar(){
-let indexG = 0;
-  await this.procesoContableService.syncPostAsientoDiarioToPromise(
-    this.asientoDiario
-  );
-  console.log('gasto',this.gastos)
- // this.alertasService.presentaLoading('guardando cambios...')
- indexG++;
-this.gastos.forEach(async (gasto, index) =>{
- 
-  console.log('gasto', index)
-  console.log('gasto', this.gastos.length-1 )
-  gasto.estatus = 'F';
- if(   indexG == index){
-  await this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise(gasto) 
-  this.gastosSinAnticipo.forEach(async (gastoSin, index2) =>{
- 
-    let estadoCuenta:EstadosCuenta = {
-      id : null,
-      anticipo: false,
-      referencia : gasto.identificador,
-      usuario: gasto.usuario,
-      fecha: format(new Date(), 'MM/dd/yyyy'),
-      fechA_INICIAL: format(new Date(gasto.fechA_INICIAL), 'MM/dd/yyyy'),
-      fechA_FINAL:format(new Date(gasto.fechA_FINAL), 'MM/dd/yyyy'),
-      monto: gastoSin.totalColones > 0 
-      ? gastoSin.totalColones : gastoSin.totalDolares,
-      restante: 0,
-      utilizado:gastoSin.totalColones > 0 
-      ? gastoSin.totalColones : gastoSin.totalDolares,
-      observaciones:'observaciones'
-   }
-   await this.estadosCuentaService.syncPostEstadosCuentaToPromise(estadoCuenta);
-   if(this.gastosSinAnticipo.length-1 == index2){
-     if(this.diario){ await this.procesoContableService.syncPostDiarioToPromise(this.diario);}
-      //await this.procesoContableService.syncPostAsientoDiarioToPromise(this.asientoDiarioSobrante);
-      this.alertasService.loadingDissmiss();
-      this.cerrarModal();
-      this.router.navigateByUrl('/inicio/control-estados-cuenta',{replaceUrl:true})
-  
-     }
+fuenteChange($event) {
+ let fuente = $event.detail.value;
+let data = [...this.diario];
+ this.data = data.filter(e => e.fuente == fuente);
+ this.actualizarMontos();
+}
 
-  })
- }
+actualizarMontos(){
+  this.total = 0;
+  this.totalCredito = 0;
+  this.totalDebito = 0;
+  this.data.forEach((diario, index) => {
+    if(diario.fuente == 'CG'){
+      if(diario.creditO_LOCAL > 0){
+        this.totalCredito += diario.creditO_LOCAL;
+      } 
+    } 
+  });
+  this.totalDebito = this.totalCredito;
+  this.total = this.totalCredito;
+}
+
+// NEXT PAGE
+nextPage() {
+  if (this.currentPage < this.totalPages) {
+    this.currentPage++;
+  }
+}
+
+get totalPages(): number {
+  return Math.ceil(this.data.length / this.pageSize);
+}
+
+// PREVIOUS PAGE
+previousPage() {
+  if (this.currentPage > 1) {
+    this.currentPage--;
+  }
+}
  
-})
- 
-    console.log('liquidar')
+
+  // SELECCIONAR TODO
+  selectAll(event) {
+    if (event.detail.checked) {
+      this.data.forEach((item) => {
+        item.seleccionado = true;
+      });
+    } else {
+      this.data.forEach((item) => {
+        item.seleccionado = false;
+      });
+    }
   }
  
+
 }

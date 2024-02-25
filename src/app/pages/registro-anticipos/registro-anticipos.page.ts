@@ -250,7 +250,11 @@ export class RegistroAnticiposPage implements OnInit {
     this.router.navigateByUrl('/inicio/control-anticipos');
   }
   cargarDatos() {
-    this.adelantoViatico.fechA_INICIAL = new Date(this.formatoFecha);
+    let fecha = new Date(this.formatoFecha);
+    let diaSemana = fecha.getDay();
+    let diferencia = fecha.getDate() - diaSemana + (diaSemana === 0 ? -6 : 1); // si es domingo, restamos 6 días para llegar al lunes anterior
+    
+    this.adelantoViatico.fechA_INICIAL = new Date(fecha.setDate(diferencia));
     this.adelantoViatico.fechA_FINAL = this.obtenerFechaCorte();
     this.adelantoViatico.fechA_TRANSACCION = new Date(this.formatoFecha);
   }
@@ -332,6 +336,12 @@ export class RegistroAnticiposPage implements OnInit {
             this.alertasService.message(
               'D1',
               'Lo sentimos no se pueden utilizar fechas de corte.'
+            );
+            return;
+          }else if(new Date(this.formatoFecha).getDay() != 1){
+            this.alertasService.message(
+              'D1',
+              'Lo sentimos la fecha inicial debe de ser un lunes.'
             );
             return;
           }

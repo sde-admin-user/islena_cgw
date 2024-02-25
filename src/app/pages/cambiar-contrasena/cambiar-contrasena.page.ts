@@ -32,9 +32,6 @@ this.limpiarDatos();
 let continuar = await ValidacionFormularioPipe.prototype.transform(fCambiarContrasena);
 if(!continuar)  return this.alertasService.message('D1','Todos los campos son obligatorios!');
 this.alertasService.presentaLoading('Efectuado cambios!..')
-let data = fCambiarContrasena.value;
-this.Contrasena = data.Contrasena;
-this.ConfirmarContrasena = data.ConfirmarContrasena;
 
  
     if(this.Contrasena != this.ConfirmarContrasena){
@@ -51,7 +48,10 @@ this.ConfirmarContrasena = data.ConfirmarContrasena;
       let usuario = resp[0];
       usuario.clave =  this.Contrasena; //bcrypt.hashSync(this.Contrasena, 10);
       this.usuariosService.syncPutUsuarioToPromise(usuario).then(async(resp:any) =>{
+        localStorage.removeItem('usuario')
+        localStorage.setItem('usuario', JSON.stringify(usuario));
         this.usuariosService.usuario = usuario;
+        
         this.alertasService.loadingDissmiss();
         this.router.navigateByUrl('/inicio/detalle',{replaceUrl:true})
       })
@@ -59,27 +59,6 @@ this.ConfirmarContrasena = data.ConfirmarContrasena;
 
       })
 
- 
-      //  
-      // let userInfo = {
-      //   email:this.usuariosService.CorreoVerificacion,
-      //   password: bcrypt.hashSync(this.Contrasena, 10)
-      // }
-      
-  /**
-   *     this.usuariosService.syncPutUserPasswordToPromise(userInfo).then(async(resp:any) =>{
-        
-        let user = await this.usuariosService.syncGetUsuario(resp.user.Cod_Usuario);
-        console.log(user, 'user')
- 
-       await this.alertasService.loadingDissmiss();
-        this.alertasService.message('FUTPLAY', resp.message)
-        this.router.navigateByUrl('/futplay/reservations',{replaceUrl:true})
-      }, error =>{
-        this.alertasService.loadingDissmiss();
-        this.alertasService.message('app', 'Lo sentimos algo salio mal')
-      })
-   */
     }
   }
 

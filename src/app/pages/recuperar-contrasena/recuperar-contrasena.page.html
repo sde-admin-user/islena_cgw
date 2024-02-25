@@ -17,12 +17,14 @@
            
         </ion-col>
         <ion-col size="12">
-          <app-input [readonly]="verificarCodigo ? true : false" name="Correo" type="text" label='Correo'  ngModel="{{correo}}"    ></app-input>
+          <ion-label class="label">Correo</ion-label>
+          <ion-input class="input" [readonly]="verificarCodigo ? true : false" name="Correo" type="text"   placeholder="company@domain.com"  [(ngModel)]="correo"    ></ion-input>
 
         </ion-col>
         <ion-col size="12" *ngIf="verificarCodigo">
-          <app-input  name="codigo"  type="text"  label="Código" 
-    ngModel="{{codigo}}"></app-input>
+          <ion-label class="label">Código</ion-label>
+          <ion-input class="input" name="codigo" type="text" [(ngModel)]="codigo" placeholder="Ingrese su código"></ion-input>
+
 
         </ion-col>
 

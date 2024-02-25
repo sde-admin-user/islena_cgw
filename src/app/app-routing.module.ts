@@ -131,7 +131,15 @@ const routes: Routes = [
   {
     path: 'filtro-solicitudes',
     loadChildren: () => import('./pages/filtro-solicitudes/filtro-solicitudes.module').then( m => m.FiltroSolicitudesPageModule)
+  },  {
+    path: 'notificaciones',
+    loadChildren: () => import('./pages/notificaciones/notificaciones.module').then( m => m.NotificacionesPageModule)
+  },
+  {
+    path: 'liquidar-gsa',
+    loadChildren: () => import('./pages/liquidar-gsa/liquidar-gsa.module').then( m => m.LiquidarGsaPageModule)
   }
+
 
 
 ];

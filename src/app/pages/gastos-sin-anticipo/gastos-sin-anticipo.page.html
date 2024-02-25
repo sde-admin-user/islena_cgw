@@ -1,84 +1,106 @@
-<app-menu-button [mostrarUsuario]="true"></app-menu-button>
  
-<ion-content class="ion-padding">
-  <ion-grid >
-    <ion-row>
-      <ion-col size="4">
-    <h3>Gastos Sin Anticipo</h3>
-      </ion-col>
-      <ion-col size="8" class="search-box">
-<ion-item  >
-  <ion-icon slot="start" name="search"></ion-icon>
-  <ion-input (ionInput)="updateFilter($event,filtro)" type="text" placeholder="Buscar {{filtro.nombre}}"></ion-input>
-</ion-item>
+
+<app-encabezado  ></app-encabezado>
+
+
+
+<ion-content  class="ion-padding">
+ 
+  <table class="custom-table">
+    <thead>
+
+      <tr>
+        <th colspan="11" class="header-th">
+          <ion-grid  class="header-grid">
+            <ion-row>
+              <ion-col size="4"  >
+                 
+     <ion-title>Control Gastos Sin Anticipo</ion-title>
+              </ion-col>
+              <ion-col size="8" class="search-box">
+        <ion-item  >
+          <ion-icon slot="start" name="search"></ion-icon>
+        <ion-input (ionInput)="updateFilter($event,filtro)" type="text" placeholder="Buscar {{filtro.nombre}}"></ion-input>
+        </ion-item>
         <span class="fab-buttons">
-          <ion-button color="dark"    *ngIf="usuariosService.moduloAcceso.r"         >
+          <ion-button color="dark"    *ngIf="usuariosService.moduloAcceso.r"    (click)="filtrarData()"    >
             <ion-icon slot="start" color="light" slot="start" name="options"></ion-icon>
             <ion-label color="light">Filtrar</ion-label>
                </ion-button>
-      <ion-button (click)="seleccionarCompania()"    *ngIf="usuariosService.moduloAcceso.c"      >
+      <ion-button    *ngIf="usuariosService.moduloAcceso.c"    (click)="crearDepartamento()"    >
    <ion-icon slot="start" color="light" slot="start" name="add"></ion-icon>
-   <ion-label color="light">Liquidar</ion-label>
+   <ion-label color="light">Agregar</ion-label>
       </ion-button>
       <ion-button color="secondary"    *ngIf="usuariosService.moduloAcceso.c"    (click)="descargarDatos()"    >
         <ion-icon slot="start" color="light" slot="start" name="download"></ion-icon>
         <ion-label color="light">Exportar</ion-label>
            </ion-button>
         </span>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
-  <table class="custom-table">
-    <thead>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </th>
+      </tr>
       <tr>
         <th>
           <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
         </th>
+        <th>Id</th>
         <th>Compania</th>
+        <th>Detalle</th>
         <th>Estatus</th>
-        <th>Fecha</th>
-        <th>Referencia</th>
-        <th>Usuario</th>
-        <th>Estatus</th>
+        <th>Fecha Inicio</th>
+        <th>Fecha Fin</th>
+        <th>Usuarios</th>
+        <th>Moneda</th>
+        <th>Monto</th>
         <th>Opciones</th>
-      </tr>
     </thead>
     <tbody>
 
       <tr *ngIf="paginatedData.length ==0">
         
-        <td colspan="8" class="ion-text-center">
+        <td colspan="11" class="ion-text-center">
           No Data found
         </td>
       </tr>
 
 
       <tr *ngFor="let item of paginatedData">
-        <td>
-          <ion-checkbox [(ngModel)]="item.seleccionado"></ion-checkbox>
-        </td>
-        <td>{{ item.compania   }}</td>
-        <td>  <ion-badge color="{{item.estatus == 'F' ? 'success' : 'warning' }}" mode="ios">{{item.estatus == 'F' ? 'Finalizado' : 'Pendiente' }}</ion-badge></td>
-        <td>{{ item.fechA_INICIAL | date }}</td>
-        <td>{{ item.referencia  }}</td>
+       
+  
+  
+        <tr *ngFor="let item of paginatedData">
+          <td>
+            <ion-checkbox [(ngModel)]="item.seleccionado"></ion-checkbox>
+          </td>
+          <td>{{ item.id   }}</td>
+          <td>{{ item.coD_COMPANIA   }}</td>
+          <td>{{ item.detalle}}</td>
 
-        <td>{{ item.usuario  }}</td>
-        <td> 
-          <ion-badge color="{{item.estatus  == 'RA' ? 'warning' : item.estatus == 'P' ? 'primary' :  item.estatus == 'R' ? 'danger' : 'success' }}" mode="ios">{{item.estatus  == 'RA' ? 'Requiere Aprobacion' : item.estatus == 'P' ? 'Pendiente' :  item.estatus == 'R' ? 'Rechazado' : 'Aprobado' }}</ion-badge>
-        </td>
+          <td>  <ion-badge color="{{item.estatus == 'F' ? 'success' : 'warning' }}" mode="ios">{{item.estatus == 'F' ? 'Finalizado' : 'Pendiente' }}</ion-badge></td>
+          <td>{{ item.fechA_INICIAL | date :'shortDate' }}</td>
+  
+          <td>{{ item.fechA_FINAL | date :'shortDate' }}</td>
+          <td>{{ item.lineas  }}</td>
+          <td>{{item.moneda}}</td>
+          <td>{{item.monto | colones : 2 : '.' : ',' : item.moneda }}</td>
         <td class="last-column">
-          <ion-button fill="clear"  *ngIf="usuariosService.moduloAcceso.u"   (click)="editarElemento(item)">
+          <ion-button fill="clear" *ngIf="usuariosService.moduloAcceso.u"  (click)="editarElemento(item)">
             <ion-icon color="warning" slot="start" name="create"></ion-icon>
             <ion-label color="warning">Editar</ion-label>
           </ion-button>
-   
+          <ion-button *ngIf="usuariosService.moduloAcceso.d"  fill="clear" (click)="borrarElemento(item)">
+            <ion-icon color="danger" slot="start" name="trash"></ion-icon>
+            <ion-label color="danger">Eliminar</ion-label>
+          </ion-button>
         </td>
       </tr>
     </tbody>
     
     <tfoot>
       <tr>
-        <td colspan="8">
+        <td colspan="11">
           <div class="foot">
             <ion-label>Total {{ paginatedData.length }} | {{data.length}}</ion-label>
             <div class="tfoot">
@@ -95,5 +117,6 @@
       </tr>
     </tfoot>
   </table>
-</ion-content>
-<app-pie-pagina></app-pie-pagina>
+   
+  </ion-content>
+  <app-pie-pagina></app-pie-pagina>

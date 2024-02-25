@@ -1,4 +1,4 @@
-<ion-header class="ion-no-border" mode="ios">
+<ion-header mode="ios">
   <ion-toolbar mode="md">
     <ion-button slot="start" (click)="regresar()" fill="clear">
       <ion-icon  size="large" slot="icon-only" name="arrow-back"></ion-icon>
@@ -6,11 +6,11 @@
     <ion-title>Crear Aprobadores</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content class="ion-padding">
+<ion-content >
   <form id="form"  #fRegistroGasto="ngForm">
     <ion-list>
 <ion-grid >
-  <ion-row class="ion-margin-bottom">
+  <ion-row  >
     <ion-col size="6">
  
       <ion-label class="label">Compania</ion-label>
@@ -21,29 +21,23 @@
     </ion-col>
     <ion-col size="6">
       <ion-label class="label">Role</ion-label>
-      <ion-select class="select" [(ngModel)]="role"  placeholder="Seleccionar">
+      <ion-select name="role" class="select" [(ngModel)]="role"  placeholder="Seleccionar">
         <ion-select-option *ngFor="let role of roles" [value]="role.id">{{role.nombre}}</ion-select-option>
        
       </ion-select>
         
     </ion-col>
-    <ion-col size="6">
-      <h3>Usuarios</h3>
-    </ion-col>
-    <ion-col size="6" class="search-box">
-      <ion-item  mode="md" >
-        <ion-icon slot="start" name="search"></ion-icon>
-      <ion-input  (ionChange)="onSearchChange($event)" [debounce]="250" mode="ios" placeholder="Buscar"></ion-input>
-      </ion-item>
-
-    </ion-col>
+ 
   </ion-row>
  
 </ion-grid>
    
     </ion-list>
   <ion-list>
- 
+    <ion-item  mode="md" class="ion-margin-bottom">
+      <ion-icon slot="start" name="search"></ion-icon>
+    <ion-input  (ionChange)="onSearchChange($event)" [debounce]="250" mode="ios" placeholder="Buscar"></ion-input>
+    </ion-item>
     <ion-item *ngFor="let item of usuarios | filtro: textoBuscar:'nombre';" >
       <ion-avatar slot="start">
         <img src="assets/imgs/user.svg" />
@@ -56,8 +50,9 @@
  
   </form>
 </ion-content>
-<ion-footer class="ion-no-border">
-  <ion-toolbar>
-    <app-button   (click)="generarPost()"   label="Crear Aprobadores"></app-button>
+<ion-footer mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+   
+    <ion-button class="ion-margin"  (click)="generarPost()" expand="block"  mode="ios">Crear Aprobadores</ion-button>
   </ion-toolbar>
 </ion-footer>

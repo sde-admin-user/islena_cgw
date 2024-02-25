@@ -30,6 +30,7 @@ export class GastosSinAnticipoService {
   fechaFinMes = new Date(this.ano, this.mes + 1, 0).toISOString().split('T')[0];
   compania:Companias = null;
   moneda = null;
+  liquidacionAnticipo = null;
   constructor(
     public http: HttpClient
 
@@ -48,6 +49,7 @@ export class GastosSinAnticipoService {
   }
   getGastosSinAnticipo(){
     let URL = this.getIRPURL( environment.getGastosSinAnticipoURL, `` );
+    console.log(URL,'url')
     const options = {
       headers: {
           'Content-Type': 'application/json',
@@ -59,6 +61,24 @@ export class GastosSinAnticipoService {
     return this.http.get<GastoSinAnticipo[]>(URL);
  
   }
+
+  getGastosSinAnticipoLinea(id:number){
+    let URL = this.getIRPURL(environment.getGastosSinAnticipoLinea, '' );
+     URL = URL + id;
+     console.log(URL,'url')
+    const options = {
+      headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*'
+      }
+    };
+ 
+    return this.http.get<GastoSinAnticipo[]>(URL);
+ 
+  }
+
+
   putGastoConAnticipo(gastoSinAnticipo: GastoSinAnticipo) {
     let URL = this.getIRPURL(environment.putGastosSinAnticipos, ``);
     URL = URL + gastoSinAnticipo.id;
@@ -99,6 +119,13 @@ export class GastosSinAnticipoService {
 
     return this.getGastosSinAnticipo2(id,estado,value1,value2).toPromise();
   }
+
+  syncGetGastosSinAnticipoLineasToPromise(id: number){
+
+    return this.getGastosSinAnticipoLinea(id).toPromise();
+  }
+
+
 syncGetGastosSinAnticipoToPromise(){
 
   return this.getGastosSinAnticipo().toPromise();

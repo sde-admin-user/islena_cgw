@@ -15,6 +15,9 @@ export class EditarSolicitudPage implements OnInit {
   @Input() solicitud: Solicitudes;
   companias: any[] = [];
   readonly = true;
+  estatuses = [{id:'A',valor:'Aprobado'},{id:'R',valor:'Rechazado'},{id:'P',valor:'Pendiente'}];
+  monedas = [{id:'¢',valor:'Colones'},{id:'$',valor:'Dolares'}]
+  estatus = null;
   constructor(
     public companiasService: CompaniasService,
     public solicitudesService: SolicitudesService,
@@ -22,7 +25,7 @@ export class EditarSolicitudPage implements OnInit {
     public modalCtrl: ModalController
   ) {}
   ngOnInit() {
-    console.log('solicitud', this.solicitud);
+this.estatus = this.solicitud.estatus;
     this.companiasService.syncGetCompaniasToPromise().then((companias) => {
       companias.forEach((compania) => {
         let data = {
@@ -34,16 +37,7 @@ export class EditarSolicitudPage implements OnInit {
     });
   }
   actualziarGasto(fRegistroGasto: NgForm) {
-    let data = fRegistroGasto.value;
-    this.solicitud.coD_COMPANIA = data.compania;
-    this.solicitud.fechA_INICIO = data.fechaInicio;
-    this.solicitud.fechA_FIN = data.fechaFin;
-    this.solicitud.moneda = data.moneda;
-    this.solicitud.descripcion = data.descripcion;
-    this.solicitud.montO_SOLICITADO = data.montO_SOLICITADO;
-    this.solicitud.montO_APROBADO = data.montO_APROBADO;
-    this.solicitud.resolucion = data.resolucion;
-    this.solicitud.estatus = data.estatus;
+    this.solicitud.estatus = this.estatus;
     this.solicitudesService
       .syncPutSolicitudToPromise(this.solicitud)
       .then((resp) => {

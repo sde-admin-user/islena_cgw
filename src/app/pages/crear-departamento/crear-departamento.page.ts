@@ -31,14 +31,13 @@ departamento :Departamentos ={
     this.modalCtrl.dismiss();
   }
   crearDepartamento(fDepartamento: NgForm){
-    this.departamento.nombre =  fDepartamento.value.nombre;
-    this.departamento.descripcion =  fDepartamento.value.descripcion;
+
     this.alertasService.presentaLoading('Guardando datos..');
-    this.departamentosService.syncPostDepartamentoToPromise(this.departamento).then( resp =>{
-      this.alertasService.loadingDissmiss();
+    this.departamentosService.syncPostDepartamentoToPromise(this.departamento).then( async (resp) =>{
+      await this.alertasService.loadingDissmiss();
       this.modalCtrl.dismiss(true)
-    }, error =>{
-      this.alertasService.loadingDissmiss();
+    }, async (error) =>{
+      await this.alertasService.loadingDissmiss();
       this.alertasService.message('D1','Lo sentimos algo salio mal!..')
     })
   }

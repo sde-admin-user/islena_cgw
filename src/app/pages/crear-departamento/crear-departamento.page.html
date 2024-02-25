@@ -1,9 +1,9 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar color="any">
+<ion-header mode="ios">
+  <ion-toolbar color="any" mode="md">
     <ion-button (click)="cerrarModal()"  fill="clear" slot="start">
       <ion-icon   size="large" name="arrow-back-outline"></ion-icon>
     </ion-button>
-<ion-title>CREAR DEPARTAMENTO</ion-title>
+<ion-title>Crear Departamento</ion-title>
  
   </ion-toolbar>
 </ion-header>
@@ -16,22 +16,26 @@
 <ion-grid >
   <ion-row>
     <ion-col size="12" size-md="6">
-      <app-input    name="nombre" type="text" label="Nombre" ngModel="{{departamento.nombre}}"></app-input>
+      <ion-label class="label">Nombre</ion-label>
+      <ion-input class="input"   name="nombre" type="text"  [(ngModel)]="departamento.nombre" placeholder="Nombre"></ion-input>
    
   
     </ion-col>
     <ion-col size="12" size-md="6">
-      <app-input    name="Correo" type="text" label="Correo" ngModel="{{departamento.correo}}"></app-input>
+      <ion-label class="label">Correo</ion-label>
+      <ion-input class="input"    name="Correo" type="email"  [(ngModel)]="departamento.correo" placeholder="compania@dominio.com"></ion-input>
    
   
     </ion-col>
     <ion-col size="12" size-md="6">
-      <app-input    name="Telefono" type="text" label="Telefono" ngModel="{{departamento.telefono}}"></app-input>
+      <ion-label class="label">Telefono</ion-label>
+      <ion-input class="input"    name="Telefono" type="text" [(ngModel)]="departamento.telefono" placeholder="Telefono"></ion-input>
    
   
     </ion-col>
     <ion-col size="12" size-md="6">
-      <app-input    name="descripcion" type="text" label="Descripción" ngModel="{{departamento.descripcion}}"></app-input>
+      <ion-label class="label">Descripción</ion-label>
+      <ion-textarea  class="textarea"  name="descripcion" type="text"  [(ngModel)]="departamento.descripcion" placeholder="Descripcion"></ion-textarea>
       
  
    
@@ -39,7 +43,9 @@
     <ion-col size="12">
         
   
-      <app-button    label="Registar Departamento"></app-button>
+   <ion-button  expand="block"  type="submit">
+    Registar Departamento
+   </ion-button>
     </ion-col>
   </ion-row>
 </ion-grid>

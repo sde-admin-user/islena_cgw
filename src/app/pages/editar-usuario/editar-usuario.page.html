@@ -1,10 +1,10 @@
-<ion-header mode="ios" class="ion-no-border">
+<ion-header mode="ios" >
   <ion-toolbar mode="md"  >
     <ion-button (click)="cerrarModal()"   fill="clear"  slot="start">
       <ion-icon size="large" slot="icon-only" name="arrow-back"></ion-icon>
     </ion-button>
 <ion-title>Editar Usuario</ion-title>
-<ion-label style="margin-right: 20px;" slot="end"><strong>Estatus</strong></ion-label>
+<label style="margin-right: 20px;" slot="end"><strong>Estatus</strong></label>
 <ion-toggle style="margin-right: 20px;" slot="end" size="medium" mode="ios" [(ngModel)]="usuario.estatus"></ion-toggle>
   </ion-toolbar>
 </ion-header>
@@ -18,14 +18,19 @@
       <ion-row>
  
         <ion-col size="6">
-
-          <app-select [multiple]="multiple"  name="roles" label="Roles" [data]="matriz"  [ngModel]="roles"></app-select>
-      
-      
+          <label class="label">Roles</label>
+          <ion-select class="select" [multiple]="multiple"  name="roles"  [(ngModel)]="roles" multiple="true" placeholder="Seleccionar una opcion">
+            <ion-select-option *ngFor="let role of matriz" [value]="role.id">{{role.valor}}</ion-select-option>
+         
+          </ion-select>
         </ion-col>
+  
         <ion-col size="6">
-             
-          <app-input   type="text"label="Departamento" name="departamento"  ngModel="{{usuario.departamento}}"></app-input>
+          <label class="label">Departamento</label>
+          <ion-select class="select"   name="departamento"  [(ngModel)]="usuario.departamento"  placeholder="Seleccionar una opcion">
+            <ion-select-option *ngFor="let departamento of departamentos" [value]="departamento.id">{{departamento.descripcion}}</ion-select-option>
+         
+          </ion-select>
         </ion-col>
       </ion-row>
           </ion-col>
@@ -36,7 +41,8 @@
       <ion-row>
 
         <ion-col size="12">
-         <app-input   type="text"label="Nombre" name="nombre"  ngModel="{{usuario.nombre}}"></app-input>
+          <label class="label">Nombre</label>
+         <input class="input"  type="text"  name="nombre"  [(ngModel)]="usuario.nombre">
         </ion-col>
         
       </ion-row>
@@ -45,7 +51,8 @@
             <ion-row>
            
               <ion-col size="12">
-                <app-input  type="text" label="Apellido" name="apellido" ngModel="{{usuario.apellido}}"> </app-input>
+                <label class="label">Apellido</label>
+                <input class="input" type="text"  name="apellido" [(ngModel)]="usuario.apellido"> 
               </ion-col>
             </ion-row>
                 </ion-col>
@@ -54,19 +61,22 @@
             <ion-row>
         
               <ion-col size="12">
-                <app-input  type="text" label="Correo" name="correo" ngModel="{{usuario.correo}}"></app-input>
+                <label class="label">Correo</label>
+                <input class="input" type="text"  name="correo" [(ngModel)]="usuario.correo">
               </ion-col>
  
             </ion-row>
                 </ion-col>
                 <ion-col size="6">
-                  <app-input type="text" label="Telefono" name="telefono" ngModel="{{usuario.telefono}}"></app-input>
+                  <label class="label">Telefono</label>
+                  <input class="input" type="text"   name="telefono" [(ngModel)]="usuario.telefono"> 
                 </ion-col>
                 <ion-col size="6">
                   <ion-row>
             
                     <ion-col size="12">
-                      <app-input label="Usuario" type="text"  name="usuario" ngModel="{{usuario.usuario}}"></app-input>
+                      <label class="label">Usuario</label>
+                      <input class="input" label="Usuario" type="text"  name="usuario" [(ngModel)]="usuario.usuario">
                     </ion-col>
                   </ion-row>
                       </ion-col>
@@ -74,14 +84,17 @@
                   <ion-row>
                     
                     <ion-col size="12">
-                      <app-input label="Contraseña" type="password" name="clave" ngModel="{{usuario.clave}}"></app-input>
+                      <label class="label">Contraseña</label>
+                      <input class="input"  type="password" name="clave" [(ngModel)]="usuario.clave">
                     </ion-col>
        
                   </ion-row>
                       </ion-col>
 <ion-col size="12">
   
-<app-button   label="Editar Usuario"></app-button>
+ <ion-button mode="ios" type="submit" expand="block"  >
+  Editar Usuario
+ </ion-button>
 </ion-col>
               
   </ion-row>

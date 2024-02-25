@@ -10,13 +10,14 @@ import { UsuariosService } from 'src/app/services/usuarios.service';
 import { ModulosMatrizAccesoService } from 'src/app/services/modulos-matriz-acceso.service';
 import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
 import { Modulos } from 'src/app/models/modulos';
+import { Select2Data, Select2UpdateEvent } from 'ng-select2-component';
+
 @Component({
   selector: 'app-crear-matriz-acceso',
   templateUrl: './crear-matriz-acceso.page.html',
   styleUrls: ['./crear-matriz-acceso.page.scss'],
 })
-export class CrearMatrizAccesoPage implements OnInit {
-  form: FormGroup;
+export class CrearMatrizAccesoPage  {
   acceso: MatrizAcceso = {
     id: null,
     nombre: null,
@@ -28,6 +29,20 @@ export class CrearMatrizAccesoPage implements OnInit {
   };
  
   modulos: Modulos[] = [];
+  // 
+
+  countries = [
+    { id: 'US', text: 'United States', icon: 'flag-icon-us' },
+    { id: 'CA', text: 'Canada', icon: 'flag-icon-ca' },
+    { id: 'MX', text: 'Mexico', icon: 'flag-icon-mx' },
+    // Add other countries as needed
+  ];
+  selectedCountries = [];
+  selectOptions: any = {
+    multiple: true,
+    templateResult: this.formatState
+  };
+
   constructor(
     public modalCtrl: ModalController,
     public modulosService: ModulosService,
@@ -39,12 +54,31 @@ export class CrearMatrizAccesoPage implements OnInit {
     public modulosMatrizccesoService: ModulosMatrizAccesoService,
     private fb: FormBuilder
   ) {}
-  ngOnInit() {
-    this.form = this.fb.group({
-      nombre: [this.acceso.nombre, [Validators.required,Validators.minLength(6)]],
-			rol: [this.acceso.id, [Validators.required]]
-    });
 
+  onValueChanged(event: any) {
+    console.log(event);
+    // Your value change logic here
+  }
+
+  formatState(state: any) {
+    if (!state.id) {
+      return state.text;
+    }
+
+    var baseUrl = "/user/pages/images/flags";
+    var $state = $(
+      '<span><img class="img-flag" /> <span></span></span>'
+    );
+
+    // Use .text() instead of HTML string concatenation to avoid script injection issues
+    $state.find("span").text(state.text);
+    $state.find("img").attr("src", baseUrl + "/" + state.element.value.toLowerCase() + ".png");
+
+    return $state;
+  };
+  
+  ionViewWillEnter() {
+ 
     this.alertasService.presentaLoading('Cargando datos..');
     this.modulosService.syncGetModulosToPromise().then(
       async (modulos) => {
@@ -85,14 +119,14 @@ export class CrearMatrizAccesoPage implements OnInit {
               mod
             );
           if (index == this.modulos.length - 1) {
-            this.alertasService.loadingDissmiss();
+            await this.alertasService.loadingDissmiss();
             this.alertasService.message('D1', 'Role Creado');
             this.modalCtrl.dismiss(true);
           }
         });
       },
-      (error) => {
-        this.alertasService.loadingDissmiss();
+     async  (error) => {
+        await  this.alertasService.loadingDissmiss();
         this.alertasService.message('D1', 'Lo sentimos algo salio mal..');
       }
     );

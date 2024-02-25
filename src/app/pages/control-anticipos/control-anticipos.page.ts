@@ -190,12 +190,12 @@ borrarElemento(row) {
       }
   async cargarDatos2(){
 this.alertasService.presentaLoading('Cargando datos...');
-this.adelantoViaticosService.syncGetAdelantoViaticosToPromise().then(resp =>{
- this.alertasService.loadingDissmiss();
+this.adelantoViaticosService.syncGetAdelantoViaticosToPromise().then(async (resp) =>{
+  await this.alertasService.loadingDissmiss();
   this.adelantoViaticosArray = resp;
 
-}, error =>{
-  this.alertasService.loadingDissmiss();
+}, async (error) =>{
+  await this.alertasService.loadingDissmiss();
   this.alertasService.message('D1', 'Lo sentimos algo salio mal..')
 })
 

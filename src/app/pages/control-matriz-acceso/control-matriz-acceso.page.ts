@@ -59,13 +59,13 @@ export class ControlMatrizAccesoPage {
       (modulos) => {
         this.modulosService.modulos = modulos;
         this.matrizAccesoService.syncGetMatrizAccesotoToPromise().then(
-           (res) => {
-           this.alertasService.loadingDissmiss();
+           async (res) => {
+            await  this.alertasService.loadingDissmiss();
             this.temp = [...res];
             this.data = res;
           },
-           (error) => {
-              this.alertasService.loadingDissmiss();
+          async  (error) => {
+            await   this.alertasService.loadingDissmiss();
             this.alertasService.message(
               'D1',
               'Error cargando matriz de acceso..'
@@ -73,8 +73,8 @@ export class ControlMatrizAccesoPage {
           }
         );
       },
-      (error) => {
-         this.alertasService.loadingDissmiss();
+     async  (error) => {
+      await this.alertasService.loadingDissmiss();
         this.alertasService.message('D1', 'Error cargando módulos..');
       }
     );
@@ -185,7 +185,7 @@ export class ControlMatrizAccesoPage {
         async (modulos) => {
           this.modulos = modulos;
 
-          this.alertasService.loadingDissmiss();
+          await  this.alertasService.loadingDissmiss();
           if (modulosArray.length == 0) {
             this.editarMatriz(acceso[0]);
           }
@@ -199,8 +199,8 @@ export class ControlMatrizAccesoPage {
             }
           });
         },
-        (error) => {
-          this.alertasService.loadingDissmiss();
+      async   (error) => {
+          await   this.alertasService.loadingDissmiss();
           this.alertasService.message('D1', 'Lo sentimos algo salió mal..');
         }
       );
@@ -250,12 +250,12 @@ export class ControlMatrizAccesoPage {
             this.matrizAccesoService
               .syncDeleteMatrizAccesoToPromise(acceso1.iD_MATRIZ_ACCESO)
               .then(
-                (resp) => {
-                  this.alertasService.loadingDissmiss();
+                async (resp) => {
+                  await    this.alertasService.loadingDissmiss();
                   this.cargarDatos();
                 },
-                (error) => {
-                  this.alertasService.loadingDissmiss();
+                async (error) => {
+                  await  this.alertasService.loadingDissmiss();
                   this.alertasService.message(
                     'D1',
                     'Error borrando el acceso..'

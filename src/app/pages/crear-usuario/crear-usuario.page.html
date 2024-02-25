@@ -1,104 +1,133 @@
-<ion-header mode="ios" class="ion-no-border">
+<ion-header mode="ios"  >
   <ion-toolbar mode="md"  >
-    <ion-button (click)="cerrarModal()" fill="clear" slot="start">
-      <ion-icon size="large" slot="icon-only" name="arrow-back"></ion-icon>
+    <ion-button slot="start" (click)="cerrarModal()" fill="clear">
+      <ion-icon  size="large" slot="icon-only" name="arrow-back"></ion-icon>
     </ion-button>
-    <ion-title>Crear Usuario {{codCompania ? codCompania : ''}} - {{usuario.departamento ? usuario.departamento : ''}}</ion-title>
+    <ion-title>Cargar Usuario {{codCompania ? codCompania : ''}} - {{usuario.departamento ? usuario.departamento : ''}}</ion-title>
   </ion-toolbar>
 </ion-header>
-
-<ion-content class="ion-padding">
-  <form id="form" (ngSubmit)="crearUsuario(form)" #form="ngForm">
+<ion-header mode="ios">
+  <ion-toolbar mode="md">
+   <label slot="end" style="margin-right: 10px;"><strong>Cargar Usuario desde Softland</strong></label>
+    <ion-toggle mode="ios" slot="end" [(ngModel)]="softland" style="margin-right: 10px;"></ion-toggle> 
+    <label  slot="end" style="margin-right: 10px;"><strong>Acceso Web</strong></label>
+    <ion-toggle mode="ios" slot="end" [(ngModel)]="usuario.web" ></ion-toggle> 
+  </ion-toolbar>
+   
+</ion-header>
+<ion-content >
+  <form id="form"  #form="ngForm">
     <ion-grid>
-      <ion-row *ngIf="!usuarioConfirmado">
+     
+      <ion-row *ngIf="softland && !usuarioConfirmado">
         <ion-col size="12">
-          <ion-row class="ion-margin-bottom">
+          <ion-row >
             <ion-col size="6">
-              <app-select name="coD_COMPANIA" (ionChange)="compania(form)" label="Compañia" [data]="companias" ngModel="{{codCompania}}"></app-select>
+              <label class="label">Compania</label>
+              <ion-select  name="coD_COMPANIA" (ionChange)="compania(form)"  class="select"  [(ngModel)]="codCompania"  placeholder="Seleccionar una opcion">
+                <ion-select-option *ngFor="let compania of companias" [value]="compania.id">{{compania.valor}}</ion-select-option>
+             
+              </ion-select>
+         
             </ion-col>
             <ion-col size="6"  >
-              <app-select name="departamento" (ionChange)="departamento(form)" label="Departamento" [data]="departamentos" ngModel="{{usuario.departamento}}"></app-select>
+              <label class="label">Departamento</label>
+              <ion-select (ionChange)="departamento(form)"  name="departamento" (ionChange)="compania(form)"  class="select"  [(ngModel)]="codDepartamento"  placeholder="Seleccionar una opcion">
+                <ion-select-option *ngFor="let departamento of departamentos" [value]="departamento.id">{{departamento.valor}}</ion-select-option>
+             
+              </ion-select>
+
+ 
             </ion-col>
           </ion-row>
-          <ion-row class="ion-margin-bottom">
-            <ion-col size="6">
-              <h3>Usuarios</h3>
-            </ion-col>
-            <ion-col size="6" class="search-box">
-              <ion-item  mode="md" >
-                <ion-icon slot="start" name="search"></ion-icon>
-              <ion-input  (ionChange)="onSearchChange($event)" [debounce]="250" mode="ios" placeholder="Buscar"></ion-input>
-              </ion-item>
-
-            </ion-col>
-          </ion-row>
-          <ion-row>
-      
-            <ion-col size="12" >
-
-              <ion-list class="users-list"> 
-                <ion-radio-group (ionChange)="usuarioIonChange($event)" name="usuarios">
-                  <ion-item *ngFor="let usuario of usuarios | filtro: textoBuscar:'nombre'; ">
-
-        <ion-avatar  slot="start">
-          <img   src="../assets/imgs/user.svg" />
-        </ion-avatar>
-                    <ion-label>{{usuario.nombre}}</ion-label>
-                    <ion-radio [value]="usuario.identificacion"></ion-radio>
-                  </ion-item>
-                </ion-radio-group>
-                <ion-item *ngIf="usuarios.length == 0" class="ion-margin-top">
-                  <ion-icon slot="start" color="danger" name="alert-circle-outline"></ion-icon>
-                  <ion-label>No hay datos que mostrar</ion-label>
-                </ion-item>
-              </ion-list>
-            </ion-col>
-          </ion-row>
+   
         </ion-col>
       </ion-row>
-      <ion-row *ngIf="usuarioConfirmado">
-        <ion-col size="12">
-        <ion-item lines="none">
-          <ion-label><strong>Acceso Web</strong></ion-label>
-          <ion-toggle slot="end" [(ngModel)]="usuario.web"></ion-toggle>
-        </ion-item>
-        </ion-col>
+      <ion-row *ngIf="!softland || usuarioConfirmado">
+       
+        <ion-col size="6" *ngIf="usuario.web">
+       
+          <label class="label">Role</label>
+          <ion-select  [multiple]="multiple"  name="roles"   class="select"  [(ngModel)]="roles"  placeholder="Seleccionar una opcion">
+            <ion-select-option *ngFor="let role of matriz" [value]="role.id">{{role.valor}}</ion-select-option>
+         
+          </ion-select>
      
-        <ion-col size="12" *ngIf="usuario.web">
-          <app-select [multiple]="multiple" name="roles" label="Roles" [data]="matriz" ngModel="{{roles}}"></app-select>
+
+
+
+        </ion-col>
+        <ion-col size="6" *ngIf="!softland && !usuarioConfirmado">
+          <label class="label">Compania</label>
+          <ion-select  name="coD_COMPANIA" (ionChange)="compania(form)"  class="select"  [(ngModel)]="codCompania"  placeholder="Seleccionar una opcion">
+            <ion-select-option *ngFor="let compania of companias" [value]="compania.id">{{compania.valor}}</ion-select-option>
+         
+          </ion-select>
+     
         </ion-col>
         <ion-col size="6">
-          <app-input [readonly]="true" label="Usuario" type="text" name="usuario" ngModel="{{usuario.usuario}}"></app-input>
+          <label class="label">Usuario</label>
+          <input class="input"    type="text" name="usuario" [(ngModel)]="usuario.usuario" placeholder="usuario">
         </ion-col>
         <ion-col size="6">
-          <app-input [readonly]="true"   type="text" label="Nombre" name="nombre" ngModel="{{usuario.nombre}}"></app-input>
+          <label class="label">Nombre</label>
+          <input class="input"    type="text"  name="nombre" [(ngModel)]="usuario.nombre" placeholder="nombre">
         </ion-col>
         <ion-col size="6">
-          <app-input [readonly]="true" type="text" label="Apellido" name="apellido" ngModel="{{usuario.apellido}}"></app-input>
+          <label class="label">Apellido</label>
+          <input class="input" type="text"  name="apellido" [(ngModel)]="usuario.apellido" placeholder="apellido">
         </ion-col>
         <ion-col size="6">
-          <app-input [readonly]="true" label="Centor Costo" type="text" name="centrO_COSTO" ngModel="{{usuarioSofland.centrO_COSTO}}"></app-input>
+          <label class="label">Centro Costo</label>
+          <input class="input"   type="text" name="centrO_COSTO" [(ngModel)]="centro.centrO_COSTO"  placeholder="00-00-00">
         </ion-col>
         <ion-col size="6">
-          <app-input type="text" label="Telefono" name="telefono" ngModel="{{usuario.telefono}}"></app-input>
+          <label class="label">Telefono</label>
+          <input class="input"type="text"  name="telefono" [(ngModel)]="usuario.telefono" placeholder="telefono">
         </ion-col>
        
         <ion-col size="6">
-          <app-input type="text" label="Correo" name="correo" ngModel="{{usuario.correo}}"></app-input>
+          <label class="label">Correo</label>
+          <input class="input"type="text"   name="correo" [(ngModel)]="usuario.correo" placeholder="company@domain.com">
         </ion-col>
        
         <ion-col size="6">
-          <app-input label="Contraseña" type="password" name="clave" ngModel="{{usuario.clave}}"></app-input>
+          <label class="label">Contraseña</label>
+          <input class="input"  type="password" name="clave" [(ngModel)]="usuario.clave" placeholder="xxxxxx">
         </ion-col>
       </ion-row>
      <ion-row>
-      <ion-col size="12">
-        <app-button label="{{usuarioConfirmado ?  'Crear Usuario' : 'Continuar'}}"></app-button>
-      </ion-col>
+  
      </ion-row>
       
      
     </ion-grid>
+    <ion-item   *ngIf="!usuarioConfirmado && softland" mode="md" lines="full" >
+      <ion-icon slot="start" name="search"></ion-icon>
+    <input   (ionChange)="onSearchChange($event)" [debounce]="250" mode="ios" placeholder="Buscar">
+    </ion-item>
+    <ion-list class="users-list"  *ngIf="!usuarioConfirmado && softland"> 
+      <ion-radio-group (ionChange)="usuarioIonChange($event)" name="usuarios">
+        <ion-item *ngFor="let usuario of usuarios | filtro: textoBuscar:'nombre'; ">
+
+<ion-avatar  slot="start">
+<img   src="../assets/imgs/user.svg" />
+</ion-avatar>
+          <label>{{usuario.nombre}}</label>
+          <ion-radio [value]="usuario.identificacion"></ion-radio>
+        </ion-item>
+      </ion-radio-group>
+      <ion-item *ngIf="usuarios.length == 0" class="ion-margin-top">
+        <ion-icon slot="start" color="danger" name="alert-circle-outline"></ion-icon>
+        <label>No hay datos que mostrar</label>
+      </ion-item>
+    </ion-list>
   </form>
 </ion-content>
- 
+ <ion-footer class="ion-no-border">
+  <ion-toolbar>
+ <ion-button  (click)="crearUsuario()"    expand="block"  mode="ios" class="ion-margin">
+  {{!softland || usuarioConfirmado ?  'Crear Usuario' : 'Continuar'}}
+ </ion-button>
+  </ion-toolbar>
+ </ion-footer>

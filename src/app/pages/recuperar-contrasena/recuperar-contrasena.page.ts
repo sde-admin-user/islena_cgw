@@ -39,13 +39,10 @@ export class RecuperarContrasenaPage   {
 
   verificarCodigos(fRecuperarContrasena: NgForm) {
     
-    let data = fRecuperarContrasena.value;
-    this.codigo = data.codigo
- 
     if(!this.codigo) return this.alertasService.message('D1','Todos los campos son obligatorios!');
-    this.alertasService.presentaLoading('Validando información..')
+    //this.alertasService.presentaLoading('Validando información..')
     if (this.codigo == this.token) {
-       this.alertasService.loadingDissmiss();
+     //  this.alertasService.loadingDissmiss();
        this.usuariosService.CorreoVerificacion = this.correo;
        this.token = null;
        this.correo = '';
@@ -61,8 +58,6 @@ export class RecuperarContrasenaPage   {
   obtenerCodigoDeSeguridad(fRecuperarContrasena: NgForm) {
 
     if (this.verificarCodigo) return this.verificarCodigos(fRecuperarContrasena);
-    let data = fRecuperarContrasena.value;
-    this.correo = data.Correo;
     if(!this.correo) return this.alertasService.message('D1','Todos los campos son obligatorios!');
     let token = String(new Date().getHours()) + String(new Date().getMinutes()) + String(new Date().getMilliseconds());
     this.token = token;

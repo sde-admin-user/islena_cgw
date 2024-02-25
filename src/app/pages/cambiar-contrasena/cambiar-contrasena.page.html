@@ -17,11 +17,15 @@
 
         </ion-col>
         <ion-col size="12">
-          <app-input  name="Contrasena" type="password" label="Contraseña"  ngModel="{{Contrasena}}"    ></app-input>
+          <ion-label class="label">Contraseña</ion-label>
+          <ion-input class="input" name="Contrasena" type="password" [(ngModel)]="Contrasena" placeholder="Ingrese su contraseña"></ion-input>
+
 
         </ion-col>
         <ion-col size="12">
-            <app-input  name="ConfirmarContrasena" type="password" label="Confirmar Contrasena"  ngModel="{{ConfirmarContrasena}}"    ></app-input>
+          <ion-label class="label">Confirmar Contrasena</ion-label>
+          <ion-input class="input" name="ConfirmarContrasena" type="password" [(ngModel)]="ConfirmarContrasena" placeholder="Confirme su contraseña"></ion-input>
+
   
           </ion-col>
         <ion-col size="12">

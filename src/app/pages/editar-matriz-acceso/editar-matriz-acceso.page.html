@@ -1,47 +1,44 @@
-<ion-header mode="ios">
-  <ion-toolbar mode="md">
-    <ion-title >Editar  Role</ion-title>
-    <ion-button (click)="cerrarModal()" fill="clear" slot="end">
-      <ion-icon color="dark" size="large" name="close-outline"></ion-icon>
+<ion-header mode="ios" >
+  <ion-toolbar mode="md"  >
+    <ion-button (click)="cerrarModal()"   fill="clear"  slot="start">
+      <ion-icon size="large" slot="icon-only" name="arrow-back"></ion-icon>
     </ion-button>
+<ion-title>Editar Role</ion-title>
+ 
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <form   (ngSubmit)="editarRolAcceso()" [formGroup]="form">
+<ion-content *ngIf="acceso">
+  <form   (ngSubmit)="editarRolAcceso()"  >
     <ion-grid>
       <ion-row>
         <ion-col size="12">
           <ion-grid>
             <ion-row>
               <ion-col size="12" size-md="6">
-                <ion-label class="label">Role Id</ion-label>
-                <ion-input
+                <label class="label">Role Id</label>
+                <input
                 [readonly]="readonly"
-                formControlName="rol"
+              
                 name="role"
                   class="input"
                   type="text"
                   placeholder="Role"
                   [(ngModel)]="acceso.id"
-                ></ion-input>
-                <ion-text color="danger" *ngIf="(form.get('rol').dirty || form.get('rol').touched) && form.get('rol').errors"  >
-                  El role id es obligatorio.
-                </ion-text>
+                >
+               
               </ion-col>
               <ion-col size="12" size-md="6">
-                <ion-label    class="label">Nombre</ion-label>
-                <ion-input
+                <label    class="label">Nombre</label>
+                <input
                 name="nombre"
-                formControlName="nombre"
+               
                   class="input"
                   type="text"
                   placeholder="Nombre"
                   [(ngModel)]="acceso.nombre"
-                ></ion-input>
-                <ion-text color="danger" *ngIf="(form.get('nombre').dirty || form.get('nombre').touched) && form.get('nombre').errors"  >
-                  El nombre es obligatorio.
-                </ion-text>
+                >
+             
               </ion-col>
             </ion-row>
           </ion-grid>
@@ -61,22 +58,22 @@
                     name="r"
                     [checked]="acceso.r"
                   ></ion-checkbox>
-                  <ion-label> Lectura </ion-label>
+                  <label> Lectura </label>
           
                 </ion-col>
                 <ion-col size="6"   class="checkbox-column">
                   <ion-checkbox size="small" name="c" [(ngModel)]="acceso.c"></ion-checkbox>
-                  <ion-label>Creación</ion-label>
+                  <label>Creación</label>
              
                 </ion-col>
                 <ion-col size="6"   class="checkbox-column">
                   <ion-checkbox   size="small" name="u" [(ngModel)]="acceso.u"></ion-checkbox>
-                  <ion-label>Modificar</ion-label>
+                  <label>Modificar</label>
             
                 </ion-col>
                 <ion-col size="6"  class="checkbox-column">
                   <ion-checkbox  size="small"  name="d" [(ngModel)]="acceso.d"></ion-checkbox>
-                  <ion-label>Borrar</ion-label>
+                  <label>Borrar</label>
                 
                 </ion-col>
               </ion-row>
@@ -91,7 +88,7 @@
                 </ion-col>
               <ng-template ngFor let-modulo [ngForOf]="modulos">
                 <ion-col
-                  *ngIf="modulo.nombre != 'Departamentos'"
+              
                   size="12"
                   size-sm="6"
                 >
@@ -102,7 +99,7 @@
                       size="icon-only"
                       [name]="modulo.icono"
                     ></ion-icon>
-                    <ion-label>{{ modulo.nombre }}</ion-label>
+                    <label>{{ modulo.nombre }}</label>
                     <ion-toggle (ionChange)="toggle(modulo, $event)"  [checked]="modulo.seleccionado"  ></ion-toggle>
                   </ion-item>
                 </ion-col>
@@ -111,8 +108,8 @@
           </ion-grid>
         </ion-col>
       <ion-col size="12">
-        <ion-button type="submit" [disabled]="form.invalid"   expand="block"  >
-          Editar Role Acceso
+        <ion-button type="submit"   expand="block"  >
+          Editar Role
           </ion-button>
       </ion-col>
       </ion-row>

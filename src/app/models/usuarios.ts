@@ -5,7 +5,7 @@ export class Usuarios {
         public web:boolean,// new
         public aprobador:boolean,// new
         public nombre: string,
-        public departamento: string, // new
+        public departamento: number, // new
         public clave: string,
         public correo: string,
         public telefono: string,

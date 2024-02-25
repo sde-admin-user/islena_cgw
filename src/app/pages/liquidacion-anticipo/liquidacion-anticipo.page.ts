@@ -24,6 +24,7 @@ import { ProcesoContableService } from 'src/app/services/proceso-contable.servic
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { CentroCostosPage } from '../centro-costos/centro-costos.page';
 import { concat } from 'rxjs';
+import { th } from 'date-fns/locale';
 @Component({
   selector: 'app-liquidacion-anticipo',
   templateUrl: './liquidacion-anticipo.page.html',
@@ -53,6 +54,8 @@ export class LiquidacionAnticipoPage implements OnInit {
   currentPage = 1;
   
 centros = [];
+totalDebito = 0;
+totalCredito = 0;
   constructor(
     public modalCtrl: ModalController,
     public adelantosService: AdelantoViaticosService,
@@ -148,11 +151,13 @@ previousPage() {
           anticipo[0].asientO_CIERRE
         )
       );
+      console.log(this.diarioDB, 'this.diarioDB1');
     }
 
     this.asientoDB = await this.procesoContableService.syncGetAsientoDiario(
       this.adelantosService.adelantoViatico.asiento
     );
+    console.log(this.asientoDB, 'this.asientoDB1');
    
     this.alertasService.presentaLoading('Cargando...');
     let  consecutivo = this.diarioDB.length;
@@ -343,8 +348,16 @@ previousPage() {
              this.dataDiarioDB =  this.dataDiarioDB.concat(this.nuevosDiarioDB);
       this.data = [...this.dataDiarioDB];
       this.data = this.data.filter(e => e.fuente == 'CG');
- 
- 
+     this.totalDebito = 0;
+     this.totalDebito += this.adelantosService.adelantoViatico.monto + this.adelantoViaticosService.adelantoViatico.excedente;
+     
+   this.dataDiarioDB.forEach((diario, index) => {
+    if(diario.fuente == 'CG'){
+      if(diario.creditO_LOCAL > 0){
+        this.totalCredito += diario.creditO_LOCAL;
+      } 
+    } 
+   });
 
               //  cargar lineas   liquidacion, sobrantes, excedentes
               this.nuevosDiarioDB.sort((a, b) => a.consecutivo - b.consecutivo);

@@ -22,29 +22,12 @@
         {{ usuariosService.usuario.apellido }}</ion-label
       >
     </span>
-    <span  *ngIf="mostrarUsuario" slot="end" style="position: relative;" id="hover-trigger">
+    <span  *ngIf="mostrarUsuario" slot="end" style="position: relative;"  (click)="notificaciones()">
       <ion-button expand="block" fill="clear" shape="round">
         <ion-icon style="font-size: 28px;" name="notifications-outline"></ion-icon>
       </ion-button>
-      <ion-badge style="position: absolute;top: 5px;right: 5px;" color="danger" mode="ios">{{alertas}}</ion-badge>
+      <ion-badge style="position: absolute;top: 5px;right: 5px;" color="danger" mode="ios">{{notificacionesService.notificaciones.length}}</ion-badge>
     </span>
-    <ion-popover mode="ios" trigger="hover-trigger" triggerAction="hover">
-      <ng-template>
-        <ion-content class="ion-padding">
-          <ion-list>
-            <ion-item
-              *ngFor="let alerta of alertasArray"
-             
-            >
-            <ion-icon slot="start" color="danger" name="alert-circle"></ion-icon>
-              <ion-label>
-                {{ alerta.titulo }}
-
-              </ion-label>
-            </ion-item>
-          </ion-list>
-        </ion-content>
-      </ng-template>
-    </ion-popover>
+ 
   </ion-toolbar>
 </ion-header>

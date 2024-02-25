@@ -3,6 +3,7 @@ export class GastoSinAnticipo {
     public id:number,
     public compania:string,
     public iD_TIPO_GASTO: string,
+    public iD_LINEA_LIQUIDACION:number,
     public modificadO_POR: string,
     public centrO_COSTOS: string,
     public fecha: Date,

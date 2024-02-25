@@ -1,70 +1,107 @@
  
 
+<app-encabezado  ></app-encabezado>
 
-<ion-content class="ion-padding">
+
+
+<ion-content  class="ion-padding">
  
-  <app-menu-button titulo="Departamentos"></app-menu-button>
+  <table class="custom-table">
+    <thead>
 
-<ion-header class="ion-no-border">
-  <ion-toolbar  >
-<ion-grid >
-  <ion-row>
-    <ion-col size="12" size-md="6">
+      <tr>
+        <th colspan="5" class="header-th">
+          <ion-grid  class="header-grid">
+            <ion-row>
+              <ion-col size="4"  >
+                 
+     <ion-title>Control Departamentos</ion-title>
+              </ion-col>
+              <ion-col size="8" class="search-box">
+        <ion-item  >
+          <ion-icon slot="start" name="search"></ion-icon>
+        <ion-input (ionInput)="updateFilter($event,filtro)" type="text" placeholder="Buscar {{filtro.nombre}}"></ion-input>
+        </ion-item>
+        <span class="fab-buttons">
+          <ion-button color="dark"    *ngIf="usuariosService.moduloAcceso.r"    (click)="filtrarData()"    >
+            <ion-icon slot="start" color="light" slot="start" name="options"></ion-icon>
+            <ion-label color="light">Filtrar</ion-label>
+               </ion-button>
+      <ion-button    *ngIf="usuariosService.moduloAcceso.c"    (click)="crearDepartamento()"    >
+   <ion-icon slot="start" color="light" slot="start" name="add"></ion-icon>
+   <ion-label color="light">Agregar</ion-label>
+      </ion-button>
+      <ion-button color="secondary"    *ngIf="usuariosService.moduloAcceso.c"    (click)="descargarDatos()"    >
+        <ion-icon slot="start" color="light" slot="start" name="download"></ion-icon>
+        <ion-label color="light">Exportar</ion-label>
+           </ion-button>
+        </span>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </th>
+      </tr>
+      <tr>
+        <th>
+          <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
+        </th>
+        <th>Id</th>
+        <th>Nombre</th>
+        <th>Descripcion</th>
+        <th>Opciones</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <tr *ngIf="paginatedData.length ==0">
+        
+        <td colspan="5" class="ion-text-center">
+          No Data found
+        </td>
+      </tr>
+
+
+      <tr *ngFor="let item of paginatedData">
+        <td>
+          <ion-checkbox [(ngModel)]="item.seleccionado"></ion-checkbox>
+        </td>
+        <td>{{ item.id   }}</td>
+        <td>{{item.nombre}}</td>
    
-    </ion-col>
-    <ion-col size="12" size-md="6">
- 
-      <div class="search-container">
-        <ion-searchbar   (ionChange)="updateFilter($event)"     mode="ios" placeholder="buscar departamento"  type="text"   [debounce]="250"  ></ion-searchbar>
-        <ion-fab-button color="any" *ngIf="usuariosService.moduloAcceso.c" (click)="crearDepartamento()" size="small"         >
-          <ion-icon name="add"></ion-icon>
-        </ion-fab-button>
-      </div>
-    </ion-col>
-  </ion-row>
-</ion-grid>
-  </ion-toolbar>
- 
-
- 
-</ion-header>
-<ion-grid  >
-  <ion-row>
-    <ion-col size="12" >
-      <ngx-datatable 
-      class="material  light striped"
-      [limit]="8" 
-      [rows]="rows" 
-      [rowHeight]="50" 
-      [columnMode]="'force'" 
-      [sortType]="multi" 
-      [headerHeight]="50" 
-      [footerHeight]="50"
-      style="height: 100%;"
-      [columns]="columns" 
-      
-      >
+        <td>{{item.descripcion}}</td>
+   
+        <td class="last-column">
+          <ion-button fill="clear" *ngIf="usuariosService.moduloAcceso.u"  (click)="editarElemento(item)">
+            <ion-icon color="warning" slot="start" name="create"></ion-icon>
+            <ion-label color="warning">Editar</ion-label>
+          </ion-button>
+          <ion-button *ngIf="usuariosService.moduloAcceso.d"  fill="clear" (click)="borrarElemento(item)">
+            <ion-icon color="danger" slot="start" name="trash"></ion-icon>
+            <ion-label color="danger">Eliminar</ion-label>
+          </ion-button>
+        </td>
+      </tr>
+    </tbody>
     
-    
-      <ng-template  ngFor let-column [ngForOf]="columns" let-i="index"  >
-        <ngx-datatable-column *ngIf="column.id != 'opciones'" name="{{column.label}}" prop="{{column.id}}">
-    
-        </ngx-datatable-column>
-      </ng-template>
-      <ngx-datatable-column name="opciones"  prop="opciones">
-        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-    <ion-button (click)="editarElemento(row)"  fill="clear"  *ngIf="usuariosService.moduloAcceso.u">
-    <ion-icon color="warning"   name="create"></ion-icon>
-    </ion-button>
-    <ion-button  (click)="borrarElemento(row)"   fill="clear"  *ngIf="usuariosService.moduloAcceso.d">
-    <ion-icon color="danger" name="trash"></ion-icon>
-    </ion-button>
-        </ng-template>
-    </ngx-datatable-column>
-    </ngx-datatable>
-    </ion-col>
- 
-  </ion-row>
-</ion-grid>
-</ion-content>
-<app-pie-pagina></app-pie-pagina>
+    <tfoot>
+      <tr>
+        <td colspan="5">
+          <div class="foot">
+            <ion-label>Total {{ paginatedData.length }} | {{data.length}}</ion-label>
+            <div class="tfoot">
+              <ion-button size="small" fill="clear" [disabled]="currentPage === 1" (click)="previousPage()" class="left">
+                <ion-icon name="chevron-back-outline"></ion-icon>
+              </ion-button>
+              <ion-label>{{ currentPage }} of {{ totalPages }}</ion-label>
+              <ion-button size="small" fill="clear" [disabled]="currentPage === totalPages" (click)="nextPage()" class="right">
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+   
+  </ion-content>
+  <app-pie-pagina></app-pie-pagina>

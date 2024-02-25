@@ -1,27 +1,66 @@
+.login-form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: #f0f2f5;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 400px;
+  background: #fff;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+  font-size: 24px;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
  
-form {
-  position: relative;
-  max-width: 500px;
+ 
+img {
+  display: block;
   margin: 0 auto;
-  margin-top:50px;
-  h2 {
-    font-weight: bold;
-    font-size: 24px;
-  }
- img {
-    margin: 0rem  auto;
-    height: 200px;
-    width: 200px;
-  }
-  .forgot-password-link {
-    text-decoration: none;
-    display: inline-block;
-    width: 100%;
-    text-align: right;
-    font-weight: 600;
-    color: #4a4a4a;
-  }
-  app-button {
-    display: block;
-  }
+  height: auto;
+  width: 50%; /* Make the logo smaller for a subtler presence */
+}
+.login-button {
+  width: 100%;
+  color: white;
+  border-radius: 5px;
+  margin-top: 10px;
+}
+
+.options {
+  text-align: center;
+  margin-top: 10px;
+}
+
+a {
+  display: block;
+  margin-top: 2rem;
+  color: #007bff;
+  text-decoration: none;
+}
+ 
+.password-container {
+  position: relative;
+}
+
+ 
+
+.show-password-btn {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  z-index: 3;
+  color: #007bff; /* Match the button color to the link */
 }
