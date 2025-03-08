@@ -160,7 +160,9 @@
 
 
 <ion-col size="12">
- 
+  <label for="nombre-limite" class="label">Lista de Usuarios</label>
+  <select2 [data]="datad" class="select2" [value]="value" (update)="update($event)"> </select2>
+
 </ion-col>
 
               <!-- Múltiples Opciones (M) -->

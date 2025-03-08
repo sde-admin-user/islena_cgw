@@ -256,7 +256,11 @@ console.log('tiposGastos',tiposGastos)
     }
 
   }
-
+  datad   : any = [
+    { value: 'foo', label: 'foo' },
+    { value: 'bar', label: 'bar' },
+    { value: 'baz', label: 'baz' },
+];
   tipoGasto(){
     let index = this.tiposGastos.findIndex ( t => t.id == this.cuentaGasto.iD_TIPO_GASTO && t.incluyE_LIMITE);
     if(index >=0){

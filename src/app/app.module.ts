@@ -13,11 +13,11 @@ import * as pdfMake from 'pdfmake/build/pdfmake';
 import * as pdfFonts from 'pdfmake/build/vfs_fonts';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { FileOpener } from '@ionic-native/file-opener/ngx';
- 
- 
+
+
 
 // set font to PDF
-PdfMakeWrapper.setFonts(pdfFonts);
+//PdfMakeWrapper.setFonts(pdfFonts);
 @NgModule({
     declarations: [AppComponent],
     imports: [BrowserModule, IonicModule.forRoot(), AppRoutingModule, HttpClientModule,NgxDatatableModule],
