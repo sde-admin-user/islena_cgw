@@ -32,7 +32,7 @@ export class DepartamentosService {
     console.log('URL', URL)
     return this.http.get<any[]>(URL);
   }
-  syncGetDepartamentosSofland(compania:string){
+  syncGetDepartamentosSofland(compania:any){
     return this.getDepartamentosSofland(compania).toPromise();
   }
   private postDepartamento(departamento:Departamentos){
@@ -45,10 +45,10 @@ export class DepartamentosService {
       }
     }
     return this.http.post(URL, departamento, options);
-  
+
   }
-  
-  
+
+
   private putDepartamento(departamento:Departamentos){
     let URL = this.getAPI(environment.putDepartamento);
         URL = URL + departamento.id
@@ -63,7 +63,7 @@ export class DepartamentosService {
     console.log(departamento)
     return this.http.put(URL,departamento,options);
   }
-  
+
   private deleteDepartamento(id:number){
     let URL = this.getAPI(environment.deleteDepartamento);
         URL = URL + id;
@@ -76,19 +76,19 @@ export class DepartamentosService {
         }
     return this.http.delete(URL,options);
   }
-  
-  
+
+
   syncGetDepartamentoToPromise(){
    return  this.getDepartamentos().toPromise();
   }
-  
+
   syncPostDepartamentoToPromise(departamento:Departamentos){
     return this.postDepartamento(departamento).toPromise();
   }
   syncPutDepartamentoToPromise(departamento:Departamentos){
     return this.putDepartamento(departamento).toPromise();
   }
-  
+
   syncDeleteDepartamentoToPromise(id:number){
     return this.deleteDepartamento(id).toPromise();
   }

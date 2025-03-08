@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-detalle',
@@ -7,19 +8,83 @@ import { Component } from '@angular/core';
 })
 export class DetallePage {
   image = '../assets/imgs/devCodingLogo.svg';
-  public appPages = [
-    { title: 'Inicio', url: '/inicio/detalle', icon: 'home' },
-    { title: 'Acceso', url: '/inicio/control-matriz-acceso', icon: 'key' }, // 'shield' fue cambiado a 'key' que sugiere acceso/seguridad
-    { title: 'Departamentos', url: '/inicio/control-departamentos', icon: 'business' },
-    { title: 'Usuarios', url: '/inicio/control-usuarios', icon: 'person-circle' }, // 'people' fue cambiado a 'person-circle' para un enfoque en el individuo
-    { title: 'Aprobadores', url: '/inicio/aprobadores', icon: 'thumbs-up' }, // 'prism' fue cambiado a 'thumbs-up' que sugiere aprobación
-    { title: 'Solicitudes', url: '/inicio/solicitudes', icon: 'clipboard' }, // 'file-tray-full' fue cambiado a 'clipboard' que es comúnmente asociado con formularios/solicitudes
-    { title: 'Gestión Anticipos', url: '/inicio/control-anticipos', icon: 'cash' }, // 'document-text' fue cambiado a 'cash' que sugiere dinero/finanzas
-    //{ title: 'Viáticos', url: '/inicio/control-viaticos', icon: 'car' }, // Suponiendo que 'viáticos' se refiere a gastos de viaje
-    { title: 'Gastos Sin Anticipos', url: '/inicio/gastos-sin-anticipo', icon: 'receipt' }, // 'wallet' fue cambiado a 'receipt' que sugiere gastos/comprobantes
-    { title: 'Estados Cuenta', url: '/inicio/control-estados-cuenta', icon: 'bar-chart' }, // 'card' fue cambiado a 'bar-chart' que sugiere reportes financieros
-    { title: 'Cerrar Sesión', url: 'salir', icon: 'log-out' } // 'exit' fue cambiado a 'log-out' que es más representativo de la acción
-  ];
-  
+  public appPages: any[] = [
+  {
+      title: 'Acceso',
+      url: '/inicio/control-matriz-acceso',
+      icon: 'admin_panel_settings_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Gestiona permisos y accesos.'
+  },
+  {
+      title: 'Usuarios',
+      url: '/inicio/control-usuarios',
+      icon: 'account_circle_24dp_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Gestiona perfiles de colaboradores.'
+  },
+  {
+      title: 'Sucursales',
+      url: '/inicio/sucursales',
+      icon: 'distance_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Administra sucursales de la empresa.'
+  },
+  {
+      title: 'Tipos Gastos',
+      url: '/inicio/tipos-gastos',
+      icon: 'local_atm_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Controla tipos de gastos.'
+  },
+  {
+      title: 'Cuentas Gastos',
+      url: '/inicio/cuentas-gastos',
+      icon: 'account_balance_wallet_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Gestiona las cuentas de gastos.'
+  },
+  {
+      title: 'Bancos',
+      url: '/inicio/bancos',
+      icon: 'assured_workload_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Administra la información de los bancos.'
+  },
+  {
+      title: 'Cuentas Bancos',
+      url: '/inicio/cuentas-bancos',
+      icon: 'account_balance_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Gestiona las cuentas bancarias.'
+  },
+  {
+    title: 'Flujo Aprobaciones',
+    url: '/inicio/flujos-aprobaciones',
+    icon: 'checklist_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+    description: 'Flujo aprobaciones y tareas.'
+},
+  {
+      title: 'Solicitudes',
+      url: '/inicio/solicitudes',
+      icon: 'pending_actions_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Administra solicitudes de gastos.'
+  },
+
+  {
+      title: 'Gestión Anticipos',
+      url: '/inicio/control-anticipos',
+      icon: 'payments_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Controla anticipos de fondos.'
+  },
+  {
+      title: 'Gastos Sin Anticipos',
+      url: '/inicio/gastos-sin-anticipo',
+      icon: 'receipt_long_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Gestiona gastos no anticipados.'
+  },
+  {
+      title: 'Estados Cuenta',
+      url: '/inicio/control-estados-cuenta',
+      icon: 'monitoring_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Revisa los estados de cuenta.'
+  }
+];
+company = environment.company;
+
+
   constructor() { }
 }

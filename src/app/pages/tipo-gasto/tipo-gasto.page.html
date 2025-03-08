@@ -1,0 +1,99 @@
+<ion-header mode="ios"  >
+  <ion-toolbar mode="md">
+
+    <ion-title> Crear Tipo Gasto</ion-title>
+    <ion-button (click)="closeModal()"  fill="clear"  slot="end">
+  <ion-icon size="large" color="dark"  name="close"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <ion-grid >
+    <ion-row>
+
+
+      <ion-col size="12">
+        <label for="gasto" class="label">Nombre</label>
+        <input type="text" id="nombre" name="nombre" class="input" required placeholder="Nombre" [(ngModel)]="gasto.nombrE_GASTO">
+
+      </ion-col>
+
+      <ion-col size="12">
+        <label for="codigo" class="label">Código de Gasto</label>
+        <input type="text" id="codigo" class="input" name="codigo_gasto" [(ngModel)]="gasto.codigO_GASTO"  required placeholder="Código de Gasto">
+
+      </ion-col>
+      <ion-col size="12">
+        <label for="descripcion" class="label">Descripción</label>
+        <textarea id="descripcion" name="descripcion" class="textarea" rows="4"  [(ngModel)]="gasto.descripcion" placeholder="descripcion"></textarea>
+      </ion-col>
+<ion-col size="12">
+
+  <label class="label">Imagen</label>
+  <div class="file-drop-area"
+  (click)="fileInput.click()"
+  (dragover)="onDragOver($event)"
+  (drop)="onDrop($event)"
+  (dragleave)="onDragLeave($event)"
+  id="dropArea">
+
+<span>Arrastra y suelta una imagen aquí o</span>
+
+<!-- Angular file input binding with explicit reference -->
+<input type="file" id="fileInput" name="imagen" accept="image/*"
+      (change)="onFileChange($event)" hidden #fileInput>
+
+<!-- Button to trigger file input click -->
+<button type="button" id="browseBtn"
+       style="background-color: var(--primary-color); color: white; border: none; padding: 8px 16px;
+              border-radius: 4px; margin-top: 10px; cursor: pointer;"
+       (click)="fileInput.click()">Seleccionar archivo</button>
+
+<p class="file-message">Formatos aceptados: JPG, PNG, GIF</p>
+
+<!-- Image preview area (will be shown if an image is selected or dropped) -->
+<div class="file-preview" *ngIf="imagePreview">
+
+ <img   [src]="imagePreview" alt="Image preview">
+</div>
+</div>
+
+
+</ion-col>
+
+<ion-col size="12">
+
+
+  <div class="form-group status-selector">
+    <label>Estado:</label>
+    <label>
+        <input [(ngModel)]="gasto.estado" type="radio" name="estado" value="A"> Activo
+    </label>
+    <label>
+        <input [(ngModel)]="gasto.estado" type="radio" name="estado" value="I"> Inactivo
+    </label>
+</div>
+
+
+<div class="form-group checkbox-container">
+    <input type="checkbox" id="incluye_limite" name="incluye_limite" [(ngModel)]="gasto.incluyE_LIMITE">
+    <label for="incluye_limite">Incluye Límite</label>
+</div>
+
+
+</ion-col>
+
+
+    </ion-row>
+  </ion-grid>
+
+</ion-content>
+<ion-footer mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+ <ion-button (click)="guardarTipogasto()" expand="block"  color="dark" mode="ios" class="ion-margin">
+Crear Tipo Gasto
+ </ion-button>
+  </ion-toolbar>
+</ion-footer>

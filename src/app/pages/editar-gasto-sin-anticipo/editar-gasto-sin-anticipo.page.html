@@ -1,8 +1,8 @@
  
-<ion-header  mode="ios">
+<ion-header mode="ios">
   <ion-toolbar mode="md">
-   <ion-button slot="start" (click)="regresar()" fill="clear">
-    <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+   <ion-button class="return-btn" slot="start" (click)="regresar()" fill="clear">
+    <ion-icon name="arrow-back-outline"></ion-icon>
    </ion-button>
    <ion-title>Detalle Gasto</ion-title>
    <ion-avatar *ngIf="tipoGasto" slot="end" style="margin-right: 1rem;">
@@ -13,94 +13,142 @@
   </ion-toolbar>
   
  </ion-header>
- <ion-content class="ion-padding">
-  
-   <form  id="form"   (ngSubmit)="actualizarGasto(fRegistroGasto)"   #fRegistroGasto="ngForm">
-
-    <ion-grid >
+<ion-content class="ion-padding">
+  <form
+    id="form"
+    *ngIf="tipoGasto"
+    #fRegistroGasto="ngForm"
+  >
+    <ion-grid>
       <ion-row>
         <ion-col size="6">
-        <app-select [readonly]="nuevoGasto.estatus != 'A' ? false : true" name="estatus"  (ionChange)="estadoGasto(fRegistroGasto)" ngModel="{{nuevoGasto.estatus}}" label="Estatus" [data]="estatus">
+          <label for="">Estado</label>
+          <select  [(ngModel)]="nuevoGasto.estatus"  name="estatus"  [disabled]="nuevoGasto.estatus != 'A' ? false : true">
+            <option *ngFor="let estatus of estatus" [value]="estatus.id">{{estatus.valor}}</option>
+           
+          </select>
 
-        </app-select>
- 
+
+    
         </ion-col>
         <ion-col size="6">
-          <app-input [readonly]="true"   name="fecha" type="text" label="Fecha" ngModel="{{nuevoGasto.fecha | date}}"></app-input>
- 
+          <label>Fecha</label>
+          <input
+            [readonly]="true"
+            name="fecha"
+            type="text"
+            ngModel="{{nuevoGasto.fecha | date}}"
+          />
         </ion-col>
-  
+
         <ion-col size="6">
-          <app-input  [readonly]="true"  name="tipoGasto" type="text"   label="Tipo Gasto" ngModel="{{tipoGasto.descripcion }}"></app-input>
- 
+          <label>Tipo Gasto</label>
+          <input
+            [readonly]="true"
+            name="tipoGasto"
+            type="text"
+            ngModel="{{tipoGasto.descripcion }}"
+          />
         </ion-col>
         <ion-col size="6">
-          <app-input (click)="ActualizarCentroCosto()" [readonly]="true"  name="centrO_COSTOS" type="text"   label="Centro Costo" ngModel="{{nuevoGasto.centrO_COSTOS }}"></app-input>
- 
+          <label>Centro Costo</label>
+          <input
+            (click)="ActualizarCentroCosto()"
+            [readonly]="true"
+            name="centrO_COSTOS"
+            type="text"
+            ngModel="{{nuevoGasto.centrO_COSTOS }}"
+          />
         </ion-col>
         <ion-col size="6">
-          <app-input (click)="ActualizarCuentaContable()"  [readonly]="true"  name="cuentA_COSTOS" type="text"   label="Cuenta Gastos" ngModel="{{nuevoGasto.cuentA_COSTOS }}"></app-input>
- 
+          <label>Cuenta Gastos</label>
+          <input
+            (click)="ActualizarCuentaContable()"
+            [readonly]="true"
+            name="cuentA_COSTOS"
+            type="text"
+            ngModel="{{nuevoGasto.cuentA_COSTOS }}"
+          />
         </ion-col>
         <ion-col size="6">
-            
- 
-          <app-input [readonly]="true"   name="referencia" type="text" label="referencia" ngModel="{{nuevoGasto.referencia}}"></app-input>
+          <label>Referencia</label>
+
+          <input
+            [readonly]="true"
+            name="referencia"
+            type="text"
+            ngModel="{{nuevoGasto.referencia}}"
+          />
+        </ion-col>
+        <ion-col size="6">
+          <label>Proveedor</label>
+          <input
+            [readonly]="true"
+            name="proveedor"
+            type="text"
+            ngModel="{{nuevoGasto.proveedor}}"
+          />
+        </ion-col>
+        <ion-col size="6">
+          <label>Monto</label>
+          <input
+            [readonly]="true"
+            name="monto"
+            type="number"
+            ngModel="{{nuevoGasto.monto}}"
+          />
+        </ion-col>
+        <ion-col size="6">
+          <label>Porcentaje IVA</label>
+          <input
+            [readonly]="true"
+            name="porcentajeIVA"
+            type="number"
+            ngModel=""
+          />
+        </ion-col>
+        <ion-col size="6">
+          <label for="">Monto Iva</label>
+          <input
+            [readonly]="true"
+            name="montoIVA"
+            type="iva"
+            type="number"
+            label="Monto IVA"
+            ngModel=""
+          />
+        </ion-col>
+        <ion-col size="12" *ngIf="nuevoGasto.adjunto">
+          <label>Adjunto</label>
+          <input
+            (click)="mostrarArchivo(nuevoGasto.adjunto)"
+            type="text"
+            label="Adjunto"
+            ngModel="{{nuevoGasto.adjunto}}"
+          />
+        </ion-col>
+        <ion-col size="12">
+          <label for="">Descripcion</label>
+          <textarea
+            [readonly]="true"
+            name="descripcion"
+            id=""
+            cols="30"
+            rows="10"
+          >
+{{nuevoGasto.descripcion}}</textarea
+          >
+        </ion-col>
       
-      
-             </ion-col>
-        <ion-col size="6">
-            
- 
-     <app-input  [readonly]="true"  name="proveedor" type="text" label="Proveedor" ngModel="{{nuevoGasto.proveedor}}"></app-input>
- 
- 
-        </ion-col>
-        <ion-col size="6">
-            
-   <app-input [readonly]="true"  name="monto" type="number" label="Monto" ngModel="{{nuevoGasto.monto}}"></app-input>
-        </ion-col>
-        <ion-col size="6">
-          <app-input  [readonly]="true"  name="porcentajeIVA" type="number" label="Porcentaje IVA" ngModel=""></app-input>
-        </ion-col>
-        <ion-col size="6">
-          <app-input [readonly]="true" name="montoIVA" type="iva" label="Monto IVA" ngModel=""></app-input>
-        </ion-col>
-        <ion-col size="{{ nuevoGasto.adjunto ? 6 : 12}}">
- 
-          <app-input  [readonly]="true"  name="descripcion" type="text" label="Detalle" ngModel="{{nuevoGasto.descripcion}}"></app-input>
-        </ion-col>  
-        <ion-col size="6"   *ngIf="nuevoGasto.adjunto">
-          <app-input   (click)="mostrarArchivo(nuevoGasto.adjunto)" name="adjunto" type="text" label="Adjunto" ngModel="{{nuevoGasto.adjunto}}"></app-input>
-        </ion-col>
-        <ion-col size="12" *ngIf="nuevoGasto.estatus != 'A'">
-          <app-button label="Actualizar"></app-button>
-        </ion-col>
-        
+    
       </ion-row>
     </ion-grid>
-  
-   
- 
- 
-  
-    
- 
- 
- 
- 
-
- 
- 
- 
-  
-    
- 
- 
-   </form>
- 
-   
- </ion-content>
- 
-  
-  
+  </form>
+</ion-content>
+<ion-footer *ngIf="estado != 'A'" class="ion-no-border">
+  <ion-toolbar>
+<ion-button class="ion-margin" mode="ios" (click)="actualizarGasto()" expand="block"  color="dark">
+  Actualizar Gasto
+</ion-button>
+  </ion-toolbar>
+</ion-footer>

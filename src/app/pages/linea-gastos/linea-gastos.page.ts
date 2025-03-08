@@ -1,4 +1,10 @@
-import { ChangeDetectorRef, Component, Input, OnInit, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  Input,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { AlertController, ModalController } from '@ionic/angular';
 import { LineaAnticipo } from 'src/app/models/adelantoViaticos';
 import { LineaGasto } from 'src/app/models/gastos';
@@ -23,144 +29,149 @@ import { ExcedentePage } from '../excedente/excedente.page';
   styleUrls: ['./linea-gastos.page.scss'],
 })
 export class LineaGastosPage implements OnInit {
-@Input() linea:LineaAnticipo
-gastos:LineaGasto[]=[]
-observaciones = null;
-isOpen:boolean = false;
-sobrante:Sobrantes = null;
-excedente:Excedentes = null;
-@ViewChild(DatatableComponent) table: DatatableComponent;
-public columns: any;
-public rows: any[]=[];
-temp = [];
-multi:any = 'multi';
-url = "https://sde1.sderp.site/api-coris-control-viaticos/api/descargar-archivo?id=";
+  @Input() linea: LineaAnticipo;
+  gastos: LineaGasto[] = [];
+  observaciones = null;
+  isOpen: boolean = false;
+  sobrante: Sobrantes = null;
+  excedente: Excedentes = null;
+  @ViewChild(DatatableComponent) table: DatatableComponent;
+  public columns: any;
+  public rows: any[] = [];
+  temp = [];
+  multi: any = 'multi';
+  url =
+    'https://sde1.sderp.site/api-coris-control-viaticos/api/descargar-archivo?id=';
   constructor(
-public modalCtrl:ModalController,
-public adelantosService: AdelantoViaticosService,
-public lineasAnticiposService:LineasAnticiposService,
-public alertasService:AlertasService,
-public gastosAnticiposService:GastosAnticiposService,
-public sobrantesService:SobrantesService,
-public changeDetector:ChangeDetectorRef,
-public notificacionesService:NotificacionesService,
-public alertCtrl:AlertController,
-public excedentesService:ExcedentesService
-
-  ) {   }
+    public modalCtrl: ModalController,
+    public adelantosService: AdelantoViaticosService,
+    public lineasAnticiposService: LineasAnticiposService,
+    public alertasService: AlertasService,
+    public gastosAnticiposService: GastosAnticiposService,
+    public sobrantesService: SobrantesService,
+    public changeDetector: ChangeDetectorRef,
+    public notificacionesService: NotificacionesService,
+    public alertCtrl: AlertController,
+    public excedentesService: ExcedentesService
+  ) {}
 
   ngOnInit() {
-
-   
-    console.log(this.linea)
-    this.cargarDatos()
- 
+    console.log(this.linea);
+    this.cargarDatos();
   }
-  cerrarModal(){
+  cerrarModal() {
     this.modalCtrl.dismiss();
   }
 
-  
-  cargarDatos(){
-    this.lineasAnticiposService.syncGetGastosLineasToPromise(this.linea.id).then(async (resp) =>{
+  cargarDatos() {
+    this.lineasAnticiposService
+      .syncGetGastosLineasToPromise(this.linea.id)
+      .then(async (resp) => {
+        this.gastos = resp;
+        let sobrante =
+          await this.sobrantesService.syncGetSobranteAnticipoUsuarioToPromise(
+            this.linea.usuario,
+            this.adelantosService.adelantoViatico.numerO_TRANSACCION
+          );
+        let exedente =
+          await this.excedentesService.syncGetExcedenteUsuarioToPromise(
+            this.linea.usuario,
+            this.adelantosService.adelantoViatico.numerO_TRANSACCION
+          );
+        this.excedente = exedente[0];
+        this.sobrante = sobrante[0];
+        console.log(this.sobrante, 'sobrante');
+        this.columns = [
+          { id: 'referencia', label: 'Factura', size: 2 },
+          { id: 'descripcion', label: 'Descripcion', size: 2 },
+          { id: 'monto', label: 'Monto', size: 2 },
+          { id: 'estatus', label: 'Estatus', size: 2 },
+          { id: 'opciones', label: 'Opciones', size: 2 },
+        ];
+        this.lineasAnticiposService
+          .syncGetGastosLineasToPromise(this.linea.id)
+          .then((res) => {
+            console.log(res);
+            this.temp = [...res];
 
-      this.gastos = resp;
-      let sobrante = await  this.sobrantesService.syncGetSobranteAnticipoUsuarioToPromise( this.linea.usuario,this.adelantosService.adelantoViatico.numerO_TRANSACCION);
-      let exedente = await this.excedentesService.syncGetExcedenteUsuarioToPromise(this.linea.usuario,this.adelantosService.adelantoViatico.numerO_TRANSACCION);
-          this.excedente = exedente[0];
-      this.sobrante = sobrante[0]
-      console.log(this.sobrante,'sobrante')
-      this.columns = [
-        { id: "referencia", label: "Factura", size: 2 },
-        { id: "descripcion", label: "Descripcion", size: 2},
-        { id: "monto", label: "Monto", size: 2 },
-        { id: "estatus", label: "Estatus", size: 2 },
-        { id: "opciones", label: "Opciones", size: 2 }
-    ];
-    this.lineasAnticiposService.syncGetGastosLineasToPromise(this.linea.id).then((res) => {
-          console.log(res)
-          this.temp = [...res];
-  
-        // push our inital complete list
-        this.rows = res;
-       
-        });
-   
-    })
-    
+            // push our inital complete list
+            this.rows = res;
+          });
+      });
   }
 
   editarElemento(row) {
-    console.log(row,'editarElemento');
-    let i = this.rows.findIndex( e => e.id == row.id);
-    if(i >= 0){
-      this.gastoDetalle(this.rows[i])
+    console.log(row, 'editarElemento');
+    let i = this.rows.findIndex((e) => e.id == row.id);
+    if (i >= 0) {
+      this.gastoDetalle(this.rows[i]);
     }
   }
   async consultarSobrante() {
-    if(this.temp.length != this.rows.filter( e => e.estatus == 'A').length) return this.alertasService.message('D1','Lo sentimos!, debes de aprobar todos los gastos antes de proceder!..')
+    if (this.temp.length != this.rows.filter((e) => e.estatus == 'A').length)
+      return this.alertasService.message(
+        'Control de Viáticos',
+        'Lo sentimos!, debes de aprobar todos los gastos antes de proceder!..'
+      );
     const modal = await this.modalCtrl.create({
       component: SobrantesPage,
-      cssClass: 'medium-modal',
-      mode: 'ios',
-      componentProps:{
-        sobrante: this.sobrante
-      }
-    })
+      cssClass: 'ui-modal',
+      mode: 'md',
+      componentProps: {
+        sobrante: this.sobrante,
+      },
+    });
 
     modal.present();
     const { data } = await modal.onWillDismiss();
     if (data != undefined) {
- 
     }
   }
   async consultarExcedente() {
-    if(this.temp.length != this.rows.filter( e => e.estatus == 'A').length) return this.alertasService.message('D1','Lo sentimos!, debes de aprobar todos los gastos antes de proceder!..')
+    if (this.temp.length != this.rows.filter((e) => e.estatus == 'A').length)
+      return this.alertasService.message(
+        'Control de Viáticos',
+        'Lo sentimos!, debes de aprobar todos los gastos antes de proceder!..'
+      );
     const modal = await this.modalCtrl.create({
       component: ExcedentePage,
-      cssClass: 'medium-modal',
-      mode: 'ios',
-      componentProps:{
-        excedente: this.excedente
-      }
-    })
+      cssClass: 'ui-modal',
+      mode: 'md',
+      componentProps: {
+        excedente: this.excedente,
+      },
+    });
 
     modal.present();
     const { data } = await modal.onWillDismiss();
     if (data != undefined) {
- 
     }
   }
 
   async gastoDetalle(nuevoGasto) {
     const modal = await this.modalCtrl.create({
       component: EditarGastoPage,
-      cssClass: 'medium-modal',
-      mode: 'ios',
-      componentProps:{
+      cssClass: 'ui-modal',
+      mode: 'md',
+      componentProps: {
         nuevoGasto: nuevoGasto,
-        linea: this.linea
-      }
-    })
+        linea: this.linea,
+      },
+    });
 
     modal.present();
     const { data } = await modal.onWillDismiss();
     if (data != undefined) {
- 
     }
     this.cargarDatos();
   }
-   
- 
-  notificarUsuario(){
 
-  }
-  async rechazar(linea:LineaGasto){
-
+  notificarUsuario() {}
+  async rechazar(linea: LineaGasto) {
     const alert = await this.alertCtrl.create({
       header: 'Rechazar Gasto',
-      subHeader:'Detallar motivo',
-      mode:'ios',
+      subHeader: 'Detallar motivo',
+      mode: 'ios',
       buttons: ['OK'],
       inputs: [
         {
@@ -169,30 +180,36 @@ public excedentesService:ExcedentesService
         },
       ],
     });
-  
+
     await alert.present();
   }
 
   async actualizarLineaAnticipo() {
-    if( this.sobrante && this.sobrante.estatus != 'A') return  this.alertasService.message('SD1', 'Lo sentimos, debes de aprobar el sobrante antes de proceder!..');
-    if(this.temp.length != this.rows.filter( e => e.estatus == 'A').length) return this.alertasService.message('D1','Lo sentimos!, debes de aprobar todos los gastos antes de proceder!..')
+    if (this.sobrante && this.sobrante.estatus != 'A')
+      return this.alertasService.message(
+        'SD1',
+        'Lo sentimos, debes de aprobar el sobrante antes de proceder!..'
+      );
+    if (this.temp.length != this.rows.filter((e) => e.estatus == 'A').length)
+      return this.alertasService.message(
+        'Control de Viáticos',
+        'Lo sentimos!, debes de aprobar todos los gastos antes de proceder!..'
+      );
     const alert = await this.alertCtrl.create({
-      header: 'D1',
-      subHeader:'¿Desea completar la linea anticipo?',
-      mode:'ios',
+      header: 'Control de Viáticos',
+      subHeader: '¿Desea completar la linea anticipo?',
+      mode: 'ios',
       buttons: [
         {
           text: 'Cancelar',
           role: 'cancel',
-          handler: () => {
-           
-          },
+          handler: () => {},
         },
         {
           text: 'Continuar',
           role: 'confirm',
           handler: () => {
-             this.actualizar();
+            this.actualizar();
           },
         },
       ],
@@ -201,29 +218,26 @@ public excedentesService:ExcedentesService
     await alert.present();
 
     const { role } = await alert.onDidDismiss();
-   
   }
 
-
-  actualizar(){
-    this.alertasService.presentaLoading('Guardando cambios...')
-    this.linea.estatus = "A";
-    this.lineasAnticiposService.syncPutLineaAnticipoToPromise(this.linea).then((resp:LineaAnticipo) =>{
-      this.alertasService.loadingDissmiss();
-   this.alertasService.message('D1','Linea Anticipo Completada!..')
-    }, error =>{
-      this.alertasService.loadingDissmiss();
-      this.alertasService.message('D1','Lo sentimos algo salio mal!..')
-    })
-
-    
+  actualizar() {
+    this.alertasService.presentaLoading('Guardando cambios...');
+    this.linea.estatus = 'A';
+    this.lineasAnticiposService.syncPutLineaAnticipoToPromise(this.linea).then(
+      (resp: LineaAnticipo) => {
+        this.alertasService.loadingDissmiss();
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Linea Anticipo Completada!..'
+        );
+      },
+      (error) => {
+        this.alertasService.loadingDissmiss();
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Lo sentimos algo salio mal!..'
+        );
+      }
+    );
   }
-
-
-
-
-
-
-
-
 }

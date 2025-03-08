@@ -1,69 +1,70 @@
-<ion-header  mode="ios">
+<ion-header mode="ios">
   <ion-toolbar mode="md">
- 
-  
-      <ion-button slot="start" (click)="cerrarModal()"  fill="clear">
-        <ion-icon  size="large" name="arrow-back-outline"></ion-icon>
-      </ion-button>
- <ion-title>Lista De Colaborares</ion-title>
-    
- 
+    <ion-button class="return-btn" slot="start" (click)="cerrarModal()" fill="clear">
+      <ion-icon name="arrow-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Colaborares</ion-title>
   </ion-toolbar>
-  <ion-item  mode="md" >
-    <ion-icon slot="start" name="search"></ion-icon>
-  <ion-input  (ionChange)="onSearchChange($event)" [debounce]="250" mode="ios" placeholder="Buscar {{filtro}}"></ion-input>
-  <ion-button (click)="filtroUsuarios()"   fill="clear"  >
-    <ion-icon size="large"  name="funnel"></ion-icon>
-  </ion-button>
-  <ion-button (click)="filtrarUsuario()" style="margin-right: 20px;"     fill="clear"  >
-    <ion-icon size="large"  name="options"></ion-icon>
-  </ion-button>
+  <ion-item mode="md">
+    <ion-icon slot="start" name="search-outline"></ion-icon>
+    <ion-input
+      (ionChange)="onSearchChange($event)"
+      [debounce]="250"
+      mode="ios"
+      placeholder="Buscar {{filtro}}"
+    ></ion-input>
   </ion-item>
 </ion-header>
-<ion-content  >
- 
-  <ion-list >
-    <ion-item lines="none" *ngIf="usuarios.length == 0" >
-
+<ion-content>
+  <ion-list>
+    <ion-item lines="none" *ngIf="usuarios.length == 0">
       <ion-grid>
         <ion-row>
           <ion-col size="12" class="ion-text-center ion-margin-top">
-            <img height="150" src="assets/imgs/empty-box.svg" alt="">
+            <img height="150" src="assets/imgs/empty-box.svg" alt="" />
           </ion-col>
           <ion-col size="12" class="ion-text-center">
-            <strong class="ion-text-capitalize">No hay datos que mostrar</strong>
+            <strong class="ion-text-capitalize"
+              >No hay datos que mostrar</strong
+            >
           </ion-col>
-
         </ion-row>
       </ion-grid>
-
     </ion-item>
 
-    <ion-item *ngFor="let usuario of usuarios| filtro: textoBuscar:filtro; let i = index;"  >
-
-      <ion-avatar  slot="start">
-        <img   src="../assets/imgs/user.svg" />
+    <ion-item
+      *ngFor="let usuario of usuarios| filtro: textoBuscar:filtro; let i = index;"
+    >
+      <ion-avatar slot="start">
+        <img src="../assets/imgs/user.svg" />
       </ion-avatar>
 
-      <ion-label  >{{usuario.usuario}} / {{usuario.nombre}} {{usuario.apellido}}</ion-label>
+      <ion-label
+        >{{usuario.nombre}}
+        {{usuario.apellido}}  </ion-label
+      >
 
-      <ion-checkbox style="margin-right: 20px;"   slot="end" name="usuario" [(ngModel)]="usuario.seleccionado"  (ionChange)="agregarUsuario($event,usuario)"  ></ion-checkbox>
-   
-
-   
+      <ion-checkbox
+        style="margin-right: 20px"
+        slot="end"
+        name="usuario"
+        [(ngModel)]="usuario.seleccionado"
+        (ionChange)="agregarUsuario($event,usuario)"
+      ></ion-checkbox>
     </ion-item>
-   </ion-list>
+  </ion-list>
 </ion-content>
-<ion-footer mode="ios">
-  <ion-toolbar mode="md">
-   <ion-grid >
-    <ion-row>
-      <ion-col size="12">
-        <app-button label=" Agregar Colaboradores {{totalUsuarios}}"  (click)="retornarUsuarios()"></app-button>
-      </ion-col>
- 
-    </ion-row>
-   </ion-grid>
- 
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button
+     color="dark"
+      mode="ios"
+      (click)="retornarUsuarios()"
+      expand="block"
+      class="ion-margin"
+    >
+      Agregar Colaboradores {{totalUsuarios}}
+    </ion-button>
   </ion-toolbar>
 </ion-footer>

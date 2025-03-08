@@ -17,19 +17,24 @@
 
         </ion-col>
         <ion-col size="12">
-          <ion-label class="label">Contraseña</ion-label>
-          <ion-input class="input" name="Contrasena" type="password" [(ngModel)]="Contrasena" placeholder="Ingrese su contraseña"></ion-input>
+          <label class="label">Contraseña</label>
+          <input class="input" name="Contrasena" type="password" [(ngModel)]="Contrasena" placeholder="Ingrese su contraseña">
 
 
         </ion-col>
         <ion-col size="12">
-          <ion-label class="label">Confirmar Contrasena</ion-label>
-          <ion-input class="input" name="ConfirmarContrasena" type="password" [(ngModel)]="ConfirmarContrasena" placeholder="Confirme su contraseña"></ion-input>
+          <label class="label">Confirmar Contrasena</label>
+          <input class="input" name="ConfirmarContrasena" type="password" [(ngModel)]="ConfirmarContrasena" placeholder="Confirme su contraseña">
 
   
           </ion-col>
         <ion-col size="12">
-          <app-button label="Cambiar contraseña"></app-button>
+        
+
+
+          <ion-button mode="ios"   type="submit"  class="button">Cambiar contraseña</ion-button>
+
+
         </ion-col>
 <ion-col size="12">
   <p *ngIf="!usuariosService.usuario" class="footer-text">Página principal, <a routerLink="/inicio-sesion">Regresar</a></p>

@@ -1,42 +1,42 @@
-/* Global Styles */
 ion-toolbar {
-  --background: #ffffff; /* Set a white background for the toolbar */
-  --color: #333; /* Dark color for the title text for better contrast */
-  border-bottom: 1px solid #ddd; /* Add a light border at the bottom for definition */
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); /* Add a subtle shadow to lift the toolbar */
+  --background: white;
 }
-
-ion-title {
-  font-weight: 600; /* Make the title bold */
-  font-size: 1.2rem; /* Increase the size of the title */
+ion-grid {
+  padding: 1rem;
 }
-
- 
-
-/* Checkbox Styles */
+h5 {
+  margin: 0;
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+.return-btn ion-icon {
+  color: #121212;
+  font-size: 26px;
+}
 .checkbox-column {
-  align-items: center; /* Vertically center items in the column */
-  gap: 10px; /* Space between checkbox and label */
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 10px;
 }
-
-/* Toggle Styles */
 ion-toggle {
-  --handle-background: #6200ee; /* Color of the toggle handle */
-  --handle-box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Shadow for the toggle handle */
-  --background-checked: #6200ee; /* Background color when toggle is checked */
-  --background: #eee; /* Background color when toggle is not checked */
+  zoom: 0.8;
 }
 
-/* Button Styles */
-ion-content ion-button {
-  font-weight: 500; /* Medium weight for button text */
-  border-radius: 20px; /* Rounded corners for buttons */
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow for buttons */
-  --padding-top: 10px; /* Padding inside the button */
-  --padding-bottom: 10px; /* Padding inside the button */
-  --padding-start: 20px; /* Padding inside the button */
-  --padding-end: 20px; /* Padding inside the button */
+ion-item {
+  --padding-start: 0;
 }
- 
-
-/* You may need to adjust the classes and structure in your HTML to match these styles */
+.flexbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.flex-end {
+  margin-right: 10px;
+}
+.divider {
+  height: 1px;
+  background-color: var(--ion-color-light);
+  width: 100%;
+}

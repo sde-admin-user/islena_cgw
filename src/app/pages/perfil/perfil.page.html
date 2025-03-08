@@ -1,48 +1,59 @@
-<ion-header mode="ios"  >
-  <ion-toolbar mode="md"  >
+<ion-header mode="ios">
+  <ion-toolbar mode="md">
     <ion-button slot="start" (click)="cerrarModal()" fill="clear">
-      <ion-icon  size="large" slot="icon-only" name="arrow-back"></ion-icon>
+      <ion-icon size="large" slot="icon-only" name="arrow-back"></ion-icon>
     </ion-button>
     <ion-title>Perfil Usuario</ion-title>
   </ion-toolbar>
 </ion-header>
 
-
 <ion-content class="ion-padding">
-
   <ion-list>
+    <ion-list-header>
+      <ion-avatar class="avatar">
+        <img src="assets/imgs/user.svg" />
+      </ion-avatar>
+    </ion-list-header>
 
-<ion-list-header>
-  <ion-avatar  class="avatar">
-    <img src="assets/imgs/user.svg" />
-  </ion-avatar>
- 
-</ion-list-header>
- 
-<ion-grid >
-  <ion-row>
-    <ion-col size="6">
-      <ion-label class="label">Nombre</ion-label>
-      <ion-input readonly class="input" type="text" value="{{usuariosService.usuario.nombre}}"></ion-input>
-    </ion-col>
-    <ion-col size="6">
-      <ion-label class="label">Apellido</ion-label>
-      <ion-input readonly class="input" type="text" value="{{usuariosService.usuario.apellido}}"></ion-input>
-    </ion-col>
-    <ion-col size="6">
-      <ion-label class="label">Usuario</ion-label>
-      <ion-input readonly class="input" type="text" value="{{usuariosService.usuario.usuario}}"></ion-input>
-    </ion-col>
-    <ion-col size="6">
-      <ion-label class="label">Correo</ion-label>
-      <ion-input readonly class="input" type="text" value="{{usuariosService.usuario.correo}}"></ion-input>
-    </ion-col>
-  </ion-row>
-</ion-grid>
- 
- 
- 
-
+    <ion-grid>
+      <ion-row>
+        <ion-col size="6">
+          <ion-label class="label">Nombre</ion-label>
+          <ion-input
+            readonly
+            class="input"
+            type="text"
+            value="{{usuariosService.usuario.nombre}}"
+          ></ion-input>
+        </ion-col>
+        <ion-col size="6">
+          <ion-label class="label">Apellido</ion-label>
+          <ion-input
+            readonly
+            class="input"
+            type="text"
+            value="{{usuariosService.usuario.apellido}}"
+          ></ion-input>
+        </ion-col>
+        <ion-col size="6">
+          <ion-label class="label">Usuario</ion-label>
+          <ion-input
+            readonly
+            class="input"
+            type="text"
+            value="{{usuariosService.usuario.usuario}}"
+          ></ion-input>
+        </ion-col>
+        <ion-col size="6">
+          <ion-label class="label">Correo</ion-label>
+          <ion-input
+            readonly
+            class="input"
+            type="text"
+            value="{{usuariosService.usuario.correo}}"
+          ></ion-input>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
   </ion-list>
 </ion-content>
- 

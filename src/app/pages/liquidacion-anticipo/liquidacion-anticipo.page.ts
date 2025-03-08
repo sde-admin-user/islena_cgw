@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { ModalController } from '@ionic/angular';
 import { format } from 'date-fns';
@@ -23,14 +23,12 @@ import { LineasAnticiposService } from 'src/app/services/lineas-anticipos.servic
 import { ProcesoContableService } from 'src/app/services/proceso-contable.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { CentroCostosPage } from '../centro-costos/centro-costos.page';
-import { concat } from 'rxjs';
-import { th } from 'date-fns/locale';
 @Component({
   selector: 'app-liquidacion-anticipo',
   templateUrl: './liquidacion-anticipo.page.html',
   styleUrls: ['./liquidacion-anticipo.page.scss'],
 })
-export class LiquidacionAnticipoPage implements OnInit {
+export class LiquidacionAnticipoPage   {
   @Input() linea: LineaAnticipo;
   @Input() gastos: LineaGasto[] = [];
 
@@ -52,7 +50,7 @@ export class LiquidacionAnticipoPage implements OnInit {
   temp = [];
   pageSize = 4;
   currentPage = 1;
-  
+
 centros = [];
 totalDebito = 0;
 totalCredito = 0;
@@ -112,7 +110,7 @@ previousPage() {
     this.currentPage--;
   }
 }
- 
+
 
   // SELECCIONAR TODO
   selectAll(event) {
@@ -127,9 +125,23 @@ previousPage() {
     }
   }
   regresar(){
-   this.router.navigateByUrl('/inicio/detalle-anticipo');
+   this.router.navigateByUrl('/inicio/detalle-anticipo/'+this.adelantoViaticosService.adelantoViatico.id);
   }
-  async ngOnInit() {
+  async ionViewWillEnter() {
+
+    this.data = [];
+    this.rows = [];
+    this.temp = [];
+    this.pageSize = 4;
+    this.currentPage = 1;
+
+    this.centros = [];
+    this.totalDebito = 0;
+    this.totalCredito = 0;
+
+   let adelantoViatico:any =  localStorage.getItem('adelantoViatico');
+   this.adelantosService.adelantoViatico =  JSON.parse(adelantoViatico);
+    this.alertasService.presentaLoading('Cargando datos...');
     let usuarios = [];
     this.centros =  await  this.companiasService.syncGetCompaniaCuentaGastos(this.adelantosService.adelantoViatico.coD_COMPANIA);
     this.cuentasGastos =
@@ -158,11 +170,10 @@ previousPage() {
       this.adelantosService.adelantoViatico.asiento
     );
     console.log(this.asientoDB, 'this.asientoDB1');
-   
-    this.alertasService.presentaLoading('Cargando...');
+
     let  consecutivo = this.diarioDB.length;
     let totalDiario = 0;
-   
+
     this.gastosService
       .syncGetGastosAnticipoToPtomise(this.adelantosService.adelantoViatico.id)
       .then(
@@ -173,15 +184,17 @@ previousPage() {
           console.log(gastos, 'gastos');
 
           gastos.forEach(async (gasto, gastoIndex) => {
+let users = await this.usuariosService.syncGetUsuariosToPromise();
+let usuario =  users.findIndex( e => e.usuario == gasto.usuario);
+let nombre =  usuario >=0 ? users[usuario].nombre + ' ' + users[usuario].apellido : '';
 
-      
             consecutivo++;
 
             let cuenta: cuentasGastos = this.cuentasGastos.find(
               (e) => e.gasto == gasto.tipO_GASTO
             );
-   
-            let referencia = `Usuario : ${gasto.usuario} - Gastos ${cuenta ? cuenta.descripcion : ''} ${format(
+
+            let referencia = `Usuario : ${nombre} ${gasto.usuario} - Gastos ${cuenta ? cuenta.descripcion : ''} ${format(
               new Date(this.adelantosService.adelantoViatico.fechA_INICIAL),
               'MM/dd/yyyy'
             )}  ${format(
@@ -200,7 +213,7 @@ previousPage() {
               null,
               consecutivo,
              gasto.centrO_COSTOS,
-             `Usuario : ${gasto.usuario} - Gastos ${cuenta ? cuenta.descripcion : ''} ${format(
+             `Usuario : ${nombre}  ${gasto.usuario} - Gastos ${cuenta ? cuenta.descripcion : ''} ${format(
               new Date(this.adelantosService.adelantoViatico.fechA_INICIAL),
               'MM/dd/yyyy'
             )}  ${format(
@@ -224,7 +237,7 @@ previousPage() {
               null,
               consecutivo,
              gasto.centrO_COSTOS,
-             `Usuario : ${gasto.usuario} - IVA Gastos ${cuenta ? cuenta.descripcion : ''} ${format(
+             `Usuario : ${nombre} ${gasto.usuario} - IVA Gastos ${cuenta ? cuenta.descripcion : ''} ${format(
               new Date(this.adelantosService.adelantoViatico.fechA_INICIAL),
               'MM/dd/yyyy'
             )}  ${format(
@@ -242,7 +255,7 @@ previousPage() {
         }else{
          // consecutivo++;
           this.nuevosDiarioDB.push(
-            
+
             await this.cierreContableService.generarDiario(
 
             'CG',
@@ -273,7 +286,7 @@ previousPage() {
             null,
             consecutivo,
             '00-00-00',
-            `Usuario : ${gasto.usuario} -  Liquidación de viáticos Anticipo ${format(
+            `Usuario : ${nombre}   ${gasto.usuario} -  Liquidación de viáticos Anticipo ${format(
               new Date(this.adelantosService.adelantoViatico.fechA_INICIAL),
               'MM/dd/yyyy'
             )}  ${format(
@@ -297,7 +310,7 @@ previousPage() {
               null,
               consecutivo, // use the number 4 directly
               '00-00-00',
-              `Usuario : ${gasto.usuario} -  Sobrante de viáticos Anticipo ${format(
+              `Usuario :  ${nombre}  ${gasto.usuario} -  Sobrante de viáticos Anticipo ${format(
                 new Date(this.adelantosService.adelantoViatico.fechA_INICIAL),
                 'MM/dd/yyyy'
               )}  ${format(
@@ -322,7 +335,7 @@ previousPage() {
               null,
               consecutivo, // use the number 4 directly
               '00-00-00',
-              `Usuario : ${gasto.usuario} -  Excedente de viáticos Anticipo ${format(
+              `Usuario :   ${nombre} ${gasto.usuario} -  Excedente de viáticos Anticipo ${format(
                 new Date(this.adelantosService.adelantoViatico.fechA_INICIAL),
                 'MM/dd/yyyy'
               )}  ${format(
@@ -338,8 +351,8 @@ previousPage() {
           this.nuevosDiarioDB.push(postExcedente);
           }
         }
- 
- 
+
+
             if (gastoIndex == gastos.length - 1) {
                console.log(this.nuevosDiarioDB, 'this.nuevosDiarioDB')
                console.log(this.diarioDB, 'this.diarioDB')
@@ -350,13 +363,13 @@ previousPage() {
       this.data = this.data.filter(e => e.fuente == 'CG');
      this.totalDebito = 0;
      this.totalDebito += this.adelantosService.adelantoViatico.monto + this.adelantoViaticosService.adelantoViatico.excedente;
-     
+
    this.dataDiarioDB.forEach((diario, index) => {
     if(diario.fuente == 'CG'){
       if(diario.creditO_LOCAL > 0){
         this.totalCredito += diario.creditO_LOCAL;
-      } 
-    } 
+      }
+    }
    });
 
               //  cargar lineas   liquidacion, sobrantes, excedentes
@@ -380,11 +393,11 @@ previousPage() {
   cerrarModal() {
     this.modalCtrl.dismiss();
   }
-  
+
   async centrosCostos() {
     const modal = await this.modalCtrl.create({
       component: CentroCostosPage,
-      cssClass: 'medium-modal',
+      cssClass: 'ui-modal',
       mode: 'ios',
       componentProps: {
        centroCostos : this.centros
@@ -423,7 +436,7 @@ previousPage() {
   }
 
   async liquidar() {
-  
+
     let paquete = 'CG';
     let consecutivo =
       await this.adelantoViaticosService.syncGetUltimoConsecutivo(

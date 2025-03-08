@@ -8,7 +8,6 @@ import { CrearMatrizAccesoPageRoutingModule } from './crear-matriz-acceso-routin
 
 import { CrearMatrizAccesoPage } from './crear-matriz-acceso.page';
 import { ComponentModule } from 'src/app/components/component.module';
-import { Select2Module } from 'ng-select2-component';
 
 @NgModule({
   imports: [
@@ -17,7 +16,7 @@ import { Select2Module } from 'ng-select2-component';
     IonicModule,
     CrearMatrizAccesoPageRoutingModule,
     ComponentModule,
-    ReactiveFormsModule,Select2Module
+    ReactiveFormsModule
   ],
   declarations: [CrearMatrizAccesoPage]
 })

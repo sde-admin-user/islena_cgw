@@ -13,9 +13,10 @@ import { Solicitudes } from '../models/solicitudes';
 export class AdelantoViaticosService {
   lineasAnticipo:LineaAnticipo[]=[]
   adelantoVaticos: anticipo[] = [];
-  adelantoViatico :adelantoViaticos;
+  adelantoViatico :any = {};
   solicitudes:any[]=[]
   solicitudesActualizar: Solicitudes[]=[];
+  gastos:any[] = [];
   constructor(
     public http: HttpClient
 

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { ModalController, PopoverController } from '@ionic/angular';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { format } from 'date-fns';
@@ -14,6 +14,7 @@ import { EstadosCuenta } from 'src/app/models/estadosCuenta';
   styleUrls: ['./estado-cuenta.page.scss'],
 })  
 export class EstadoCuentaPage implements OnInit {
+
   usuarios:Usuarios[]=[]
 estadoCuenta:any ={
   id:null,
@@ -35,8 +36,8 @@ formatoFecha = new Date(format(new Date(), 'yyy/MM/dd')).toISOString();
   public alertasService: AlertasService,
   public usuariosService: UsuariosService,
   public estadosCuentaService: EstadosCuentaService
-  ) { }
-
+  ) { 
+  }
   ngOnInit() {
     this.cargarDatos();
   }

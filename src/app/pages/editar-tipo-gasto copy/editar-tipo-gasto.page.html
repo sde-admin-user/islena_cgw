@@ -1,0 +1,50 @@
+<ion-header mode="ios"  >
+  <ion-toolbar mode="md">
+    <ion-avatar slot="start">
+      <img [src]="gasto.imagen" />
+    </ion-avatar>
+    <ion-title>{{gasto.descripcion}}</ion-title>
+    <ion-button (click)="closeModal()"  fill="clear"  slot="end">
+  <ion-icon size="large" color="dark"  name="close"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <ion-grid >
+    <ion-row>
+      <ion-col size="6">
+        <label for="" class="label">Tipo</label>
+        <input type="text" class="input" [(ngModel)]="gasto.tipo">
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">Descripción</label>
+        <input type="text" class="input" [(ngModel)]="gasto.descripcion">
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">Imagen</label>
+        <input type="text" class="input" [(ngModel)]="gasto.imagen">
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">{{gasto.tipo == 'G001' ? 'Desayuno' : 'Limite'}}</label>
+        <input type="number" class="input" [(ngModel)]="gasto.limitE_GASTO_PRIMARIO" placeholder="0">
+      </ion-col>
+      <ion-col size="6" *ngIf="gasto.tipo == 'G001'">
+        <label for="" class="label">Almuerzo</label>
+        <input type="number" class="input" [(ngModel)]="gasto.limitE_GASTO_SECUNDARIO" placeholder="0">
+      </ion-col>
+      <ion-col size="6" *ngIf="gasto.tipo == 'G001'">
+        <label for="" class="label">Cena</label>
+        <input type="number" class="input" [(ngModel)]="gasto.limitE_GASTO_TERCIARIO" placeholder="0">
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
+<ion-footer mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+ <ion-button (click)="editarTipoGasto()" expand="block"  color="dark" mode="ios" class="ion-margin">
+Editar Tipo Gasto
+ </ion-button>
+  </ion-toolbar>
+</ion-footer>

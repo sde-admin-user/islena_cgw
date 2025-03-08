@@ -1,10 +1,22 @@
+ion-toolbar{
+  --background:white;
+}
+.return-btn ion-icon {
+  color: #121212;
+  font-size: 26px;
+}
+.title-style {
+  font-size: 1.2em; /* Adjust the size as needed */
+  color: #333; /* Dark grey color for the title */
+}
 
-ion-title {
-  font-size: 16px;
-  text-transform: uppercase;
-  font-weight: bold;
- }
-
+.save-changes-button {
+  --background: #ff9500; /* Example orange color, adjust as needed */
+  border-radius: 20px; /* Rounded corners for the button */
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+  margin-right: 20px; /* Adjust the margin as needed */
+  color: #fff; /* White text color */
+}
 ion-grid, table {
  // width: 95%;
   margin: 0 auto;

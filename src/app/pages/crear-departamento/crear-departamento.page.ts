@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { NgForm } from '@angular/forms';
 import { ModalController } from '@ionic/angular';
 import { Departamentos } from 'src/app/models/departamentos';
 import { AlertasService } from 'src/app/services/alertas.service';
@@ -11,35 +10,40 @@ import { DepartamentosService } from 'src/app/services/departamentos.service';
   styleUrls: ['./crear-departamento.page.scss'],
 })
 export class CrearDepartamentoPage implements OnInit {
-departamento :Departamentos ={
-  id: null,
-  nombre:null,
-  correo:null,
-  telefono:null,
-  descripcion:null
-}
+  departamento: Departamentos = {
+    id: null,
+    nombre: null,
+    correo: null,
+    telefono: null,
+    descripcion: null,
+  };
   constructor(
-  public modalCtrl:ModalController,
-  public alertasService:AlertasService,
-  public departamentosService:DepartamentosService  
-  ) { }
+    public modalCtrl: ModalController,
+    public alertasService: AlertasService,
+    public departamentosService: DepartamentosService
+  ) {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
-  cerrarModal(){
+  cerrarModal() {
     this.modalCtrl.dismiss();
   }
-  crearDepartamento(fDepartamento: NgForm){
-
+  crearDepartamento() {
     this.alertasService.presentaLoading('Guardando datos..');
-    this.departamentosService.syncPostDepartamentoToPromise(this.departamento).then( async (resp) =>{
-      await this.alertasService.loadingDissmiss();
-      this.modalCtrl.dismiss(true)
-    }, async (error) =>{
-      await this.alertasService.loadingDissmiss();
-      this.alertasService.message('D1','Lo sentimos algo salio mal!..')
-    })
+    this.departamentosService
+      .syncPostDepartamentoToPromise(this.departamento)
+      .then(
+        async (resp) => {
+          await this.alertasService.loadingDissmiss();
+          this.modalCtrl.dismiss(true);
+        },
+        async (error) => {
+          await this.alertasService.loadingDissmiss();
+          this.alertasService.message(
+            'Control de Viáticos',
+            'Lo sentimos algo salio mal!..'
+          );
+        }
+      );
   }
-
 }

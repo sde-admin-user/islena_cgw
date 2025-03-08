@@ -17,22 +17,24 @@
            
         </ion-col>
         <ion-col size="12">
-          <ion-label class="label">Correo</ion-label>
-          <ion-input class="input" [readonly]="verificarCodigo ? true : false" name="Correo" type="text"   placeholder="company@domain.com"  [(ngModel)]="correo"    ></ion-input>
+          <label class="label">Correo</label>
+          <input class="input" [readonly]="verificarCodigo ? true : false" name="Correo" type="text"   placeholder="company@domain.com"  [(ngModel)]="correo"    >
 
         </ion-col>
         <ion-col size="12" *ngIf="verificarCodigo">
-          <ion-label class="label">Código</ion-label>
-          <ion-input class="input" name="codigo" type="text" [(ngModel)]="codigo" placeholder="Ingrese su código"></ion-input>
+          <label class="label">Código</label>
+          <input class="input" name="codigo" type="text" [(ngModel)]="codigo" placeholder="Ingrese su código">
 
 
         </ion-col>
 
         <ion-col size="12" *ngIf="!verificarCodigo">
-          <app-button label='Solicitar Código'></app-button>
+          <ion-button mode="ios" type="submit"    class="button">Solicitar Código</ion-button>
         </ion-col>
         <ion-col size="12" *ngIf="verificarCodigo">
-          <app-button  label='Validar Código'   ></app-button>
+     
+
+          <ion-button mode="ios"   type="submit"  class="button">Validar Código</ion-button>
         </ion-col>
  <ion-col size="12">
   <p class="footer-text"> Página principal, <a routerLink="/inicio-sesion"> Regresar </a></p>

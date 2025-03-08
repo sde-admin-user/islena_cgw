@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { MatrizAcceso, MatrizAccesoModulos } from 'src/app/models/matrizAcceso';
 import { AlertasService } from 'src/app/services/alertas.service';
@@ -8,16 +8,14 @@ import { MatrizAccesoService } from 'src/app/services/matriz-acceso.service';
 import { ModulosService } from 'src/app/services/modulos.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { ModulosMatrizAccesoService } from 'src/app/services/modulos-matriz-acceso.service';
-import { FormBuilder, FormGroup, NgForm, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { Modulos } from 'src/app/models/modulos';
-import { Select2Data, Select2UpdateEvent } from 'ng-select2-component';
-
 @Component({
   selector: 'app-crear-matriz-acceso',
   templateUrl: './crear-matriz-acceso.page.html',
   styleUrls: ['./crear-matriz-acceso.page.scss'],
 })
-export class CrearMatrizAccesoPage  {
+export class CrearMatrizAccesoPage {
   acceso: MatrizAcceso = {
     id: null,
     nombre: null,
@@ -27,22 +25,7 @@ export class CrearMatrizAccesoPage  {
     u: false,
     d: false,
   };
- 
   modulos: Modulos[] = [];
-  // 
-
-  countries = [
-    { id: 'US', text: 'United States', icon: 'flag-icon-us' },
-    { id: 'CA', text: 'Canada', icon: 'flag-icon-ca' },
-    { id: 'MX', text: 'Mexico', icon: 'flag-icon-mx' },
-    // Add other countries as needed
-  ];
-  selectedCountries = [];
-  selectOptions: any = {
-    multiple: true,
-    templateResult: this.formatState
-  };
-
   constructor(
     public modalCtrl: ModalController,
     public modulosService: ModulosService,
@@ -54,31 +37,7 @@ export class CrearMatrizAccesoPage  {
     public modulosMatrizccesoService: ModulosMatrizAccesoService,
     private fb: FormBuilder
   ) {}
-
-  onValueChanged(event: any) {
-    console.log(event);
-    // Your value change logic here
-  }
-
-  formatState(state: any) {
-    if (!state.id) {
-      return state.text;
-    }
-
-    var baseUrl = "/user/pages/images/flags";
-    var $state = $(
-      '<span><img class="img-flag" /> <span></span></span>'
-    );
-
-    // Use .text() instead of HTML string concatenation to avoid script injection issues
-    $state.find("span").text(state.text);
-    $state.find("img").attr("src", baseUrl + "/" + state.element.value.toLowerCase() + ".png");
-
-    return $state;
-  };
-  
   ionViewWillEnter() {
- 
     this.alertasService.presentaLoading('Cargando datos..');
     this.modulosService.syncGetModulosToPromise().then(
       async (modulos) => {
@@ -89,13 +48,19 @@ export class CrearMatrizAccesoPage  {
           },
           (error) => {
             this.alertasService.loadingDissmiss();
-            this.alertasService.message('D1', 'Lo sentimos algo salio mal..');
+            this.alertasService.message(
+              'Control de Viáticos',
+              'Lo sentimos algo salio mal..'
+            );
           }
         );
       },
       (error) => {
         this.alertasService.loadingDissmiss();
-        this.alertasService.message('D1', 'Lo sentimos algo salio mal..');
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Lo sentimos algo salio mal..'
+        );
       }
     );
   }
@@ -104,7 +69,6 @@ export class CrearMatrizAccesoPage  {
   }
 
   crearRolAcceso() {
- 
     this.alertasService.presentaLoading('Guardando cambios..');
     this.matrizAccesoService.syncPostMatrizAccesoToPromise(this.acceso).then(
       (resp: MatrizAcceso) => {
@@ -120,14 +84,17 @@ export class CrearMatrizAccesoPage  {
             );
           if (index == this.modulos.length - 1) {
             await this.alertasService.loadingDissmiss();
-            this.alertasService.message('D1', 'Role Creado');
+            this.alertasService.message('Control de Viáticos', 'Role Creado');
             this.modalCtrl.dismiss(true);
           }
         });
       },
-     async  (error) => {
-        await  this.alertasService.loadingDissmiss();
-        this.alertasService.message('D1', 'Lo sentimos algo salio mal..');
+      async (error) => {
+        await this.alertasService.loadingDissmiss();
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Lo sentimos algo salio mal..'
+        );
       }
     );
   }

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { TiposGastos } from '../models/tiposGastos';
- 
+
 @Injectable({
   providedIn: 'root'
 })
@@ -13,7 +13,7 @@ public http: HttpClient
 
   ) { }
 
-  private getIRPURL( api: string, id: string ){
+  private getAPI( api: string, id: string ){
     let test: string = '';
 
     if ( !environment.prdMode ) {
@@ -25,11 +25,67 @@ public http: HttpClient
   }
 
   getTiposGastos(){
-    const URL = this.getIRPURL( environment.TipGastosURL, `` );
+    const URL = this.getAPI( environment.TipGastosURL, `` );
     return this.http.get<TiposGastos[]>( URL );
   }
 
   getgastosToPromise(){
     return this.getTiposGastos().toPromise();;
   }
+
+
+  private postGasto(gasto:any){
+    let URL = this.getAPI(environment.postTipoGasto,'');
+    const options = {
+      headers:{
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Access-Control-Allow-Origin': '*'
+      }
+    }
+    console.log(URL)
+    console.log(gasto)
+    return this.http.post(URL,gasto,options);
+  }
+  syncPostTipoGastoToPromise(gasto:any){
+    return this.postGasto(gasto).toPromise();;
+  }
+
+
+  private putGasto(gasto:any){
+    let URL = this.getAPI(environment.putTipoGasto,'');
+        URL = URL + gasto.id
+    const options = {
+      headers:{
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Access-Control-Allow-Origin': '*'
+      }
+    }
+    console.log(URL)
+    console.log(gasto)
+    return this.http.put(URL,gasto,options);
+  }
+  syncPutTipoGastoToPromise(gasto:any){
+    return this.putGasto(gasto).toPromise();;
+  }
+
+  private deleteTipoGasto(id:number){
+    let URL = this.getAPI('delete/tipo/gasto?id=','');
+        URL = URL + id;
+        const options = {
+          headers:{
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Access-Control-Allow-Origin': '*'
+          }
+        }
+    return this.http.delete(URL,options);
+  }
+
+  syncDeleteTipoGastoToPromise(id:number){
+    return this.deleteTipoGasto(id).toPromise();
+  }
+
+
 }

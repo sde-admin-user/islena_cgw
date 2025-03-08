@@ -1,240 +1,377 @@
-
-<ion-header mode="ios" >
+<ion-header mode="ios">
   <ion-toolbar mode="md" class="toolbar">
-    <ion-button (click)="regresar()" fill="clear" slot="start"  size="medium">
-      <ion-icon color="dark" slot="icon-only" name="chevron-back-outline"></ion-icon>
+    <ion-button
+      class="return-btn"
+      (click)="regresar()"
+      fill="clear"
+      slot="start"
+    >
+    <ion-icon name="arrow-back-outline"></ion-icon>
     </ion-button>
-    <ion-title>Liquidacion Gastos Sin Anticipo # {{liquidacion.id}}
+
+    <ion-title class="title-style">
+      Liquidacion Gastos Sin Anticipo # {{liquidacion.id}}
     </ion-title>
-    
-    <ion-button style="margin-right: 20px;" (click)="guardarLiquidacion()"  color="danger" expand="success" mode="md"  slot="end" shape="round"  >
+    <button
+      *ngIf="liquidacion.estatus != 'F'"
+      (click)="guardarLiquidacion()"
+      color="warning"
+      expand="block"
+      mode="ios"
+      slot="end"
+      class="save-button"
+    >
       Guardar Cambios
-    </ion-button>
-  
- 
-   
+    </button>
   </ion-toolbar>
 </ion-header>
-<ion-content class="ion-padding" >
-  <form id="form" #form="ngForm" *ngIf="liquidacion">
- 
+
+<ion-content>
+  <ion-grid    >
+    <ion-row>
+
+
+
+<ion-col size="12" size-md="6">
+<ion-row>
+<ion-col size="12">
+  <h3>Gastos por Usuario</h3>
+</ion-col>
+<ion-col size="12">
+
+  <canvas #lineChartCanvas class="chart"></canvas>
+</ion-col>
+</ion-row>
+</ion-col>
+<ion-col size="12" size-md="6">
+<ion-row>
+<ion-col size="12">
+  <h3>Gastos por Categoría</h3>
+</ion-col>
+<ion-col size="6">
+  <canvas #doughnutChartCanvas class="chart"></canvas>
+
+   
+</ion-col>
+<ion-col size="6">
+
+  <div style="max-height: 400px; overflow: auto">
+
+    <ng-template ngFor let-gasto [ngForOf]="tiposDeGastos" let-i= >
+      <ion-item *ngIf="gasto.monto  > 0">
+        <ion-icon
+          name="square"
+          style="color: {{ gasto.color }}"
+        ></ion-icon>
+        <ion-label style="margin-left: 10px"
+          >{{ gasto.name }}</ion-label
+        >
+        <ion-badge
+          >{{ gasto.monto | currency: gasto.currency }}</ion-badge
+        >
+      </ion-item>
+    </ng-template>
+
+
+     
+  </div>
+</ion-col>
+</ion-row>
+</ion-col>
+
+    </ion-row>
+  </ion-grid>
+
+
+
+  <ion-list class="ion-list">
     <ion-grid>
-      <!-- Row 1 -->
       <ion-row>
-        <ion-col size="12" size-md="3"   >
-          <ion-label class="label">Compañia</ion-label>
-          <ion-select disabled class="select" [value]="liquidacion.coD_COMPANIA"   placeholder="Compania">
-            <ion-select-option *ngFor="let opcion of opciones" [value]="opcion">{{opcion}}</ion-select-option>
-        
-          </ion-select>
-       
+        <ion-col size="12">
+          <ion-toolbar>
+            <ion-title class="title">Detalle Gastos Sin Anticipo</ion-title>
+          </ion-toolbar>
         </ion-col>
-  
-        <ion-col size="12" size-md="3">
-          <ion-label class="label">Estatus</ion-label>
-          <ion-select name="estatus" [disabled]="gastosSinanticipoService.liquidacionAnticipo ? false : true" class="select" [(ngModel)]="estatus"  class="select">
-            <ion-select-option *ngIf="liquidacion.estatus =='P'" value="P">Pendiente</ion-select-option>
-            <ion-select-option value="RA" *ngIf="liquidacion.estatus =='P' || liquidacion.estatus =='R'">Requiere Aprobacion</ion-select-option>
-            <ion-select-option *ngIf="liquidacion.estatus =='RA' && aprobador || liquidacion.estatus =='A'" value="A">Aprobado</ion-select-option>
-            <ion-select-option *ngIf="liquidacion.estatus =='P'"  value="AN" >Anulado</ion-select-option>
-            <ion-select-option *ngIf="liquidacion.estatus  =='RA' && aprobador" value="R">Rechazado</ion-select-option>
-          </ion-select>
-        </ion-col>
-  
-        <ion-col size="12" size-md="3">
-          <ion-label class="label">Fecha Inicial</ion-label>
-          <ion-input (click)="calendario('fechaInicial')" readonly class="input" value="{{ liquidacion.fechA_INICIAL | date }}"></ion-input>
-        </ion-col>
-  
-        <ion-col size="12" size-md="3">
-          <ion-label class="label">Fecha Final</ion-label>
-          <ion-input (click)="calendario('fechaFinal')"  readonly class="input" value="{{ liquidacion.fechA_FINAL | date }}"></ion-input>
-        </ion-col>
-      </ion-row>
-  
-      <!-- Row 2 -->
-      <ion-row>
-        <ion-col size="12" size-md="3">
-          <ion-label class="label">Justificación</ion-label>
-          <ion-input name="detalle"  class="input" [(ngModel)]="liquidacion.detalle"></ion-input>
-        </ion-col>
-        <ion-col size="12" size-md="3" *ngIf="liquidacion.moneda">
-          <ion-label class="label">Moneda</ion-label>
- 
-        <ion-select disabled class="select" [(ngModel)]="liquidacion.moneda"   placeholder="Moneda">
-          <ion-select-option value="¢">¢</ion-select-option>
-          <ion-select-option value="$">$</ion-select-option>
-        </ion-select>
-     
-        </ion-col>
-        <ion-col size="12" size-md="3">
-          <ion-label class="label">Utilizado</ion-label>
-          <ion-input readonly class="input" value="{{ liquidacion.monto | colones : 2 : '.' : ',' : liquidacion.moneda }}"></ion-input>
-        </ion-col>
-  
-     
- 
-        <ion-col size="12" size-md="3" *ngIf="liquidacion.asiento">
-          <ion-label class="label">Asiento Apertura</ion-label>
-          <ion-input readonly class="input" ></ion-input>
-        </ion-col>
-  
-        <ion-col size="12" size-md="3" *ngIf="liquidacion.asientO_CIERRE">
-          <ion-label class="label">Asiento Cierre</ion-label>
-          <ion-input readonly class="input" ></ion-input>
-        </ion-col>
-  
-   
-      </ion-row>
-   
-    </ion-grid>
- 
-    <ion-grid >
-      <ion-row>
- 
-        <ion-col size="3">
-          <ion-list>
-    
-            <ion-item (click)="segmentChanged('P')" color="{{segment === 'P' ? 'primary' : ''}}">
-              <ion-icon slot="start" size="large" [color]="segment === 'P' ? 'light' : ''" name="time"></ion-icon>
-              <ion-label>Pendientes</ion-label>
-              <ion-badge slot="end" [color]="segment === 'P' ? 'secondary' : 'primary'">{{p}}</ion-badge>
-            </ion-item>
-            <ion-item (click)="segmentChanged('RA')" color="{{segment === 'RA' ? 'warning' : ''}}">
-              <ion-icon slot="start" size="large" [color]="segment === 'RA' ? 'light' : ''" name="alert-circle-outline"></ion-icon>
-              <ion-label>Requieren Aprobación</ion-label>
-              <ion-badge slot="end" [color]="segment === 'RA' ? 'secondary' : 'primary'">{{ra}}</ion-badge>
-            </ion-item>
-            <ion-item (click)="segmentChanged('A')" color="{{segment === 'A' ? 'success' : ''}}">
-              <ion-icon slot="start" size="large" [color]="segment === 'A' ? 'light' : ''" name="checkmark-circle-outline"></ion-icon>
-              <ion-label>Aprobadas</ion-label>
-              <ion-badge slot="end" [color]="segment === 'A' ? 'secondary' : 'primary'">{{a}}</ion-badge>
-            </ion-item>
-            <ion-item (click)="segmentChanged('R')" color="{{segment === 'R' ? 'danger' : ''}}">
-              <ion-icon slot="start" size="large" [color]="segment === 'R' ? 'light' : ''" name="close-circle-outline"></ion-icon>
-              <ion-label>Rechazadas</ion-label>
-              <ion-badge slot="end" [color]="segment === 'R' ? 'secondary' : 'primary'">{{r}}</ion-badge>
-            </ion-item>
-            <ion-label style="margin-top: 20px;" class="label">Observaciones</ion-label>
-            <ion-textarea name="observaciones" [(ngModel)]="liquidacion.observaciones" class="textarea" ></ion-textarea>
-          </ion-list>
 
-           
+        <ion-col size="12">
+          <ion-row >
+            <ion-col size="12" size-md="3">
+              <label class="label">Compañia</label>
+              <select class="select" disabled>
+                <option *ngFor="let opcion of opciones" [value]="opcion">
+                  {{opcion}}
+                </option>
+              </select>
+            </ion-col>
 
-        </ion-col>
-        <ion-col size="9">
+            <ion-col size="12" size-md="3">
+              <label class="label">Estatus</label>
+              <select
+                [(ngModel)]="estatus"
+                name="estatus"
+                [disabled]="gastosSinanticipoService.liquidacionAnticipo ? false : true"
+                class="select"
+              >
+                <option *ngIf="liquidacion.estatus =='P'" value="P">
+                  Pendiente
+                </option>
+                <option
+                  value="RA"
+                  *ngIf="liquidacion.estatus =='P' || liquidacion.estatus =='R' || liquidacion.estatus =='RA'"
+                >
+                  Requiere Aprobacion
+                </option>
+                <option
+                  *ngIf="liquidacion.estatus =='RA' && aprobador || liquidacion.estatus =='A'"
+                  value="A"
+                >
+                  Aprobado
+                </option>
+                <option *ngIf="liquidacion.estatus =='P'" value="AN">
+                  Anulado
+                </option>
+                <option
+                  *ngIf="liquidacion.estatus  =='RA' && aprobador"
+                  value="R"
+                >
+                  Rechazado
+                </option>
+                <option *ngIf="liquidacion.estatus  =='F'" value="F">
+                  Finalizado
+                </option>
+              </select>
+            </ion-col>
+            <ion-col size="12" size-md="3">
+              <label class="label">Fecha Inicial</label>
+              <input
+                (click)="calendario('fechaInicial')"
+                readonly
+                type="text"
+                class="input"
+                value="{{ liquidacion.fechA_INICIAL | date }}"
+              />
+            </ion-col>
 
- 
-              <ion-row>
-                <ion-col size="12">
-                  <ion-row>
-      
-           
-           
-                    <ion-col size="12" class="search-box">
-              <ion-item  >
-                <ion-icon slot="start" name="search"></ion-icon>
-                <ion-input (ionInput)="updateFilter($event,filtro)" type="text" placeholder="Buscar {{filtro.nombre}}"></ion-input>
-              </ion-item>
-                      <span class="fab-buttons">
-                        <ion-button  color="dark"  (click)="mostrarEstadisiticas()"      >
-                          <ion-icon slot="start" color="light" slot="start" name="pie-chart"></ion-icon>
-                          <ion-label color="light">Estadisticas</ion-label>
-                             </ion-button>
-                              
-                             <ion-button  color="secondary"  (click)="createTxtFileFromArray()"        >
-                              <ion-icon slot="start" color="light" slot="start" name="cloud-download-outline"></ion-icon>
-                              <ion-label color="light">Txt</ion-label>
-                                 </ion-button>
-                                 <ion-button   *ngIf="liquidacion.estatus == 'A'"   (click)="liquidacionAnticipo()"   color="success"   type="submit"    >
-                                  <ion-icon slot="start" color="light" slot="start" name="checkmark"></ion-icon>
-                                  <ion-label color="light">Completar Liquidacion</ion-label>
-                                     </ion-button>
-               
-              
-                      </span>
-                    </ion-col>
-                <ion-col size="12">
-
-                  <table class="custom-table table">
-                    <thead>
-                      <tr>
-                        <th>
-                          <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
-                        </th>
-                        <th>Usuario</th>
-                        <th>Monto</th>
-                        <th>Estatus</th>
-                        <th>Opciones</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <!-- Your existing code for table rows goes here -->
-              
-                      <tr *ngIf="paginatedData.length ==0">
-                      
-                        <td colspan="5" class="ion-text-center">
-                          No Data found
-                        </td>
-                      </tr>
-                
-                
-                      <tr  *ngFor="let item of paginatedData">
-                        <td>
-                          <ion-checkbox   ></ion-checkbox>
-                        </td>
-                        <td>{{item.usuario}}</td>
-                        <td>
-                
-                          {{item.monto    | colones : 2 : '.' : ',' :   gastosSinanticipoService.moneda }}
-                        </td>
-                        <td>  <ion-badge slot="end" color="{{getBadgeColor(item.estatus)}}">{{
-                          
-                          item.estatus  == 'P' ? 'Pendiente' : item.estatus  == 'A' ? 'Aprobado' : item.estatus  == 'R' ? 'Rechazado' : item.estatus  == 'RA' ? 'Requiere Aprobación' : ''
-                        
-                        }}</ion-badge></td>
-                        <td class="last-column">
-                         
-                          <ion-button fill="clear" (click)="lineaGastos(item)" >
-                            <ion-icon color="warning" slot="start" name="eye"></ion-icon>
-                            <ion-label color="warning">Detalle</ion-label>
-                          </ion-button>
-                        </td>
-                      </tr>
-              
-              
-                    </tbody>
-                    <tfoot>
-                      <tr>
-                        <td colspan="5">
-                          <div class="foot">
-                            <ion-label>Total {{ data.length }}</ion-label>
-                            <div class="tfoot">
-                              <!-- Your existing code for pagination goes here -->
-                              <ion-button size="small" fill="clear" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1" class="left">
-                                <ion-icon name="chevron-back-outline"></ion-icon>
-                              </ion-button>
-                              <ion-label>{{ currentPage }} of {{ totalPages }}</ion-label>
-                              <ion-button size="small" fill="clear" [disabled]="currentPage === totalPages" (click)="currentPage = currentPage + 1" class="right">
-                                <ion-icon name="chevron-forward-outline"></ion-icon>
-                              </ion-button>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </ion-col>
-                
-              </ion-row>
+            <ion-col size="12" size-md="3">
+              <label class="label">Fecha Final</label>
+              <input
+                (click)="calendario('fechaFinal')"
+                readonly
+                type="text"
+                class="input"
+                value="{{ liquidacion.fechA_FINAL | date }}"
+              />
             </ion-col>
           </ion-row>
-           <!-- Modernized table with updated styles -->
-  
+
+          <ion-row >
+            <ion-col size="12" size-md="3">
+              <label class="label">Justificación</label>
+              <input
+                type="text"
+                name="detalle"
+                class="input"
+                [(ngModel)]="liquidacion.detalle"
+              />
+            </ion-col>
+            <ion-col size="12" size-md="3" *ngIf="liquidacion.moneda">
+              <label class="label">Moneda</label>
+
+              <select disabled class="select">
+                <option value="¢">¢</option>
+                <option value="$">$</option>
+              </select>
+            </ion-col>
+            <ion-col size="12" size-md="3">
+              <label class="label">Utilizado</label>
+              <input
+                type="text"
+                readonly
+                class="input"
+                value="{{ utilizado | colones : 2 : '.' : ',' : liquidacion.moneda }}"
+              />
+            </ion-col>
+
+            <ion-col size="12" size-md="3" *ngIf="liquidacion.asiento">
+              <label class="label">Asiento Apertura</label>
+              <input type="text" readonly class="input" />
+            </ion-col>
+
+            <ion-col size="12" size-md="3" *ngIf="liquidacion.asientO_CIERRE">
+              <label class="label">Asiento Cierre</label>
+              <input type="text" readonly class="input" />
+            </ion-col>
+          </ion-row>
         </ion-col>
-      
       </ion-row>
     </ion-grid>
+  </ion-list>
+
+
+
+
+
+  <ion-list class="ion-list">
     
-  </form>
+    <ion-segment name="segment" [(ngModel)]="segment" (ionChange)="changeTabs($event)">
+      <ion-segment-button value="P">
+        <ion-label>Pendientes ( {{ p }} )</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="RA">
+        <ion-label>Requieren Aprobación ( {{ ra }} ) </ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="A">
+        <ion-label>Aprobadas ( {{ a}} )</ion-label>
+      </ion-segment-button>
+
+
+      <ion-segment-button value="R">
+        <ion-label>Rechazadas ( {{ r }} )</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+  </ion-list>
+
+
+
+
+
+
+  <ion-list>
+    
+    <ion-grid >
+      <ion-row>
+        <ion-col size="4">
+          <ion-title>Lista Usuarios</ion-title>
+        </ion-col>
+        <ion-col size="8" class="search-box">
+          <ion-item>
+            <ion-icon slot="start" name="search"></ion-icon>
+            <ion-input
+              (ionInput)="updateFilter($event,filtro)"
+              type="text"
+              placeholder="Buscar {{filtro.nombre}}"
+            ></ion-input>
+          </ion-item>
+          <span class="fab-buttons">
+            <ion-button
+              color="secondary"
+              (click)="createTxtFileFromArray()"
+            >
+              <ion-icon
+                slot="start"
+                color="light"
+                slot="start"
+                name="cloud-download-outline"
+              ></ion-icon>
+              <ion-label color="light">Txt</ion-label>
+            </ion-button>
+            <ion-button
+              *ngIf="liquidacion.estatus == 'F' || liquidacion.estatus == 'A'"
+              (click)="liquidacionAnticipo()"
+              color="success"
+              type="submit"
+            >
+              <ion-icon
+                slot="start"
+                color="light"
+                slot="start"
+                name="checkmark"
+              ></ion-icon>
+              <ion-label color="light"
+                >{{ liquidacion.estatus == 'F'? 'Detalle
+                Liquidacion': 'Completar Liquidacion'}}</ion-label
+              >
+            </ion-button>
+          </span>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+    <table class="custom-table">
+      <thead>
+       
+        <tr>
+          <th>
+            <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
+          </th>
+          <th>Usuario</th>
+          <th>Monto</th>
+          <th>Estatus</th>
+          <th>Opciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngIf="paginatedData.length ==0">
+          <td colspan="5" class="ion-text-center">No Data found</td>
+        </tr>
+
+        <tr *ngFor="let item of paginatedData">
+          <td>
+            <ion-checkbox value=""></ion-checkbox>
+          </td>
+          <td>{{item.usuario}}</td>
+          <td>
+            {{item.monto | colones : 2 : '.' : ',' : liquidacion.moneda }}
+          </td>
+          <td>
+            <ion-badge slot="end" color="{{getBadgeColor(item.estatus)}}"
+              >{{ item.estatus == 'P' ? 'Pendiente' : item.estatus == 'A' ?
+              'Aprobado' : item.estatus == 'R' ? 'Rechazado' : item.estatus
+              == 'RA' ? 'Requiere Aprobación' : '' }}</ion-badge
+            >
+          </td>
+          <td class="last-column">
+            <ion-button fill="clear" (click)="lineaGastos(item)">
+              <ion-icon
+                color="warning"
+                slot="start"
+                name="create"
+              ></ion-icon>
+              <ion-label color="warning">Editar</ion-label>
+            </ion-button>
+          </td>
+        </tr>
+      </tbody>
+
+      <tfoot>
+        <tr>
+          <td colspan="5">
+            <div class="foot">
+              <ion-label
+                >Total {{ paginatedData.length }} |
+                {{data.length}}</ion-label
+              >
+              <div class="tfoot">
+                <ion-button
+                  size="small"
+                  fill="clear"
+                  [disabled]="currentPage === 1"
+                  (click)="previousPage()"
+                  class="left"
+                >
+                  <ion-icon name="chevron-back-outline"></ion-icon>
+                </ion-button>
+                <ion-label>{{ currentPage }} of {{ totalPages }}</ion-label>
+                <ion-button
+                  size="small"
+                  fill="clear"
+                  [disabled]="currentPage === totalPages"
+                  (click)="nextPage()"
+                  class="right"
+                >
+                  <ion-icon name="chevron-forward-outline"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+
+
+
+
+  </ion-list>
 </ion-content>

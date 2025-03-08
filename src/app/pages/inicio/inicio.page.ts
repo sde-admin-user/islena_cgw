@@ -4,27 +4,104 @@ import { MenuController, Platform, ModalController } from '@ionic/angular';
 import { ConfiguracionesService } from '../../services/configuraciones';
 import { PerfilPage } from '../perfil/perfil.page';
 import { UsuariosService } from 'src/app/services/usuarios.service';
- 
+import { environment } from 'src/environments/environment';
+import { SettingsService } from 'src/app/services/settings-service.service';
+
 @Component({
   selector: 'app-inicio',
   templateUrl: './inicio.page.html',
   styleUrls: ['./inicio.page.scss'],
 })
 export class InicioPage implements OnInit {
-  public appPages = [
-    { title: 'Inicio', url: '/inicio/detalle', icon: 'home' },
-    { title: 'Acceso', url: '/inicio/control-matriz-acceso', icon: 'key' }, // 'shield' fue cambiado a 'key' que sugiere acceso/seguridad
-    { title: 'Departamentos', url: '/inicio/control-departamentos', icon: 'business' },
-    { title: 'Usuarios', url: '/inicio/control-usuarios', icon: 'person-circle' }, // 'people' fue cambiado a 'person-circle' para un enfoque en el individuo
-    { title: 'Aprobadores', url: '/inicio/aprobadores', icon: 'thumbs-up' }, // 'prism' fue cambiado a 'thumbs-up' que sugiere aprobación
-    { title: 'Solicitudes', url: '/inicio/solicitudes', icon: 'clipboard' }, // 'file-tray-full' fue cambiado a 'clipboard' que es comúnmente asociado con formularios/solicitudes
-    { title: 'Gestión Anticipos', url: '/inicio/control-anticipos', icon: 'cash' }, // 'document-text' fue cambiado a 'cash' que sugiere dinero/finanzas
-    //{ title: 'Viáticos', url: '/inicio/control-viaticos', icon: 'car' }, // Suponiendo que 'viáticos' se refiere a gastos de viaje
-    { title: 'Gastos Sin Anticipos', url: '/inicio/gastos-sin-anticipo', icon: 'receipt' }, // 'wallet' fue cambiado a 'receipt' que sugiere gastos/comprobantes
-    { title: 'Estados Cuenta', url: '/inicio/control-estados-cuenta', icon: 'bar-chart' }, // 'card' fue cambiado a 'bar-chart' que sugiere reportes financieros
-    { title: 'Cerrar Sesión', url: 'salir', icon: 'log-out' } // 'exit' fue cambiado a 'log-out' que es más representativo de la acción
-  ];
-  
+  public appPages: any[] = [
+    {
+        title: 'Inicio',
+        url: '/inicio/detalle',
+        icon: 'home_24dp_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Página principal de la aplicación.'
+    },
+    {
+        title: 'Acceso',
+        url: '/inicio/control-matriz-acceso',
+        icon: 'admin_panel_settings_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Gestiona permisos y accesos.'
+    },
+    {
+        title: 'Usuarios',
+        url: '/inicio/control-usuarios',
+        icon: 'account_circle_24dp_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Gestiona perfiles de colaboradores.'
+    },
+    {
+        title: 'Sucursales',
+        url: '/inicio/sucursales',
+        icon: 'distance_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Administra sucursales de la empresa.'
+    },
+    {
+        title: 'Tipos Gastos',
+        url: '/inicio/tipos-gastos',
+        icon: 'local_atm_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Controla tipos de gastos.'
+    },
+    {
+        title: 'Cuentas Gastos',
+        url: '/inicio/cuentas-gastos',
+        icon: 'account_balance_wallet_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Gestiona las cuentas de gastos.'
+    },
+    {
+        title: 'Bancos',
+        url: '/inicio/bancos',
+        icon: 'assured_workload_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Administra la información de los bancos.'
+    },
+    {
+        title: 'Cuentas Bancos',
+        url: '/inicio/cuentas-bancos',
+        icon: 'account_balance_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Gestiona las cuentas bancarias.'
+    },
+    {
+      title: 'Flujo Aprobaciones',
+      url: '/inicio/flujo-aprobaciones',
+      icon: 'checklist_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Flujo aprobaciones y tareas.'
+  },
+    {
+        title: 'Solicitudes',
+        url: '/inicio/solicitudes',
+        icon: 'pending_actions_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Administra solicitudes de gastos.'
+    },
+    {
+        title: 'Gestión Anticipos',
+        url: '/inicio/control-anticipos',
+        icon: 'payments_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Controla anticipos de fondos.'
+    },
+    {
+        title: 'Gastos Sin Anticipos',
+        url: '/inicio/gastos-sin-anticipo',
+        icon: 'receipt_long_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Gestiona gastos no anticipados.'
+    },
+    {
+        title: 'Estados Cuenta',
+        url: '/inicio/control-estados-cuenta',
+        icon: 'monitoring_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Revisa los estados de cuenta.'
+    },
+    {
+        title: 'Cerrar Sesión',
+        url: 'salir',
+        icon: 'logout_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+        description: 'Finaliza la sesión.'
+    }
+];
+
+
+  appName = environment.appName;
   titulo = '';
   class: boolean = false;
   width: number;
@@ -34,13 +111,15 @@ export class InicioPage implements OnInit {
   small: boolean;
   image = '../assets/islena.png';
   isOpen = false;
+  company = environment.company;
   constructor(
     public router: Router,
     public menuCtrl: MenuController,
     public plt: Platform,
     public configuracionesService: ConfiguracionesService,
     public modalCtrl: ModalController,
-    public usuariosService:UsuariosService
+    public usuariosService:UsuariosService,
+    public settingsService: SettingsService
 
 
   ) { }
@@ -55,7 +134,6 @@ this.url =  localStorage.getItem('currentUrl');
 
 
   revisarAcceso(ruta:string){
- 
    let i =  this.usuariosService.accesoModulos.findIndex( e => e.ruta == ruta);
    if (i >=0){
     return true;
@@ -68,14 +146,14 @@ this.url =  localStorage.getItem('currentUrl');
   menuAction(url, titulo) {
     this.class = false;
     this.configuracionesService.menu = false;
- 
+
     if (url == 'perfil') {
       this.perfil();
     } else if (url == 'salir') {
       this.cerrarSesion();
     } else {
-   
-    
+
+
       this.url = url;
       this.router.navigateByUrl(url, { replaceUrl: true })
     }
@@ -132,8 +210,8 @@ this.url =  localStorage.getItem('currentUrl');
     this.configuracionesService.menu = !this.configuracionesService.menu ;
     this.menuCtrl.toggle('myMenu');
     console.log('true')
-  
-     
+
+
      }
   // CHECKS SCREEN RESIZE LIVE
 
@@ -152,7 +230,7 @@ this.url =  localStorage.getItem('currentUrl');
 
     const modal = await this.modalCtrl.create({
       component: PerfilPage,
-      cssClass: 'medium-modal'
+      cssClass: 'ui-modal'
     });
 
     if (this.isOpen) {
@@ -175,7 +253,7 @@ this.url =  localStorage.getItem('currentUrl');
 
   }
   cerrarSesion() {
-      
+
     this.router.navigate(['/inicio-sesion']);
     localStorage.removeItem('usuario')
     this.usuariosService.usuario = null;

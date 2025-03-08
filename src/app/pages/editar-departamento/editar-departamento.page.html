@@ -1,60 +1,58 @@
 <ion-header mode="ios">
   <ion-toolbar color="any" mode="md">
-    <ion-button (click)="cerrarModal()"  fill="clear" slot="start">
-      <ion-icon   size="large" name="arrow-back-outline"></ion-icon>
+    <ion-button class="return-btn" (click)="cerrarModal()"  fill="clear" slot="start">
+      <ion-icon name="arrow-back-outline"></ion-icon>
     </ion-button>
 <ion-title>Editar Departamento</ion-title>
- 
+
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
 
-   
- 
-  <form   id="form" (ngSubmit)="editarDepartamento(fLogin)" #fLogin="ngForm">
+
+
+
 <ion-grid >
   <ion-row>
     <ion-col size="12" size-md="6">
-      <ion-label class="label">Nombre</ion-label>
-      <ion-input class="input"   name="nombre" type="text"  [(ngModel)]="departamento.nombre" placeholder="Nombre"></ion-input>
-   
-  
+      <label class="label">Nombre</label>
+      <input class="input"   name="nombre" type="text"  [(ngModel)]="departamento.nombre" placeholder="Nombre">
+
+
     </ion-col>
     <ion-col size="12" size-md="6">
-      <ion-label class="label">Correo</ion-label>
-      <ion-input class="input"    name="Correo" type="email"  [(ngModel)]="departamento.correo" placeholder="compania@dominio.com"></ion-input>
-   
-  
+      <label class="label">Correo</label>
+      <input class="input"    name="Correo" type="email"  [(ngModel)]="departamento.correo" placeholder="compania@dominio.com">
+
+
     </ion-col>
     <ion-col size="12" size-md="6">
-      <ion-label class="label">Telefono</ion-label>
-      <ion-input class="input"    name="Telefono" type="text" [(ngModel)]="departamento.telefono" placeholder="Telefono"></ion-input>
-   
-  
+      <label class="label">Telefono</label>
+      <input class="input"    name="Telefono" type="text" [(ngModel)]="departamento.telefono" placeholder="Telefono">
+
+
     </ion-col>
     <ion-col size="12" size-md="6">
-      <ion-label class="label">Descripción</ion-label>
-      <ion-textarea  class="textarea"  name="descripcion" type="text"  [(ngModel)]="departamento.descripcion" placeholder="Descripcion"></ion-textarea>
-      
- 
-   
+      <label class="label">Descripción</label>
+      <input    name="descripcion" type="text"  [(ngModel)]="departamento.descripcion" placeholder="Descripcion">
+
+
+
     </ion-col>
     <ion-col size="12">
-        
-  
-   <ion-button  expand="block"  type="submit">
-    Editar Departamento
-   </ion-button>
+
+      <ion-button class="btn" expand="block"  (click)="editarDepartamento()" color="dark" mode="ios"  >
+        Editar Departamento
+       </ion-button>
+
     </ion-col>
   </ion-row>
 </ion-grid>
-  </form>
 
 
 
- 
+
 
 </ion-content>
 
- 

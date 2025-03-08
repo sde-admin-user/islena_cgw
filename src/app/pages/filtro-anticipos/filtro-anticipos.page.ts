@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { NgForm } from '@angular/forms';
 import { format } from 'date-fns';
 import { CalendarioPopoverPage } from '../calendario-popover/calendario-popover.page';
 import { ModalController, PopoverController } from '@ionic/angular';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { CompaniasService } from 'src/app/services/companias.service';
+import { UsuariosService } from 'src/app/services/usuarios.service';
+import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 
 @Component({
   selector: 'app-filtro-anticipos',
@@ -13,127 +14,138 @@ import { CompaniasService } from 'src/app/services/companias.service';
 })
 export class FiltroAnticiposPage implements OnInit {
   formatoFecha = new Date(format(new Date(), 'yyy/MM/dd')).toISOString();
-  companias:any[]=[]
+  companias: any[] = [];
   moneda = '₡';
-  estatus = 'todos';
+  estado = 'null';
   compania = null;
-  valor1 =  new Date();
-  valor2 =  new Date();
+  valor1 = null;
+  valor2 = null;
   monedas = [
-{    id:'₡',
-    valor:'₡'},
-    {    id:'$',
-    valor:'$'}
-  ]
+    { id: '₡', valor: '₡' },
+    { id: '$', valor: '$' },
+  ];
   estatuses = [
     {
-     id: 'P',
-     valor : 'Pendiente'
+      id: 'P',
+      valor: 'Pendiente',
     },
     {
       id: 'RA',
-      valor : 'Requiere Aprobación'
-     },
+      valor: 'Requiere Aprobación',
+    },
     {
       id: 'A',
-      valor : 'Aprobado'
-     },
-     {
+      valor: 'Aprobado',
+    },
+    {
       id: 'R',
-      valor : 'Rechazado'
-     },
-     {
+      valor: 'Rechazado',
+    },
+    {
       id: 'F',
-      valor : 'Finalizado'
-     },
-     {
+      valor: 'Finalizado',
+    },
+    {
       id: '',
-      valor : 'Todos'
-     }
-  ]
+      valor: 'Todos',
+    },
+  ];
   true = true;
+  usuarios: any[] = [];
+  usuario = null;
+  gastos: any[] = [];
+  gasto = null;
+  anticipo = null;
   constructor(
     public modalCtrl: ModalController,
-    public alertasService: AlertasService,   
+    public alertasService: AlertasService,
     public popOverCtrl: PopoverController,
-    public companiasService:CompaniasService
-  ) { }
+    public companiasService: CompaniasService,
+    public usuariosService: UsuariosService,
+    public tiposGastosService: TiposGastosService
+  ) {}
 
   ngOnInit() {
-    this.companiasService.syncGetCompaniasToPromise().then(companias =>{
-      companias.forEach(compania =>{
-
+    this.usuariosService.syncGetUsuariosToPromise().then((resp) => {
+      resp.forEach((usuario) => {
         let data = {
-          id: compania.nombre,
-          valor:compania.nombre
-        }
-        this.companias.push(data)
-      })
-    })
+          id: usuario.id,
+          valor: usuario.nombre + ' ' + usuario.apellido,
+        };
+        this.usuarios.push(data);
+      });
+    });
+    this.companiasService.syncGetCompaniasToPromise().then((companias) => {
+      companias.forEach((compania) => {
+        let data = {
+          id: compania.id,
+          valor: compania.nombre,
+        };
+        this.companias.push(data);
+      });
+    });
+
+    this.tiposGastosService.getgastosToPromise().then((resp) => {
+      resp.forEach((gasto) => {
+        let data = {
+          id: gasto.tipo,
+          valor: gasto.descripcion,
+        };
+        this.gastos.push(data);
+      });
+    });
   }
   async fecha(identificador: string) {
-
-    let nuevaFecha = null;
-    switch (identificador) {
-      case 'valor1':
-       nuevaFecha = this.valor1.toISOString();
-
-        break;
-      case 'valor2':
-        nuevaFecha = this.valor2.toISOString();;
-        break;
-    }
     const popover = await this.popOverCtrl.create({
       component: CalendarioPopoverPage,
       cssClass: 'my-custom-class',
       translucent: true,
-      componentProps: {
-        fecha: nuevaFecha
-      }
-    })
+    });
 
     await popover.present();
     const { data } = await popover.onDidDismiss();
 
-    if (data != undefined) {
-
-
-
-      this.formatoFecha = data.fecha;
+    if (data && data.fecha) {
+      const fecha = new Date(data.fecha);
+      if (fecha.getDay() === 0) {
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Lo sentimos no se pueden utilizar fechas de corte.'
+        );
+        return;
+      }
 
       switch (identificador) {
         case 'valor1':
-
-          if (new Date(this.formatoFecha).getDay() == 0) {
-            this.alertasService.message('D1', 'Lo sentimos no se pueden utilizar fechas de corte.')
-            return
-          }
-          this.valor1 = new Date(this.formatoFecha);
- 
+          this.valor1 = fecha;
           break;
         case 'valor2':
-          this.valor2 = new Date(this.formatoFecha);
+          this.valor2 = fecha;
           break;
+        default:
+          console.warn('Identificador no reconocido:', identificador);
       }
+    } else {
+      console.warn('Data o fecha no definida');
     }
-
-
   }
-  filtrarGastos(ngForm:NgForm){
-    let data = ngForm.value;
-    this.compania = data.compania;
-  if(!this.compania)  return this.alertasService.message('D1','Debes de seleccionar una compañia para continuar!..')
+
+  filtrarGastos() {
     let filtro = {
-      compania:data.compania,
-      moneda:data.moneda,
-      estatus:data.estatus,
-      valor1: new Date(format(this.valor1, 'yyy-MM-dd')).toISOString().split('T')[0],
-      valor2: new Date(format(this.valor2, 'yyy-MM-dd')).toISOString().split('T')[0]
-    }
-    console.log('filtro', filtro)
-    this.modalCtrl.dismiss(filtro)
+      compania: this.compania,
+      moneda: this.moneda,
+      estatus: this.estado,
+      valor1: this.valor1
+        ? new Date(format(this.valor1, 'yyy-MM-dd')).toISOString().split('T')[0]
+        : null,
+      valor2: this.valor2
+        ? new Date(format(this.valor2, 'yyy-MM-dd')).toISOString().split('T')[0]
+        : null,
+    };
+    console.log('filtro', filtro);
+    this.modalCtrl.dismiss(filtro);
   }
-  cerrarModal(){
+  cerrarModal() {
     this.modalCtrl.dismiss();
   }
 }

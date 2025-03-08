@@ -1,145 +1,271 @@
-/* Add modern styling for ion-content */
-ion-content {
-  //  --ion-background-color: #f8f8f8;
-    --ion-text-color: #000;
-  }
-  .toolbar {
-    display: flex;
-    align-items: center;
-  }
-   ion-title {
-    font-size: 16px;
-    text-transform: uppercase;
-    font-weight: bold;
-   }
-  /* Update left menu styles */
-  ion-segment {
-   // background-color: #2c3e50;
-    color: #ecf0f1;
-    border-radius: 10px;
-  }
- 
-  
-  /* Update button styles */
-  ion-button {
-    --border-radius: 8px;
-    --background: #3498db;
-    --color: #fff;
-  }
-  
-  ion-button[fill="clear"] {
-    --background: transparent;
-    --color: #3498db;
-    --border-width: 2px;
-    --border-color: #3498db;
-  } 
-  
-  ion-grid, table {
-   // width: 95%;
-    margin: 0 auto;
-   // background: #fff;
-    box-shadow: none;
-  }
-  
-  .regular-table {
-   // border: 1px solid #ddd;
-    margin-bottom: 20px;
-  }
-  table {
-    border-collapse: collapse;
-    margin-top: 26px;
-   // margin-bottom: 26px;
-    width: 100%;
-   }
-   .table {
-    box-shadow: 0 2px 5px 0 rgba(0,0,0,0.25);
-   }
-  th, td{
-    padding: 10px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
-    ion-checkbox{
-      margin-left: 8px;
-      margin-top: 8px;
-    }
-  }
-   .search-box{
-    ion-item{
-      width: 400px;
-    }
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 20px;
-   }  /* Define a class for the last column */
-   .last-column {
-     width: 300px;
-   }
-   /* Adjust the width of the last column in the table */
-   table.custom-table td.last-column {
-     width: 300px;
-     max-width: 300px; /* Optional, to ensure a fixed width */
-   }
-   .foot {
-    display: flex;
-    justify-content
-    :space-between;
-    align-items: center;
-   ion-label {
-    margin-right: 15px;
-   }
-  }
-  .tfoot{
-    display: flex;
-    align-items: center;
-  }
-  .left {
-    margin-right: 20px;
-  }
-  .right {
-    margin-left: 20px;
-  }
-  
-  ion-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px;
-  }
-
-
-
-/* Estilos de la tarjeta de información */
-.info-card {
-  width: 90%;
-  max-width: 600px;
-  margin: 20px auto;
-  border-radius: 15px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
-  background: #fff;
-  padding: 15px; /* Ajusta el relleno según sea necesario */
+ion-button.save-changes-button {
+  margin-right: 20px;
+  font-size: 18px; /* Increase font size */
+  --padding: 10px 20px; /* Increase padding for larger size */
+  height: auto; /* Adjust height if necessary */
+  width: auto; /* Adjust width if necessary */
 }
 
-.info-table {
-  margin-bottom: 20px;
-  width: 100%;
+button.save-button {
+  font-size: 16px; /* Adjust font size as needed */
+  padding: 12px 20px; /* Adjust padding for size */
+  color: #121212; /* Set text color to white */
+  background-color: #ffc409; /* Warning color (orange) */
+  border-radius: 8px; /* Rounded corners */
+  --border-color: #ff9800; /* Border color for outline */
+  margin-right: 20px;
+}
+.return-btn ion-icon {
+  color: #121212;
+  font-size: 26px;
+}
+.toolbar {
+  padding-bottom: 0.5em;
+}
+.ion-list {
+  border-bottom: 1px solid #e0e0e0;
+}
+.no-data {
+  height: 40px;
+}
+
+ion-segment-button {
+  --indicator-color: transparent !important;
+  --indicator-color-checked: transparent !important;
+}
+
+table {
   border-collapse: collapse;
 }
-
-.info-table th {
-  background-color: #2a2a2a;
-  color: #fff;
-  text-align: left;
-  padding: 12px;
-}
-
-.info-table td {
+th,
+td {
   padding: 10px;
-  color: #666;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+  ion-checkbox {
+    margin-left: 8px;
+    margin-top: 8px;
+  }
+}
+/* Define a class for the last column */
+.last-column {
+  width: 300px;
+}
+/* Adjust the width of the last column in the table */
+table.custom-table td.last-column {
+  width: 300px;
+  max-width: 300px; /* Optional, to ensure a fixed width */
+}
+label {
+  display: block;
+  margin-bottom: 14px;
+}
+.chart-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  ion-label {
+    margin-right: 15px;
+  }
+}
+.tfoot {
+  display: flex;
+  align-items: center;
+  
+}
+.left {
+  margin-right: 20px;
+}
+.right {
+  margin-left: 20px;
 }
 
-.info-table tr:nth-child(even) {
-  background-color: #f8f8f8;
+tfoot {
+  td, tr {
+    border-bottom: 0;
+  }
 }
- 
+//
+
+
+
+.chart {
+  display: block;
+  height: 400px; /* or whatever size you want */
+  width: 100%; /* or whatever size you want */
+}
+
+.gastos-list {
+  /* Style for the list of gastos */
+  padding: 16px;
+  background-color: #f7f7f7; /* Light grey background */
+  border-radius: 8px; /* Rounded corners */
+  margin-right: 8px; /* Spacing between list and chart */
+  height: 400px; /* Match the height of the chart */
+  overflow-y: auto; /* Enable scrolling if the content is too long */
+}
+
+.gastos-list h6 {
+  margin-bottom: 16px; /* Spacing below the title */
+}
+
+.gastos-list ul {
+  list-style: none; /* Remove list bullets */
+  padding: 0; /* Remove default padding */
+}
+
+.gastos-list li {
+  padding: 8px 0; /* Spacing around each list item */
+  border-bottom: 1px solid #e0e0e0; /* Separator between items */
+}
+
+///* Custom scroll bars */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    90deg,
+    rgb(54, 172, 198) 0%,
+    rgb(72, 151, 167) 100%
+  );
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #fa578e;
+}
+
+//
+
+
+/* Adjust the layout for the chart container */
+.chart-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%; /* Adjust height as needed */
+}
+
+.chart {
+  max-width: 100%; /* Ensures the chart is responsive within the container */
+  max-height: 400px; /* Maximum height of the chart */
+}
+
+/* Card title styles */
+.card-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 15px; /* Space between title and content */
+}
+
+/* Color label styles */
+.color-label {
+  display: flex;
+  align-items: center;
+  margin-bottom: 5px; /* Space between each label */
+}
+
+.color-label div {
+  width: 24px; /* Width of the color box */
+  height: 24px; /* Height of the color box */
+  margin-right: 10px; /* Space between color box and text */
+}
+
+/* Add styles for the chart legend if it's outside the chart */
+.chart-legend {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.chart-legend-color {
+  width: 15px;
+  height: 15px;
+  margin-right: 10px;
+}
+// table
+.custom-table{
+  margin-top: 1.5rem;
+}
+table {
+ // box-shadow: 0 10px 20px 0 rgba(0,0,0,0.25);
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 auto;
+ }
+ .header-th {
+   border-bottom: none;
+ }
+ .heade-grid {
+   margin-bottom: 15px;
+ }
+ th{
+  font-weight: 500;
+ }
+ th, td{
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+  ion-checkbox{
+    margin-left: 8px;
+    margin-top: 8px;
+  }
+ }
+ .search-box{
+  ion-item{
+    width: 400px;
+    margin-right: 20px;
+  }
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+ } 
+ .last-column {
+   width: 300px;
+ }
+ table.custom-table td.last-column {
+   width: 300px;
+   max-width: 300px; 
+ }
+ .foot {
+  display: flex;
+  justify-content
+  :space-between;
+  align-items: center;
+ ion-label {
+  margin-right: 15px;
+ }
+ }
+ .tfoot{
+  display: flex;
+  align-items: center;
+ }
+ .left {
+  margin-right: 20px;
+ }
+ .right {
+  margin-left: 20px;
+ }
+ .fab-buttons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+ }
+ .ion-button{
+   height: 35px;
+ }

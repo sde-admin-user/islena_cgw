@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { MenuController, ModalController } from '@ionic/angular';
 import { LineaAnticipo } from 'src/app/models/adelantoViaticos';
 import { AdelantoViaticosService } from 'src/app/services/adelanto-viaticos.service';
 import { AlertasService } from 'src/app/services/alertas.service';
@@ -7,54 +7,34 @@ import { GastosService } from 'src/app/services/gastos.service';
 import { LineasAnticiposService } from 'src/app/services/lineas-anticipos.service';
 import { LineaGastosPage } from '../linea-gastos/linea-gastos.page';
 import { CorreoService } from 'src/app/services/correo.service';
-import { LiquidacionAnticipoPage } from '../liquidacion-anticipo/liquidacion-anticipo.page';
 import { ProcesoContableService } from 'src/app/services/proceso-contable.service';
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
 import { GraficosService } from 'src/app/services/graficos.service';
-import { EstadisticasPage } from '../estadisticas/estadisticas.page';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
-import { vistaGastos } from 'src/app/models/gastosView';
 import { saveAs } from 'file-saver';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { CompaniasService } from 'src/app/services/companias.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AprobadoresService } from 'src/app/services/aprobadores.service';
 import { Notificaciones } from 'src/app/models/notificaciones';
 import { Usuarios } from 'src/app/models/usuarios';
-
 import Chart from 'chart.js/auto';
-interface reservaciones {
-  Fecha: Date;
-  Reservacion_Externa: boolean;
-}
+import { PdfService } from 'src/app/services/pdf.service';
+import { FlujoAnticiposService } from 'src/app/services/flujo-anticipos.service';
+
 interface filtros {
   nombre: any;
   filtro: any;
 }
-
 @Component({
   selector: 'app-detalle-anticipo',
   templateUrl: './detalle-anticipo.page.html',
   styleUrls: ['./detalle-anticipo.page.scss'],
 })
 export class DetalleAnticipoPage implements OnInit {
-  @ViewChild('reservationDoughnutCanvas', { static: false })
-  reservationDoughnutCanvas: ElementRef<HTMLCanvasElement>;
-  @ViewChild('profitDoughnutCanvas', { static: false })
-  profitDoughnutCanvas: ElementRef<HTMLCanvasElement>;
-  @ViewChild('reservationBarCanvas', { static: false })
-  reservationBarCanvas: ElementRef<HTMLCanvasElement>;
-
-  @ViewChild('doughnutChartCanvas', { static: false })
-  doughnutChartCanvas: ElementRef<HTMLCanvasElement>;
-
+  @ViewChild('doughnutChartCanvas') doughnutChartCanvas: ElementRef;
   @ViewChild('lineChartCanvas') lineChartCanvas: ElementRef;
-
   doughnutChart: any;
-  reservationDoughnutChart: any;
-  profitDoughnutChart: any;
-  reservationBarChart: any;
-
   aprobador = false;
   aprobadores: any = [];
   usuarios: Usuarios[] = [];
@@ -62,14 +42,13 @@ export class DetalleAnticipoPage implements OnInit {
   lineas: LineaAnticipo[] = [];
   totalLineas: LineaAnticipo[] = [];
   lineasPendientes = 0;
-  gastos = [];
   img = null;
   file: any = null;
   p = 0;
   ra = 0;
   a = 0;
   r = 0;
-  segment = 'P';
+  segment = 'p';
   data = [];
   rows = [];
   temp = [];
@@ -81,137 +60,15 @@ export class DetalleAnticipoPage implements OnInit {
   cuentaBancostilizar = null;
   usuarioAprobador: Boolean = false;
   estatus = null;
-  tiposDeGastos = [
-    {
-      id: 1,
-      name: 'Alquiler',
-      color: 'rgb(255, 99, 132)',
-      monto: 1200,
-      currency: 'EUR',
-    },
-    {
-      id: 2,
-      name: 'Servicios',
-      color: 'rgb(54, 162, 235)',
-      monto: 1500,
-      currency: 'EUR',
-    },
-    {
-      id: 3,
-      name: 'Salarios',
-      color: 'rgb(255, 205, 86)',
-      monto: 800,
-      currency: 'EUR',
-    },
-    {
-      id: 4,
-      name: 'Marketing',
-      color: 'rgb(75, 192, 192)',
-      monto: 400,
-      currency: 'EUR',
-    },
-    {
-      id: 5,
-      name: 'Viajes',
-      color: 'rgb(153, 102, 255)',
-      monto: 1800,
-      currency: 'EUR',
-    },
-    {
-      id: 6,
-      name: 'Materiales',
-      color: 'rgb(255, 159, 64)',
-      monto: 500,
-      currency: 'EUR',
-    },
-    {
-      id: 7,
-      name: 'Mantenimiento',
-      color: 'rgb(201, 203, 207)',
-      monto: 700,
-      currency: 'EUR',
-    },
-    {
-      id: 8,
-      name: 'Equipamiento',
-      color: 'rgb(117, 125, 232)',
-      monto: 600,
-      currency: 'EUR',
-    },
-    {
-      id: 9,
-      name: 'Tecnología',
-      color: 'rgb(72, 201, 176)',
-      monto: 1000,
-      currency: 'EUR',
-    },
-    {
-      id: 10,
-      name: 'Otros',
-      color: 'rgb(255, 99, 71)',
-      monto: 300,
-      currency: 'EUR',
-    },
-  ];
+  tiposDeGastos = [];
   // new
-  users = [
-    {
-      name: 'User 1',
-      gastos: [1000, 1400, 600, 300, 1600, 400, 600, 500, 900, 200],
-    },
-    {
-      name: 'User 2',
-      gastos: [1100, 1300, 700, 400, 1700, 500, 700, 600, 1000, 300],
-    },
-    // ... more users if needed
-  ];
-  selectedSegment: string = 'p';
-  activeTab: string = 'p';
-  public reservation_bar_chart: any;
-  public reservation_doughnut_chart: any;
-  public profit_doughnut_chart: any;
-  public lang = localStorage.getItem('idioma') === 'Es' ? 'es-Es' : 'en-Us';
-  public mesAnoActual = new Date().toLocaleString(this.lang, {
-    month: 'long',
-    year: 'numeric',
-  });
-
-  public currentMonthReservations = [];
-  public currentYearReservations = [
-    {
-      Fecha: new Date(),
-      Reservacion_Externa: false,
-    },
-    {
-      Fecha: new Date(),
-      Reservacion_Externa: true,
-    },
-    {
-      Fecha: new Date(),
-      Reservacion_Externa: false,
-    },
-    {
-      Fecha: new Date(),
-      Reservacion_Externa: true,
-    },
-    {
-      Fecha: new Date(),
-      Reservacion_Externa: false,
-    },
-    {
-      Fecha: new Date(),
-      Reservacion_Externa: true,
-    },
-  ];
-  currentMonthRegularReservations: number = 10; // Default value for regular reservations
-  currentMonthFutplayReservations: number = 5; // Default value for futplay reservations
-  currentMonthRegularProfit: number = 20000; // Default profit for regular reservations
-  currentMonthFutplayProfit: number = 15000; // Default profit for futplay reservations
-
+  users = [];
+  activeTab: string = 'P';
+  currentStep = 1;
+  flujoStep:any  ={ };
   constructor(
     public modalCtrl: ModalController,
     public alertasService: AlertasService,
-    public adelantosService: AdelantoViaticosService,
     public linaAnticiposService: LineasAnticiposService,
     public gtastosService: GastosService,
     public correosService: CorreoService,
@@ -223,174 +80,96 @@ export class DetalleAnticipoPage implements OnInit {
     public companiasService: CompaniasService,
     public adelantoViaticosService: AdelantoViaticosService,
     public router: Router,
-    public aprobadoresService: AprobadoresService
+    public aprobadoresService: AprobadoresService,
+    public pdfService: PdfService,
+    public route: ActivatedRoute,
+    public flujoAprobacionesService:FlujoAnticiposService,
+    public menuctrl:MenuController
   ) {}
+  steps = [];
 
-  // mew
-
-  createChart() {
-    // this.currentYearReservations = []
-    this.currentMonthRegularReservations = 0;
-    this.currentMonthFutplayReservations = 0;
-    this.currentMonthRegularProfit = 0;
-    this.currentMonthFutplayProfit = 0;
-
-    let totalRegularReservations = this.currentMonthReservations.length;
-    let futplayTotalProfit = this.currentMonthFutplayProfit;
-    let profit = futplayTotalProfit + this.currentMonthRegularProfit;
-
-    let futplayReservations = new Array(12).fill(0);
-    let regularReservations = new Array(12).fill(0);
-
-    this.currentYearReservations.forEach((reservation: reservaciones) => {
-      let reservationDate = new Date(reservation.Fecha);
-      let reservationMonth = reservationDate.getMonth();
-
-      if (reservation.Reservacion_Externa) {
-        regularReservations[reservationMonth]++;
-        console.log(reservationMonth);
-      } else {
-        futplayReservations[reservationMonth]++;
-      }
-    });
-    if (this.reservation_bar_chart) {
-      this.reservation_bar_chart.destroy();
-    }
-
-    this.reservation_bar_chart = new Chart('reservation-bar-chart', {
-      type: 'bar', //this denotes tha type of chart
-
-      data: {
-        // values on X-Axis
-        labels: [
-          'JAN',
-          'FEB',
-          'MAR',
-          'APR',
-          'MAY',
-          'JUN',
-          'JUL',
-          'AUG',
-          'SEP',
-          'OCT',
-          'NOV',
-          'DEC',
-        ],
-        datasets: [
-          {
-            label: 'FUTPLAY_RESERVATIONS',
-            data: futplayReservations,
-            backgroundColor: '#FC14FF',
-          },
-          {
-            label: 'REGULAR_RESERVATIONS',
-            data: regularReservations,
-            backgroundColor: '#C8C8C8',
-          },
-        ],
-      },
-      options: {
-        aspectRatio: 2.5,
-        responsive: true,
-      },
-    });
-
-    if (this.reservation_doughnut_chart) {
-      this.reservation_doughnut_chart.destroy();
-    }
-
-    this.reservation_doughnut_chart = new Chart('reservation-doughnut-chart', {
-      type: 'doughnut', //this denotes tha type of chart
-
-      data: {
-        // values on X-Axis
-        datasets: [
-          {
-            data: [
-              this.currentMonthRegularReservations,
-              this.currentMonthFutplayReservations,
-            ],
-            backgroundColor: ['#C8C8C8', '#AA1FFF'],
-          },
-        ],
-      },
-      options: {
-        aspectRatio: 1,
-        cutout: '80%',
-        responsive: true,
-      },
-      plugins: [
-        {
-          id: 'text',
-          beforeDraw: function (chart, a, b) {
-            var width = chart.width,
-              height = chart.height,
-              ctx = chart.ctx;
-
-            ctx.restore();
-            var fontSize = (height / 100).toFixed(2);
-            ctx.font = 'bold ' + fontSize + 'em Roboto, sans-serif';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#3A1176';
-
-            var text = String(totalRegularReservations),
-              textX = Math.round((width - ctx.measureText(text).width) / 2),
-              textY = height / 2;
-
-            ctx.fillText(text, textX, textY);
-            ctx.save();
-          },
-        },
-      ],
-    });
-
-    if (this.profit_doughnut_chart) {
-      this.profit_doughnut_chart.destroy();
-    }
-
-    this.profit_doughnut_chart = new Chart('profit-doughnut-chart', {
-      type: 'doughnut', //this denotes tha type of chart
-      data: {
-        // values on X-Axis
-        datasets: [
-          {
-            data: [this.currentMonthRegularProfit],
-            backgroundColor: ['#C8C8C8', '#AA1FFF'],
-          },
-        ],
-      },
-      options: {
-        aspectRatio: 1,
-        cutout: '80%',
-        responsive: true,
-      },
-      plugins: [
-        {
-          id: 'text',
-          beforeDraw: function (chart, a, b) {
-            var width = chart.width,
-              height = chart.height,
-              ctx = chart.ctx;
-
-            ctx.restore();
-            var fontSize = (height / 100).toFixed(2);
-            ctx.font = 'bold ' + fontSize + 'em Roboto';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#3A1176';
-
-            var text = String(profit),
-              textX = Math.round((width - ctx.measureText(text).width) / 2),
-              textY = height / 2;
-
-            ctx.fillText(text, textX, textY);
-            ctx.save();
-          },
-        },
-      ],
-    });
-    this.alertasService.loadingDissmiss();
+  async loadFlujoAprobaciones(){
+let flujo =  await this.flujoAprobacionesService.syncGetFlujoAprobacionesProcesoToPromise('LGA');
+let flujoAmbos =  await this.flujoAprobacionesService.syncGetFlujoAprobacionesProcesoToPromise('L');
+console.log('flujo',flujo);
+this.steps = flujo;
+if(flujoAmbos.length > 0 ){
+  this.steps = this.steps.concat(flujoAmbos);
+}
   }
-  // new
+
+  toggleFlujoMenu(step){
+    this.flujoStep = {...step};
+    this.menuctrl.toggle('detalle-flujo-aprobacion-menu');
+  }
+  toggleMenuFlujo(){
+  this.menuctrl.toggle('detalle-flujo-aprobacion-menu');
+}
+  // Helper function to get random color
+  getRandomColor() {
+    const letters = '0123456789ABCDEF';
+    let color = '#';
+    for (let i = 0; i < 6; i++) {
+      color += letters[Math.floor(Math.random() * 16)];
+    }
+    return color;
+  }
+  async loadData() {
+    // Step 1: Fetch the tiposGastos
+    let tiposGastos = await this.tiposGastosSerivce.getgastosToPromise();
+    console.log('tiposGastos', tiposGastos);
+
+    // Step 2: Clear the existing arrays
+    this.tiposDeGastos = [];
+    this.users = [];
+
+    // Step 3: Populate the tiposDeGastos array
+    this.tiposDeGastos = tiposGastos.map((tipo) => {
+      return {
+        id: tipo.tipo,
+        name: tipo.descripcion,
+        color: this.getRandomColor(), // Assuming you have a function to get random colors
+        monto: 0, // Initialize with zero, will calculate later
+        currency: 'EUR', // Assuming currency is always EUR
+      };
+    });
+
+    // Step 4: Loop through gastosSinanticipoService.gastos
+    for (let gasto of this.adelantoViaticosService.gastos) {
+      const userIndex = this.users.findIndex((u) => u.name === gasto.usuario);
+      if (userIndex === -1) {
+        console.log('gasto', gasto.tipO_GASTO);
+        // User does not exist, create a new entry
+        this.users.push({
+          name: gasto.usuario,
+          gastos: this.tiposDeGastos.map((tipo) =>
+            tipo.id === gasto.tipO_GASTO ? gasto.monto : 0
+          ),
+        });
+      } else {
+        // User exists, update the gastos array
+        this.users[userIndex].gastos = this.users[userIndex].gastos.map(
+          (monto, index) => {
+            return this.tiposDeGastos[index].id === gasto.tipO_GASTO
+              ? monto + gasto.monto
+              : monto;
+          }
+        );
+      }
+    }
+
+    // Calculate total monto for each tipoDeGasto
+    this.tiposDeGastos.forEach((tipo) => {
+      tipo.monto = this.users.reduce((total, user) => {
+        const index = this.tiposDeGastos.findIndex((t) => t.id === tipo.id);
+        return total + user.gastos[index];
+      }, 0);
+    });
+
+    this.createDoughnutChart();
+    this.createLineChart();
+  }
+
   async createTxtFileFromArray() {
     this.aprobadores =
       await this.aprobadoresService.syncGetAprobadoresToPromise();
@@ -406,14 +185,14 @@ export class DetalleAnticipoPage implements OnInit {
       },${this.cuentaAnticipo.cuenta},${
         linea.monto
       },PAGO DE VIATICOS DEL ${new Date(
-        this.adelantosService.adelantoViatico.fechA_INICIAL
+        this.adelantoViaticosService.adelantoViatico.fechA_INICIAL
       ).toLocaleDateString('es-ES', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
         day: 'numeric',
       })} AL  ${new Date(
-        this.adelantosService.adelantoViatico.fechA_FINAL
+        this.adelantoViaticosService.adelantoViatico.fechA_FINAL
       ).toLocaleDateString('es-ES', {
         weekday: 'long',
         year: 'numeric',
@@ -431,19 +210,14 @@ export class DetalleAnticipoPage implements OnInit {
     });
     saveAs(blob, filename);
   }
-  segmentChanged(data) {
-    this.segment = data;
-    //  console.log('event', $event)
-    this.cargarGastos(data);
-    //this.linaAnticiposService.s
-  }
+
   async lineaGastos(linea: LineaAnticipo) {
     this.isOpen = true;
 
     const modal = await this.modalCtrl.create({
       component: LineaGastosPage,
-      cssClass: 'medium-modal',
-      mode: 'ios',
+      cssClass: 'ui-modal',
+      mode: 'md',
       componentProps: {
         linea,
       },
@@ -461,100 +235,93 @@ export class DetalleAnticipoPage implements OnInit {
   }
 
   async actualizarEstadoAnticipo() {
-    if (this.adelantosService.adelantoViatico.estatus == 'RA') {
-      return this.notificarAprobadores();
-    } else {
-      this.alertasService.presentaLoading(
-        'Actualizando estado del anticipo...'
-      );
-      await this.adelantosService
-        .syncPuttAdelantoViaticosToPromise(
-          this.adelantosService.adelantoViatico
-        )
-        .then(
-          async (resp) => {
-            await this.alertasService.loadingDissmiss();
+    this.alertasService.presentaLoading('Actualizando estado del anticipo...');
+    this.adelantoViaticosService.adelantoViatico.estatus = this.estatus;
+    await this.adelantoViaticosService
+      .syncPuttAdelantoViaticosToPromise(
+        this.adelantoViaticosService.adelantoViatico
+      )
+      .then(
+        async (resp) => {
+          await this.alertasService.loadingDissmiss();
+
+          if (this.estatus == 'RA') {
+            return this.notificarAprobadores();
+          } else {
             this.alertasService.message(
-              'D1',
+              'Control de Viáticos',
               'Anticipo actualizado con exito!..'
             );
-          },
-          async (err) => {
-            await this.alertasService.loadingDissmiss();
           }
-        );
-    }
+        },
+
+        async (err) => {
+          await this.alertasService.loadingDissmiss();
+        }
+      );
   }
 
   estadoAnticipo($event) {
     console.log('event', $event);
   }
   async ngOnInit() {
-    let cuentasBancos = await this.companiasService.syncGetCompaniaCuentaBancos(
-      this.adelantosService.adelantoViatico.coD_COMPANIA
-    );
-    this.cuentaAnticipo = cuentasBancos.find((e) => e.moneda == 'NA');
-    let cuentaBancosLocal = cuentasBancos.find((e) => e.moneda == 'L');
-    let cuentaBancosDolares = cuentasBancos.find((e) => e.moneda == 'D');
-    this.cuentaBancostilizar =
-      this.adelantosService.adelantoViatico.moneda == '$'
-        ? cuentaBancosDolares
-        : cuentaBancosLocal;
-
-    this.aprobadores =
-      await this.aprobadoresService.syncGetAprobadoresToPromise();
-    this.usuarios = await this.usuariosService.syncGetUsuariosToPromise();
-    this.usuarioAprobador =
-      this.aprobadores.findIndex(
-        (e) => e.usuario == this.usuariosService.usuario.usuario
-      ) >= 0
-        ? true
-        : false;
-    this.estatus = this.adelantosService.adelantoViatico.estatus;
-
-    //alert(this.segment)
-    //this.cargarGastos(this.segment)
+    this.route.paramMap.subscribe(async (params) => {
+      let id = params.get('id');
+      this.adelantoViaticosService
+        .syncGetAdelantoViaticoIDToPromise(id)
+        .then(async (resp) => {
+          this.adelantoViaticosService.adelantoViatico = resp[0];
+          this.adelantoViaticosService.adelantoViatico = resp[0];
+          this.cargarGastos(this.segment);
+          let cuentasBancos =
+            await this.companiasService.syncGetCompaniaCuentaBancos(
+              this.adelantoViaticosService.adelantoViatico.coD_COMPANIA
+            );
+          this.cuentaAnticipo = cuentasBancos.find((e) => e.moneda == 'NA');
+          let cuentaBancosLocal = cuentasBancos.find((e) => e.moneda == 'L');
+          let cuentaBancosDolares = cuentasBancos.find((e) => e.moneda == 'D');
+          this.cuentaBancostilizar =
+            this.adelantoViaticosService.adelantoViatico.moneda == '$'
+              ? cuentaBancosDolares
+              : cuentaBancosLocal;
+this.loadFlujoAprobaciones();
+          this.aprobadores =
+            await this.aprobadoresService.syncGetAprobadoresToPromise();
+          this.usuarios = await this.usuariosService.syncGetUsuariosToPromise();
+          this.usuarioAprobador =
+            this.aprobadores.findIndex(
+              (e) => e.usuario == this.usuariosService.usuario.usuario
+            ) >= 0
+              ? true
+              : false;
+          this.estatus = this.adelantoViaticosService.adelantoViatico.estatus;
+        });
+    });
   }
-  ngAfterViewInit() {
-    //  this.createReservationDoughnutChart();
-    // this.createProfitDoughnutChart();
-    //  this.createReservationBarChart();
-    this.createDoughnutChart();
-    this.createLineChart();
-  }
+
+  ngAfterViewInit() {}
+
   createDoughnutChart() {
+    // Ensure the canvas element is available
+    if (!this.doughnutChartCanvas) return;
+
     const context = this.doughnutChartCanvas.nativeElement.getContext('2d');
+
+    // Use map to transform tiposDeGastos into chart data
+    const labels = this.tiposDeGastos.map((gasto) => gasto.name);
+    const data = this.tiposDeGastos.map((gasto) => gasto.monto);
+    const backgroundColor = this.tiposDeGastos.map((gasto) => gasto.color);
+
+    // Now create the chart with dynamic data
     this.doughnutChart = new Chart(context, {
       type: 'doughnut',
       data: {
-        labels: [
-          'Alquiler',
-          'Servicios',
-          'Salarios',
-          'Marketing',
-          'Viajes',
-          'Materiales',
-          'Mantenimiento',
-          'Equipamiento',
-          'Tecnología',
-          'Otros',
-        ],
+        labels: labels,
         datasets: [
           {
             label: 'Tipos de Gastos',
-            data: [1200, 1500, 800, 400, 1800, 500, 700, 600, 1000, 300],
-            backgroundColor: [
-              'rgb(255, 99, 132)',
-              'rgb(54, 162, 235)',
-              'rgb(255, 205, 86)',
-              'rgb(75, 192, 192)',
-              'rgb(153, 102, 255)',
-              'rgb(255, 159, 64)',
-              'rgb(201, 203, 207)',
-              'rgb(117, 125, 232)',
-              'rgb(72, 201, 176)',
-              'rgb(255, 99, 71)',
-            ],
+            data: data,
+            backgroundColor: backgroundColor,
             hoverOffset: 4,
           },
         ],
@@ -593,6 +360,55 @@ export class DetalleAnticipoPage implements OnInit {
       },
     });
   }
+  createLineChar2t() {
+    const context = this.lineChartCanvas.nativeElement.getContext('2d');
+
+    // Filter out labels and corresponding data where all amounts are zero or null
+    const filteredLabels = [];
+    const filteredData = this.tiposDeGastos
+      .map((gasto, index) => {
+        const amounts = this.users.map((user) => user.gastos[index]);
+        if (amounts.some((amount) => amount > 0)) {
+          filteredLabels.push(gasto.name);
+          return amounts;
+        }
+        return null;
+      })
+      .filter((data) => data !== null);
+
+    // Create datasets for each user with the filtered data
+    const datasets = this.users.map((user, userIndex) => {
+      const userGastos = filteredData.map((amounts) => amounts[userIndex]);
+      return {
+        label: user.name,
+        data: userGastos,
+        borderColor: this.getRandomColor(), // A function to get a unique color for each user's line
+        fill: false,
+        tension: 0.1, // Makes the line chart curved
+      };
+    });
+
+    new Chart(context, {
+      type: 'bar',
+      data: {
+        labels: filteredLabels,
+        datasets: datasets,
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+          },
+        },
+        plugins: {
+          legend: {
+            display: true,
+          },
+        },
+      },
+    });
+  }
+
   createLineChart() {
     const context = this.lineChartCanvas.nativeElement.getContext('2d');
     const labels = this.tiposDeGastos.map((gasto) => gasto.name); // Extracting names for the x-axis labels
@@ -602,7 +418,7 @@ export class DetalleAnticipoPage implements OnInit {
       return {
         label: user.name,
         data: user.gastos, // The data array for each user's expenses
-        borderColor: this.getRandomColor(user.name), // A function to get a unique color for each user's line
+        borderColor: this.getRandomColor(), // A function to get a unique color for each user's line
         fill: false,
         tension: 0.1, // Makes the line chart curved
       };
@@ -629,157 +445,6 @@ export class DetalleAnticipoPage implements OnInit {
     });
   }
 
-  // Helper function to generate colors based on user name
-  // This is a simple hash function to get consistency in color for each user
-  getRandomColor(userName) {
-    let hash = 0;
-    for (let i = 0; i < userName.length; i++) {
-      hash = userName.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    const color = (hash & 0x00ffffff).toString(16).toUpperCase();
-    return '#' + '00000'.substring(0, 6 - color.length) + color;
-  }
-
-  createReservationDoughnutChart() {
-    let totalRegularReservations = this.currentMonthRegularReservations;
-    let totalFutplayReservations = this.currentMonthFutplayReservations;
-
-    const context =
-      this.reservationDoughnutCanvas.nativeElement.getContext('2d');
-    this.reservationDoughnutChart = new Chart(context, {
-      type: 'doughnut',
-      data: {
-        datasets: [
-          {
-            data: [totalRegularReservations, totalFutplayReservations],
-            backgroundColor: ['#C8C8C8', '#AA1FFF'],
-          },
-        ],
-      },
-      options: {
-        aspectRatio: 1,
-        cutout: '80%',
-        responsive: true,
-      },
-      plugins: [
-        {
-          id: 'text',
-          beforeDraw: function (chart) {
-            var width = chart.width,
-              height = chart.height,
-              ctx = chart.ctx;
-
-            ctx.restore();
-            var fontSize = (height / 100).toFixed(2);
-            ctx.font = 'bold ' + fontSize + 'em Roboto, sans-serif';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#3A1176';
-
-            var text = String(totalRegularReservations),
-              textX = Math.round((width - ctx.measureText(text).width) / 2),
-              textY = height / 2;
-
-            ctx.fillText(text, textX, textY);
-            ctx.save();
-          },
-        },
-      ],
-    });
-  }
-
-  createReservationBarChart() {
-    // Sample data for regular and futplay reservations across months
-    let regularReservations = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
-    let futplayReservations = [
-      10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120,
-    ];
-
-    const context = this.reservationBarCanvas.nativeElement.getContext('2d');
-    this.reservationBarChart = new Chart(context, {
-      type: 'bar',
-      data: {
-        labels: [
-          'JAN',
-          'FEB',
-          'MAR',
-          'APR',
-          'MAY',
-          'JUN',
-          'JUL',
-          'AUG',
-          'SEP',
-          'OCT',
-          'NOV',
-          'DEC',
-        ],
-        datasets: [
-          {
-            label: 'REGULAR_RESERVATIONS',
-            data: regularReservations,
-            backgroundColor: '#C8C8C8',
-          },
-          {
-            label: 'FUTPLAY_RESERVATIONS',
-            data: futplayReservations,
-            backgroundColor: '#FC14FF',
-          },
-        ],
-      },
-      options: {
-        aspectRatio: 2.5,
-        responsive: true,
-      },
-    });
-  }
-  createProfitDoughnutChart() {
-    let profit =
-      this.currentMonthRegularProfit + this.currentMonthFutplayProfit;
-
-    const context = this.profitDoughnutCanvas.nativeElement.getContext('2d');
-    this.profitDoughnutChart = new Chart(context, {
-      type: 'doughnut',
-      data: {
-        datasets: [
-          {
-            data: [
-              this.currentMonthRegularProfit,
-              this.currentMonthFutplayProfit,
-            ],
-            backgroundColor: ['#C8C8C8', '#AA1FFF'],
-          },
-        ],
-      },
-      options: {
-        aspectRatio: 1,
-        cutout: '80%',
-        responsive: true,
-      },
-      plugins: [
-        {
-          id: 'text',
-          beforeDraw: function (chart) {
-            var width = chart.width,
-              height = chart.height,
-              ctx = chart.ctx;
-
-            ctx.restore();
-            var fontSize = (height / 100).toFixed(2);
-            ctx.font = 'bold ' + fontSize + 'em Roboto';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#3A1176';
-
-            var text = String(profit),
-              textX = Math.round((width - ctx.measureText(text).width) / 2),
-              textY = height / 2;
-
-            ctx.fillText(text, textX, textY);
-            ctx.save();
-          },
-        },
-      ],
-    });
-  }
-
   async cargarGastos(estatus: string) {
     this.graficosService.labels = [];
     this.graficosService.data = [];
@@ -794,17 +459,17 @@ export class DetalleAnticipoPage implements OnInit {
         this.graficosService.data.push(0);
       }
 
-      console.log(this.adelantosService.adelantoViatico, 'adelantooooo');
+      console.log(this.adelantoViaticosService.adelantoViatico, 'adelantooooo');
 
       let anticipo =
-        await this.adelantosService.syncGetAdelantoViaticoIDToPromise(
-          this.adelantosService.adelantoViatico.id
+        await this.adelantoViaticosService.syncGetAdelantoViaticoIDToPromise(
+          this.adelantoViaticosService.adelantoViatico.id
         );
-      this.adelantosService.adelantoViatico = anticipo[0];
+      this.adelantoViaticosService.adelantoViatico = anticipo[0];
 
       console.log(
-        'this.adelantosService.adelantoViatico',
-        this.adelantosService.adelantoViatico
+        'this.adelantoViaticosService.adelantoViatico',
+        this.adelantoViaticosService.adelantoViatico
       );
 
       this.p = 0;
@@ -814,7 +479,7 @@ export class DetalleAnticipoPage implements OnInit {
 
       this.totalLineas =
         await this.linaAnticiposService.syncGetLineasAnriciposToPromise(
-          this.adelantosService.adelantoViatico.id
+          this.adelantoViaticosService.adelantoViatico.id
         );
       this.lineasPendientes = this.totalLineas.filter(
         (e) => e.estatus == 'P'
@@ -844,23 +509,24 @@ export class DetalleAnticipoPage implements OnInit {
 
       this.linaAnticiposService
         .syncGetLineasAnticipoEstatusToPromise(
-          this.adelantosService.adelantoViatico.id,
+          this.adelantoViaticosService.adelantoViatico.id,
           this.segment
         )
         .then(async (lineas) => {
           this.lineas = lineas;
           this.data = this.lineas;
           this.temp = [...this.data];
-          this.gastos = await this.adelantosService.syncGetGastosAnticipo(
-            this.adelantosService.adelantoViatico.id
-          );
+          this.adelantoViaticosService.gastos =
+            await this.adelantoViaticosService.syncGetGastosAnticipo(
+              this.adelantoViaticosService.adelantoViatico.id
+            );
 
-          if (this.gastos.length === 0) {
+          if (this.adelantoViaticosService.gastos.length === 0) {
             await this.alertasService.loadingDissmiss();
-            this.graficosService.cargarGRaficos();
+            this.loadData();
           }
 
-          for (const gasto of this.gastos) {
+          for (const gasto of this.adelantoViaticosService.gastos) {
             console.log('gasto', gasto);
             let indexG = this.tiposGastosSerivce.tiposGastos.findIndex(
               (e) => e.tipo == gasto.tipO_GASTO
@@ -891,7 +557,7 @@ export class DetalleAnticipoPage implements OnInit {
           );
 
           await this.alertasService.loadingDissmiss();
-          this.graficosService.cargarGRaficos();
+          this.loadData();
         });
     } catch (error) {
       console.error('Error loading data:', error);
@@ -906,13 +572,15 @@ export class DetalleAnticipoPage implements OnInit {
     this.usuarios = await this.usuariosService.syncGetUsuariosToPromise();
     if (this.aprobadores.length == 0)
       return this.alertasService.message(
-        'D1',
+        'Control de Viáticos',
         'Lo sentimos, no se pude notiticar a los aprobadores, no hay aprobadores configurados.'
       );
     this.alertasService.presentaLoading('Notificando Aprobadores...');
     this.alertasService.presentaLoading('Actualizando estado del anticipo...');
-    await this.adelantosService
-      .syncPuttAdelantoViaticosToPromise(this.adelantosService.adelantoViatico)
+    await this.adelantoViaticosService
+      .syncPuttAdelantoViaticosToPromise(
+        this.adelantoViaticosService.adelantoViatico
+      )
       .then(
         async (resp) => {
           await this.alertasService.loadingDissmiss();
@@ -922,7 +590,7 @@ export class DetalleAnticipoPage implements OnInit {
               remitente: this.usuariosService.usuario.usuario,
               usuario: aprobador.usuario,
               canal: 'web',
-              tipo: 'N', // Registro Anticipo
+              tipo: 'N',
               referencia: 'Aprobacion de Anticipos',
               estatus: 'P',
               fecha: new Date(),
@@ -950,22 +618,22 @@ export class DetalleAnticipoPage implements OnInit {
                 file: null,
                 subject: 'Aprobacion de Anticipos',
                 body: `
-     
+
       <ul>
       <li>
       Se require de su aprobacion para la socituded de anticipos.
       </li>
-     
+
       <li>
       Si tienes alguna pregunta o necesitas asistencia, no dudes en ponerte en contacto con nuestro equipo de soporte en [Correo o Teléfono de Soporte].
-      
+
       </li>
-      
+
       </ul>
-        
-       
-       
-      
+
+
+
+
       Gracias por confiar en [Nombre de la Plataforma/Servicio]. Estamos aquí para ayudarte.
       <br>
       <br>
@@ -986,7 +654,10 @@ export class DetalleAnticipoPage implements OnInit {
             }
             if (index == this.aprobadores.length - 1) {
               this.alertasService.loadingDissmiss();
-              this.alertasService.message('D1ONE', 'Aprobadores Notificados!');
+              this.alertasService.message(
+                'Control de Viáticos',
+                'Aprobadores Notificados!'
+              );
             }
           });
         },
@@ -1026,57 +697,17 @@ export class DetalleAnticipoPage implements OnInit {
     this.modalCtrl.dismiss();
   }
 
-  ionViewWillEnter() {
-    //this.cargarGastos(this.segment)
-    // if(this.adelantosService.adelantoViatico.estatus == 'F'){this.segment='A';   }else { this.cargarGastos(this.segment)}
-  }
-
   liquidar() {
-    this.alertasService.message('D1', 'La opción no se encuentra disponible..');
-  }
-
-  borrarImagen() {
-    this.file = null;
-    this.img = null;
-  }
-
-  adjuntarImagen($event) {
-    // Get a reference to the file that has just been added to the input
-    this.file = $event.target.files[0];
-    console.log('file to upload', this.file);
-    let reader = new FileReader();
-    reader.onload = (event: any) => {
-      this.img = event.target.result;
-    };
-    reader.readAsDataURL($event.target.files[0]); // to trigger onload
-  }
-
-  get ordersToDisplay(): any[] {
-    const startIndex = (this.currentPage - 1) * this.pageSize;
-    return this.data.slice(startIndex, startIndex + this.pageSize);
+    this.alertasService.message(
+      'Control de Viáticos',
+      'La opción no se encuentra disponible..'
+    );
   }
 
   get totalPages(): number {
     return Math.ceil(this.data.length / this.pageSize);
   }
 
-  async mostrarEstadisiticas() {
-    this.isOpen = true;
-
-    const modal = await this.modalCtrl.create({
-      component: EstadisticasPage,
-      cssClass: 'medium-modal',
-      mode: 'ios',
-    });
-
-    if (this.isOpen) {
-      modal.present();
-      const { data } = await modal.onWillDismiss();
-      this.isOpen = false;
-      if (data != undefined) {
-      }
-    }
-  }
   regresar() {
     this.router.navigateByUrl('/inicio/control-anticipos');
   }
@@ -1086,14 +717,14 @@ export class DetalleAnticipoPage implements OnInit {
       this.totalLineas.filter((e) => e.estatus == 'A').length
     )
       return this.alertasService.message(
-        'D1',
+        'Control de Viáticos',
         'Lo sentimos debes de aprobar todas las lineas antes de proceder!..'
       );
-    // if(this.adelantosService.adelantoViatico.estatus != 'A' && this.adelantosService.adelantoViatico.estatus != 'F'){
-    //   return this.alertasService.message('D1', 'Lo sentimos, el anticipo debe de estar aprobado para continuar!.');
+    // if(this.adelantoViaticosService.adelantoViatico.estatus != 'A' && this.adelantoViaticosService.adelantoViatico.estatus != 'F'){
+    //   return this.alertasService.message('Control de Viáticos', 'Lo sentimos, el anticipo debe de estar aprobado para continuar!.');
     // }
     this.isOpen = true;
-
+localStorage.setItem('adelantoViatico',JSON.stringify(this.adelantoViaticosService.adelantoViatico));
     return this.router.navigate(['/inicio/liquidacion-anticipo']);
   }
 
@@ -1130,28 +761,133 @@ export class DetalleAnticipoPage implements OnInit {
     }
   }
 
-  changeTabs(tabId: string): void {
-    this.activeTab = tabId;
-    this.segment = tabId;
+  changeTabs($event): void {
+    this.activeTab = $event.detail.value;
+    this.segment = this.activeTab;
     //  console.log('event', $event)
-    this.cargarGastos(tabId);
+    this.cargarGastos(this.segment);
   }
-  changeTabs2() {
-    const tabs = document.querySelectorAll('.tab');
-    const tabContents = document.querySelectorAll('.tab-content');
 
-    tabs.forEach((tab: any) => {
-      tab.addEventListener('click', () => {
-        const target = document.querySelector(tab.dataset.tab);
+  async generarPdf() {
+    console.log(this.adelantoViaticosService.gastos, 'gastos');
+    console.log(
+      this.adelantoViaticosService.adelantoViatico,
+      'adelantoViatico'
+    );
+    let cuentasGastos = await this.companiasService.syncGetCompaniaCuentaGastos(
+      this.adelantoViaticosService.adelantoViatico.coD_COMPANIA
+    );
 
-        // Remove active classes
-        tabs.forEach((t) => t.classList.remove('active'));
-        tabContents.forEach((tc) => tc.classList.remove('active'));
+    console.log('cuentasGastos', cuentasGastos);
+    const pdfData = this.preparePdfData(
+      this.adelantoViaticosService.gastos,
+      this.adelantoViaticosService.adelantoViatico,
+      cuentasGastos
+    );
+    this.createAndDownloadPdf(pdfData);
+  }
+  preparePdfData(gastos, adelantoViatico, cuentasGastos) {
+    // Prepare gastos data
+    const formattedGastos = gastos.map((gasto) => {
+      // Find the matching cuenta from cuentasGastos based on the 'gasto' property
+      const cuentaGasto =
+        cuentasGastos.find((cg) => cg.gasto === gasto.tipO_GASTO) || {};
 
-        // Add active class to clicked tab and corresponding content
-        tab.classList.add('active');
-        target.classList.add('active');
-      });
+      return {
+        cCosto: gasto.centrO_COSTOS || 'N/A',
+        cuentaContable: cuentaGasto.cuenta || 'N/A', // Use cuenta from cuentasGastos
+        descripcion: gasto.descripcion || 'N/A',
+        montoSinIva: gasto.monto || 0,
+        iva: gasto.montoiva || 0,
+        montoTotal: Number(gasto.monto) + Number(gasto.montoiva) || 0,
+      };
     });
+
+    // Calculate totals
+    const totalLiquidar = formattedGastos.reduce(
+      (sum, gasto) => sum + gasto.montoTotal,
+      0
+    );
+    const montoAnticipo = adelantoViatico.monto || 0;
+    const saldoFavor = montoAnticipo - totalLiquidar;
+
+    return {
+      zonasVisitadas: adelantoViatico.zonaVisitada || 'N/A',
+      anticipo:
+        this.adelantoViaticosService.adelantoViatico.numerO_TRANSACCION ||
+        'N/A',
+      compania:
+        this.adelantoViaticosService.adelantoViatico.coD_COMPANIA || 'N/A',
+      fechaInicio:
+        this.formatDate(
+          this.adelantoViaticosService.adelantoViatico.fechA_INICIAL
+        ) || 'N/A',
+      fechaFin:
+        this.formatDate(
+          this.adelantoViaticosService.adelantoViatico.fechA_FINAL
+        ) || 'N/A',
+      nombreAgente:
+        `${adelantoViatico.nombre || ''} ${adelantoViatico.apellido1 || ''} ${
+          adelantoViatico.apellido2 || ''
+        }`.trim() || 'N/A',
+      numeroPersonas: adelantoViatico.cantidadPersonas || 1,
+      gastos: formattedGastos,
+      totalLiquidar: totalLiquidar,
+      montoAnticipo: montoAnticipo,
+      saldoFavor: saldoFavor,
+      elaboradoPor: adelantoViatico.creadO_POR || 'N/A',
+      revisadoPor: 'N/A', // Add if available in your data
+      autorizadoPor: 'N/A', // Add if available in your data
+    };
+  }
+
+  // Helper function to format date (adjust as needed)
+  formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return `${date.getDate().toString().padStart(2, '0')}/${(
+      date.getMonth() + 1
+    )
+      .toString()
+      .padStart(2, '0')}/${date.getFullYear()}`;
+  }
+  async createAndDownloadPdf(sampleExpenseData) {
+    const logoUrl = 'assets/islena.png'; // Replace with actual logo URL
+    const pdf = await this.pdfService.generateGeneralExpenseReport(
+      logoUrl,
+      sampleExpenseData
+    );
+    pdf.create().download('Liquidacion de gastos.pdf');
+  }
+
+  async generarPdfUsuario(item: any) {
+    console.log('item', item);
+    console.log(this.adelantoViaticosService.gastos, 'gastos');
+    console.log(
+      this.adelantoViaticosService.adelantoViatico,
+      'adelantoViatico'
+    );
+    let cuentasGastos = await this.companiasService.syncGetCompaniaCuentaGastos(
+      this.adelantoViaticosService.adelantoViatico.coD_COMPANIA
+    );
+
+    console.log('cuentasGastos', cuentasGastos);
+    const pdfData = this.preparePdfData(
+      this.adelantoViaticosService.gastos.filter(
+        (u) => u.usuario == item.usuario
+      ),
+      this.adelantoViaticosService.adelantoViatico,
+      cuentasGastos
+    );
+    this.createAndDownloadPdfUser(pdfData);
+  }
+
+  async createAndDownloadPdfUser(sampleExpenseData) {
+    const logoUrl = 'assets/islena.png'; // Replace with actual logo URL
+    const pdf = await this.pdfService.generateExpenseReport(
+      logoUrl,
+      sampleExpenseData
+    );
+    pdf.create().download('Liquidacion de gastos.pdf');
   }
 }

@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
 import { InicioPage } from './inicio.page';
- 
+
 const routes: Routes = [
   {
     path: '',
@@ -25,7 +25,7 @@ const routes: Routes = [
         path: 'control-usuarios',
         loadChildren: () => import('../control-usuarios/control-usuarios.module').then( m => m.ControlUsuariosPageModule)
       },
-    
+
       {
         path: 'control-matriz-acceso',
         loadChildren: () => import('../control-matriz-acceso/control-matriz-acceso.module').then( m => m.ControlMatrizAccesoPageModule)
@@ -51,7 +51,7 @@ const routes: Routes = [
         loadChildren: () => import('../control-estados-cuenta/control-estados-cuenta.module').then( m => m.ControlEstadosCuentaPageModule)
       },
       {
-        path: 'detalle-anticipo',
+        path: 'detalle-anticipo/:id',
         loadChildren: () => import('../detalle-anticipo/detalle-anticipo.module').then( m => m.DetalleAnticipoPageModule)
       },
       {
@@ -70,10 +70,35 @@ const routes: Routes = [
         path: 'liquidacion-sin-anticipo',
         loadChildren: () => import('../liquidacion-sin-anticipo/liquidacion-sin-anticipo.module').then( m => m.LiquidacionSinAnticipoPageModule)
       },
+      {
+        path: 'tipos-gastos',
+        loadChildren: () => import('../tipos-gastos/tipos-gastos.module').then( m => m.TiposGastosPageModule)
+      },
+      {
+        path: 'sucursales',
+        loadChildren: () => import('../sucursales/sucursales.module').then( m => m.SucursalesPageModule)
+      },
+      {
+        path: 'cuentas-gastos',
+        loadChildren: () => import('../cuentas-gastos/cuentas-gastos.module').then( m => m.CuentasGastosPageModule)
+      },
+      {
+        path: 'bancos',
+        loadChildren: () => import('../bancos/bancos.module').then( m => m.BancosPageModule)
+      },
+      {
+        path: 'cuentas-bancos',
+        loadChildren: () => import('../cuentas-bancos/cuentas-bancos.module').then( m => m.CuentasBancosPageModule)
+      },
+      {
+        path: 'flujo-aprobaciones',
+        loadChildren: () => import('../flujo-aprobaciones/flujo-aprobaciones.module').then( m => m.FlujoAprobacionesPageModule)
+      },
+
     ]
   },
-  
- 
+
+
 ];
 
 @NgModule({

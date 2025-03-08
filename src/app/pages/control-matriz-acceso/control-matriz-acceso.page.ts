@@ -1,6 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { CrearMatrizAccesoPage } from '../crear-matriz-acceso/crear-matriz-acceso.page';
-import { AlertController, ModalController } from '@ionic/angular';
+import {
+  AlertController,
+  ModalController,
+  PopoverController,
+} from '@ionic/angular';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { MatrizAccesoService } from 'src/app/services/matriz-acceso.service';
 import { EditarMatrizAccesoPage } from '../editar-matriz-acceso/editar-matriz-acceso.page';
@@ -10,6 +14,7 @@ import { MatrizAccesoView } from 'src/app/models/matrizAccesoView';
 import { ModulosMatrizAccesoService } from 'src/app/services/modulos-matriz-acceso.service';
 import { ExcelService } from 'src/app/services/excel.service';
 import { Modulos } from 'src/app/models/modulos';
+import { TableOptionsComponent } from 'src/app/components/table-options/table-options.component';
 interface Filtros {
   nombre: any;
   filtro: any;
@@ -21,6 +26,7 @@ interface Filtros {
   styleUrls: ['./control-matriz-acceso.page.scss'],
 })
 export class ControlMatrizAccesoPage {
+  isSmallScreen: boolean | any;
   isOpen: boolean = false;
   data: MatrizAccesoView[] = [];
   temp = [];
@@ -29,16 +35,8 @@ export class ControlMatrizAccesoPage {
   currentPage = 1;
   filtro: Filtros = { nombre: 'Nombre', filtro: 'nombre' };
   filtros: any = [
-    {
-      label: 'Id',
-      type: 'radio',
-      value: { nombre: 'Id', filtro: 'iD_MATRIZ_ACCESO' },
-    },
-    {
-      label: 'Nombre',
-      type: 'radio',
-      value: { nombre: 'Nombre', filtro: 'nombre' },
-    },
+    { nombre: 'Id', filtro: 'iD_MATRIZ_ACCESO' },
+    { nombre: 'Nombre', filtro: 'nombre' },
   ];
 
   constructor(
@@ -49,33 +47,63 @@ export class ControlMatrizAccesoPage {
     public alertCrl: AlertController,
     public usuariosService: UsuariosService,
     public modulosMatrizAccesoService: ModulosMatrizAccesoService,
-    public excelService: ExcelService
-  ) {}
+    public excelService: ExcelService,
+    public popoverController: PopoverController
+  ) {
+    this.checkScreenSize();
+  }
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event) {
+    this.checkScreenSize();
+  }
+  checkScreenSize() {
+    this.isSmallScreen = window.innerWidth < 768;
+  }
+  async tableOptions(e: Event) {
+    const popover = await this.popoverController.create({
+      component: TableOptionsComponent,
+      event: e,
+      componentProps: {
+        filtros: this.filtros,
+      },
+    });
+
+    await popover.present();
+
+    const { data } = await popover.onDidDismiss();
+
+    if (data) {
+      this.filtro = data;
+    }
+  }
 
   // Method to load data
-   cargarDatos() {
-     this.alertasService.presentaLoading('Cargando datos...');
+  cargarDatos() {
+    this.alertasService.presentaLoading('Cargando datos...');
     this.modulosService.syncGetModulosToPromise().then(
       (modulos) => {
         this.modulosService.modulos = modulos;
         this.matrizAccesoService.syncGetMatrizAccesotoToPromise().then(
-           async (res) => {
-            await  this.alertasService.loadingDissmiss();
+          async (res) => {
+            await this.alertasService.loadingDissmiss();
             this.temp = [...res];
             this.data = res;
           },
-          async  (error) => {
-            await   this.alertasService.loadingDissmiss();
+          async (error) => {
+            await this.alertasService.loadingDissmiss();
             this.alertasService.message(
-              'D1',
+              'Control de Viáticos',
               'Error cargando matriz de acceso..'
             );
           }
         );
       },
-     async  (error) => {
-      await this.alertasService.loadingDissmiss();
-        this.alertasService.message('D1', 'Error cargando módulos..');
+      async (error) => {
+        await this.alertasService.loadingDissmiss();
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Error cargando módulos..'
+        );
       }
     );
   }
@@ -87,26 +115,6 @@ export class ControlMatrizAccesoPage {
       return d[filtro.filtro].toLowerCase().indexOf(val) !== -1 || !val;
     });
     this.data = temp;
-  }
-
-  // Method to display filter options
-  async filtrarData() {
-    const alert = await this.alertCrl.create({
-      header: 'Opciones de filtro',
-      mode: 'ios',
-      buttons: [
-        { text: 'Cancel', role: 'cancel', handler: () => {} },
-        {
-          text: 'OK',
-          role: 'confirm',
-          handler: (data: Filtros) => {
-            this.filtro = data;
-          },
-        },
-      ],
-      inputs: this.filtros,
-    });
-    await alert.present();
   }
 
   // Method to export data to Excel
@@ -155,7 +163,7 @@ export class ControlMatrizAccesoPage {
     this.isOpen = true;
     const modal = await this.modalCtrl.create({
       component: CrearMatrizAccesoPage,
-      cssClass: 'medium-modal',
+      cssClass: 'ui-modal',
       mode: 'ios',
     });
     if (this.isOpen) {
@@ -185,7 +193,7 @@ export class ControlMatrizAccesoPage {
         async (modulos) => {
           this.modulos = modulos;
 
-          await  this.alertasService.loadingDissmiss();
+          await this.alertasService.loadingDissmiss();
           if (modulosArray.length == 0) {
             this.editarMatriz(acceso[0]);
           }
@@ -199,9 +207,12 @@ export class ControlMatrizAccesoPage {
             }
           });
         },
-      async   (error) => {
-          await   this.alertasService.loadingDissmiss();
-          this.alertasService.message('D1', 'Lo sentimos algo salió mal..');
+        async (error) => {
+          await this.alertasService.loadingDissmiss();
+          this.alertasService.message(
+            'Control de Viáticos',
+            'Lo sentimos algo salió mal..'
+          );
         }
       );
     }
@@ -212,7 +223,7 @@ export class ControlMatrizAccesoPage {
     this.isOpen = true;
     const modal = await this.modalCtrl.create({
       component: EditarMatrizAccesoPage,
-      cssClass: 'medium-modal',
+      cssClass: 'ui-modal',
       mode: 'ios',
       componentProps: {
         acceso,
@@ -232,15 +243,14 @@ export class ControlMatrizAccesoPage {
   // Method to delete a Matriz Acceso
   async borrarMatrizAcceso(acceso1: MatrizAccesoView) {
     const alert = await this.alertCrl.create({
-      subHeader: 'D1',
+      subHeader: 'Control de Viáticos',
       message: `¿Desea borrar el acceso  ${acceso1.nombre}?`,
       mode: 'ios',
       buttons: [
         {
           text: 'cancelar',
           role: 'cancel',
-          handler: () => {
-          },
+          handler: () => {},
         },
         {
           text: 'continuar',
@@ -251,13 +261,13 @@ export class ControlMatrizAccesoPage {
               .syncDeleteMatrizAccesoToPromise(acceso1.iD_MATRIZ_ACCESO)
               .then(
                 async (resp) => {
-                  await    this.alertasService.loadingDissmiss();
+                  await this.alertasService.loadingDissmiss();
                   this.cargarDatos();
                 },
                 async (error) => {
-                  await  this.alertasService.loadingDissmiss();
+                  await this.alertasService.loadingDissmiss();
                   this.alertasService.message(
-                    'D1',
+                    'Control de Viáticos',
                     'Error borrando el acceso..'
                   );
                 }

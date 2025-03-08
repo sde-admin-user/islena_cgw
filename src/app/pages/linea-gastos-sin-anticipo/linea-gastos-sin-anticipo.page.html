@@ -1,31 +1,37 @@
 <ion-header mode="ios">
-  <ion-toolbar mode="md">
-    <ion-button (click)="cerrarModal()"   fill="clear"  slot="start">
-     <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
-    </ion-button>
-    <ion-title>USUARIO   /  ESTATUS   <ion-badge color="primary" mode="ios"></ion-badge></ion-title>
-
-
+  <ion-toolbar mode="md" class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-button class="return-btn" fill="clear" (click)="cerrarModal()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title
+      >Liquidacion Gastos
+    
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-item lines="full"   mode="md">
-  <ion-label><strong>Monto Utilizado</strong> </ion-label>
-  <ion-label slot="end">{{ 0 | colones}}</ion-label>
- </ion-item>
-
 <ion-content>
-
-
+ 
   <ion-list>
-    <ion-item class="ion-item"  *ngFor="let row of rows" (click)="editarElemento(row)">
-      <ion-button slot="start"   fill="clear"  >
-        <ion-icon size="large" [color]="row.estatus == 'A' ? 'success' : 'warning'"  [name]="row.estatus == 'A' ? 'checkmark' : 'timer'"></ion-icon>
+    <ion-list-header>
+      <ion-label>Gastos Registrados</ion-label>
+    </ion-list-header>
+    <ion-item *ngFor="let row of rows" (click)="editarElemento(row)" button mode="md">
+      <ion-button fill="clear" slot="start">
+        <ion-icon
+          [color]="row.estatus == 'A' ? 'success' : 'warning'"
+          name="flag"
+        ></ion-icon>
       </ion-button>
       <ion-label>{{ row.descripcion }}</ion-label>
-      <ion-note  >{{ row.monto  | colones }}</ion-note>
-  
+      <ion-label  slot="end">{{ row.monto | colones }}</ion-label>
     </ion-item>
   </ion-list>
+
+
+
+
 
 </ion-content>

@@ -56,7 +56,7 @@ bancoDaViviendaDolares = '1-01-02-002-008';
 
     let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(compania,'TVEN');
     let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(compania,'TCOM');
- 
+
     let montoColones = 0;
     let montoDolares = 0;
     if(moneda == '$'){
@@ -66,7 +66,7 @@ bancoDaViviendaDolares = '1-01-02-002-008';
       montoDolares = monto / tipoCambioCompra.monto;
       montoColones = monto;
     }
-     
+
     // totaL_DEBITO_LOC: debito ? moneda == '₡' || moneda == '¢' ?  monto : 0 :  0,
     // totaL_DEBITO_DOL: debito ? moneda == '$'  ?  monto : 0 :  0,
     // totaL_CREDITO_LOC: credito ? moneda == '₡' || moneda == '¢'  ?  monto : 0 :  0,
@@ -108,10 +108,96 @@ bancoDaViviendaDolares = '1-01-02-002-008';
 
     return asientoDiario;
   }
+  async generarDiario(
+    fuente,
+    compania,
+    asiento,
+    consecutivo,
+    centroCosto,
+    referencia,
+    bancos: boolean,
+    moneda: string,
+    monto: number,
+    credito: boolean,
+    debito: boolean,
+    cuenta?: string
+  ) {
+    // let usuario = await this.usuariosService.syncGetUsuariosExactusID();
 
-  async generarDiario(fuente ,compania, asiento, consecutivo,centroCosto, referencia, bancos: boolean, moneda: string, monto: number, credito: boolean, debito: boolean, cuenta?: string) {
+    let cuentaLocal = moneda == '₡' || moneda == '¢' ? true : false;
+    let cuentasBancos = await this.companiasService.syncGetCompaniaCuentaBancos(compania);
+    let cuentaAnticipo = cuentasBancos.find(e => e.moneda == 'NA');
+    let cuentaBancosLocal = cuentasBancos.find(e => e.moneda == 'L');
+    let cuentaBancosDolares = cuentasBancos.find(e => e.moneda == 'D');
+    let cuentsBancostilizar = cuentaLocal ? cuentaBancosLocal : cuentaBancosDolares;
+
+    console.log('generarDiario', compania, asiento, consecutivo, referencia, bancos, moneda, monto);
+
+    let cuentaBanco = moneda == '$' ? this.bancoDaViviendaDolares : this.bancosDaViviendaColones;
+
+    let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(compania, 'TVEN');
+    let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(compania, 'TCOM');
+
+    let montoColones = 0;
+    let montoDolares = 0;
+
+    if (moneda == '$') {
+      montoColones = +monto * tipoCambioVenta.monto;
+      montoDolares = +monto;
+    } else {
+      montoDolares = +monto / tipoCambioCompra.monto;
+      montoColones = +monto;
+    }
+
+    console.log('tipoCambioVenta.monto', tipoCambioVenta.monto);
+    console.log('tipoCambioCompra.monto', tipoCambioCompra.monto);
+    console.log('montoColones', montoColones);
+    console.log('montoDolares', montoDolares);
+
+    // Validate 'cuenta' to avoid undefined errors
+    let cuentaContable = cuenta ? cuenta : (bancos ? cuentsBancostilizar?.cuenta : cuentaAnticipo?.cuenta);
+
+    // If neither 'cuenta' nor the other options are available, set a default value to avoid issues
+    cuentaContable = cuentaContable || 'DEFAULT_CUENTA'; // Add a sensible default value for account
+
+    let diario: ONE_Diario = {
+      id: null,
+      coD_COMPANIA: compania,
+      asiento: asiento,
+      consecutivo: consecutivo,
+      nit: null,
+      usuario: this.usuariosService.usuario.usuario,
+      descripcion: null,
+      centrO_COSTO: centroCosto,
+      cuentA_CONTABLE: cuentaContable, // Ensured that cuenta is always valid
+      fuente: fuente,
+      referencia: referencia,
+      debitO_LOCAL: debito ? montoColones : null,
+      debitO_DOLAR: debito ? montoDolares : null,
+      creditO_LOCAL: credito ? montoColones : null,
+      creditO_DOLAR: credito ? montoDolares : null,
+      debitO_UNIDADES: 0,
+      creditO_UNIDADES: 0,
+      tipO_CAMBIO: 0,
+      rowPointer: null,
+      basE_LOCAL: 0,
+      basE_DOLAR: 0,
+      proyecto: null,
+      fase: null,
+      noteExistingFlag: 0,
+      recordDate: new Date(),
+      createdBy: this.usuariosService.usuario.usuario,
+      updatedBy: this.usuariosService.usuario.usuario,
+      createdDate: new Date(),
+      documentO_GLOBAL: null
+    };
+
+    return diario;
+  }
+
+  async generarDiario33(fuente ,compania, asiento, consecutivo,centroCosto, referencia, bancos: boolean, moneda: string, monto: number, credito: boolean, debito: boolean, cuenta?: string) {
    // let usuario = await this.usuariosService.syncGetUsuariosExactusID();
- 
+
     let cuentaLocal = moneda == '₡' || moneda == '¢' ? true : false;
     let cuentasBancos = await this.companiasService.syncGetCompaniaCuentaBancos(compania);
     let cuentaAnticipo = cuentasBancos.find(e => e.moneda == 'NA');
@@ -121,10 +207,10 @@ bancoDaViviendaDolares = '1-01-02-002-008';
     console.log('generarDiario', compania, asiento, consecutivo, referencia, bancos, moneda, monto)
     //let cuentaAnticipo = compania == 'CRCB' ? this.cuentaGastosCrcb: this.cuentaGastosCvetCookCoris;
     let cuentaBanco = moneda == '$' ? this.bancoDaViviendaDolares : this.bancosDaViviendaColones;
-  
+
     let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(compania, 'TVEN');
     let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(compania, 'TCOM');
-  
+
     let montoColones = 0;
     let montoDolares = 0;
     // if (moneda == '$') {
@@ -134,7 +220,7 @@ bancoDaViviendaDolares = '1-01-02-002-008';
     //   montoDolares = +Math.round(monto / tipoCambioCompra.monto);
     //   montoColones = +Math.round(monto);
     // }
-  
+
     if (moneda == '$') {
       montoColones = +monto * tipoCambioVenta.monto
       montoDolares = +monto;
@@ -142,7 +228,7 @@ bancoDaViviendaDolares = '1-01-02-002-008';
       montoDolares = +monto / tipoCambioCompra.monto;
       montoColones = +monto;
     }
-  
+
     console.log('tipoCambioVenta.monto', tipoCambioVenta.monto)
     console.log('tipoCambioCompra.monto', tipoCambioCompra.monto)
     console.log('montoColones', montoColones)

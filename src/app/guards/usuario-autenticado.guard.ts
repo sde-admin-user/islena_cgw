@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { CanLoad, Route, Router, UrlSegment, UrlTree } from '@angular/router';
+import { Route, Router, UrlSegment, UrlTree } from '@angular/router';
 import { UsuariosService } from '../services/usuarios.service';
 import { AlertasService } from '../services/alertas.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class UsuarioAutenticadoGuard implements CanLoad {
+export class UsuarioAutenticadoGuard {
   constructor(
     private usuariosService: UsuariosService,
     public router: Router,
@@ -23,7 +23,10 @@ export class UsuarioAutenticadoGuard implements CanLoad {
 
       return true;
     } else {
-      this.alertasService.message('D1', 'Inicia sesión para continuar');
+      this.alertasService.message(
+        'Control de Viáticos',
+        'Inicia sesión para continuar'
+      );
       return this.router.createUrlTree(['/inicio-sesion']);
     }
   }

@@ -1,129 +1,187 @@
- 
+<app-main-header></app-main-header>
+<ion-content>
+  <div class="container">
+    <div class="header">
+      <h1>{{ data.length }} Solicitudes</h1>
+    </div>
+    <div class="filters">
+      <div class="left">
+        <select>
+          <option>Todas las Solicitudes</option>
+        </select>
+        <button (click)="tableOptions($event)"  *ngIf="usuariosService.moduloAcceso.r">
+          <i>
+            <img
+              src="assets/google_icons/page_info_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+              alt=""
+            />
+          </i>
+          <ion-label *ngIf="!isSmallScreen"> Filtros </ion-label>
+        </button>
+        <button (click)="descargarDatos()"   *ngIf="usuariosService.moduloAcceso.r">
+          <i>
+            <img
+              src="assets/google_icons/download_24dp_FFF_FILL0_wght400_GRAD0_opsz24.svg"
+              alt=""
+            />
+          </i>
+          <ion-label *ngIf="!isSmallScreen">Descargar</ion-label>
+        </button>
+      </div>
+      <div class="right">
+        <button class="create-columns" (click)="crearAnticipo()"   *ngIf="usuariosService.moduloAcceso.c">
+          <i>
+            <img
+              src="assets/google_icons/add_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+              alt=""
+            />
+          </i>
+          Nuevo Anticipo
+        </button>
+      </div>
+    </div>
 
-<app-encabezado  ></app-encabezado>
-
-
-
-<ion-content  class="ion-padding">
- 
-  <table class="custom-table">
-    <thead>
-
-      <tr>
-        <th colspan="9" class="header-th">
-          <ion-grid  class="header-grid">
-            <ion-row>
-              <ion-col size="4"  >
-                 
-     <ion-title>Control Solicitudes</ion-title>
-              </ion-col>
-              <ion-col size="8" class="search-box">
-        <ion-item  >
-          <ion-icon slot="start" name="search"></ion-icon>
-        <ion-input (ionInput)="updateFilter($event,filtro)" type="text" placeholder="Buscar {{filtro.nombre}}"></ion-input>
-        </ion-item>
-        <span class="fab-buttons">
-          <ion-button color="dark"    *ngIf="usuariosService.moduloAcceso.r"    (click)="filtrarData()"    >
-            <ion-icon slot="start" color="light" slot="start" name="options"></ion-icon>
-            <ion-label color="light">Filtrar</ion-label>
-               </ion-button>
-      <ion-button    *ngIf="usuariosService.moduloAcceso.c"    (click)="crearDepartamento()"    >
-   <ion-icon slot="start" color="light" slot="start" name="add"></ion-icon>
-   <ion-label color="light">Agregar</ion-label>
-      </ion-button>
-      <ion-button color="secondary"    *ngIf="usuariosService.moduloAcceso.c"    (click)="descargarDatos()"    >
-        <ion-icon slot="start" color="light" slot="start" name="download"></ion-icon>
-        <ion-label color="light">Exportar</ion-label>
-           </ion-button>
-        </span>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-        </th>
-      </tr>
-      <tr>
-        <th>
-          <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
-        </th>
-        <th>Anticipo</th>
-        <th>Compania</th>
-        <th>Usuario</th>
-        <th>Descripcion</th>
-        <th>Estatus</th>
-        <th>Moneda</th>
-        <th>Monto</th>
-        <th>Opciones</th>
-    </thead>
-    <tbody>
-
-      <tr *ngIf="paginatedData.length ==0">
-        
-        <td colspan="9" class="ion-text-center">
-          No Data found
-        </td>
-      </tr>
-
-
-      <tr *ngFor="let item of paginatedData">
-       
-  
-  
-        <tr *ngFor="let item of paginatedData">
-          <td>
+    <table>
+      <thead>
+        <tr>
+          <th [attr.colspan]="isSmallScreen ? 1 : 5">
+            <input
+              class="search-bar"
+              type="text"
+              placeholder="Buscar {{filtro.nombre}}"
+              (input)="updateFilter($event,filtro)"
+            />
+          </th>
+          <th [attr.colspan]="isSmallScreen ? 1 : 4">
+            <div class="search-right">
+              <ion-label *ngIf="!isSmallScreen">Mostrando</ion-label>
+              <select [(ngModel)]="pageSize">
+                <option value="6">6</option>
+                <option value="10">10</option>
+                <option [value]="data.length">Todas</option>
+              </select>
+            </div>
+          </th>
+        </tr>
+        <tr>
+          <th *ngIf="!isSmallScreen">
+            <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
+          </th>
+          <th>ANTICIPO</th>
+          <th *ngIf="!isSmallScreen">COMPANIA</th>
+          <th *ngIf="!isSmallScreen">USUARIO</th>
+          <th *ngIf="!isSmallScreen">ESTADO</th>
+          <th *ngIf="!isSmallScreen">MONEDA</th>
+          <th *ngIf="!isSmallScreen">MONTO</th>
+          <th *ngIf="!isSmallScreen">OPCIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let item of paginatedData; let i = index"
+          class="animate__animated animate__fadeInUp"
+        >
+          <td *ngIf="!isSmallScreen">
             <ion-checkbox [(ngModel)]="item.seleccionado"></ion-checkbox>
           </td>
           <td>{{item.asiento}}</td>
-          <td>{{item.coD_COMPANIA}}</td>
-        
-          <td>{{ item.usuario }}</td>
-          <td>{{ item.descripcion }}</td>
-           
-          <td>
-            
-            <ion-badge color="{{item.estatus == 'A' ? 'success'  : item.estatus == 'R' ? 'danger' : item.estatus == 'F' ? 'dark' : 'warning'}}" mode="ios">
-  
-              {{ item.estatus == 'A' ? 'Aprobado'  : item.estatus == 'R' ? 'Rechazado' :  item.estatus == 'F' ? 'Finalizado' : 'Pendiente' }}
-  
-  
-            </ion-badge>
+          <td *ngIf="!isSmallScreen">
+            <div class="column-info">
+              <div>
+                <div class="column-name">
+                  {{item.coD_COMPANIA}}
+                </div>
+              </div>
+            </div>
           </td>
+          <td *ngIf="!isSmallScreen">
+           {{item.usuario}}
+          </td>
+          <td *ngIf="!isSmallScreen">
+            <span
+              class="status-badge"
+              [ngClass]="{ 'pending': item.estatus == 'P','completed': item.estatus == 'A','canceled': item.estatus == 'R'}"
+            >
+            {{ item.estatus == 'A' ? 'Aprobado'  : item.estatus == 'R' ? 'Rechazado' :  item.estatus == 'F' ? 'Finalizado' : 'Pendiente' }}
+            </span>
+          </td>
+
           <td>
-  
-            <ion-badge color="primary" mode="ios">{{item.moneda}}</ion-badge>
+            {{item.moneda}}
           </td>
           <td>{{ item.montO_SOLICITADO | colones : 2 : '.' : ',' : item.moneda }}</td>
-        <td class="last-column">
-          <ion-button fill="clear" *ngIf="usuariosService.moduloAcceso.u"  (click)="editarElemento(item)">
-            <ion-icon color="warning" slot="start" name="create"></ion-icon>
-            <ion-label color="warning">Editar</ion-label>
-          </ion-button>
-          <ion-button *ngIf="usuariosService.moduloAcceso.d"  fill="clear" (click)="borrarElemento(item)">
-            <ion-icon color="danger" slot="start" name="trash"></ion-icon>
-            <ion-label color="danger">Eliminar</ion-label>
-          </ion-button>
-        </td>
-      </tr>
-    </tbody>
-    
-    <tfoot>
-      <tr>
-        <td colspan="9">
-          <div class="foot">
-            <ion-label>Total {{ paginatedData.length }} | {{data.length}}</ion-label>
-            <div class="tfoot">
-              <ion-button size="small" fill="clear" [disabled]="currentPage === 1" (click)="previousPage()" class="left">
-                <ion-icon name="chevron-back-outline"></ion-icon>
-              </ion-button>
-              <ion-label>{{ currentPage }} of {{ totalPages }}</ion-label>
-              <ion-button size="small" fill="clear" [disabled]="currentPage === totalPages" (click)="nextPage()" class="right">
-                <ion-icon name="chevron-forward-outline"></ion-icon>
-              </ion-button>
+
+
+          <td>
+            <div class="action-btns">
+              <button
+                class="btn-icon"
+                (click)="editarElemento(item)"
+                title="Detalle Usuario"
+                *ngIf="usuariosService.moduloAcceso.u"
+              >
+                <i>
+                  <img
+                    src="assets/google_icons/edit_square_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+                    alt=""
+                  />
+                </i>
+              </button>
+              <!-- <button
+                class="btn-icon"
+                title="Eliminar Usuario"
+                (click)="borrarElemento(item)"
+                *ngIf="usuariosService.moduloAcceso.d" 
+              >
+                <i>
+                  <img
+                    src="assets/google_icons/delete_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+                    alt=""
+                  />
+                </i>
+              </button> -->
             </div>
-          </div>
-        </td>
-      </tr>
-    </tfoot>
-  </table>
-   
-  </ion-content>
-  <app-pie-pagina></app-pie-pagina>
+          </td>
+        </tr>
+        <!-- More rows would be added here -->
+      </tbody>
+      <tfoot>
+        <tr>
+          <td [attr.colspan]="isSmallScreen ? 2 : 9">
+            <div class="pagination">
+              <span>Total {{ paginatedData.length }} | {{ data.length }}</span>
+              <div class="pagination-controls">
+                <button
+                  class="btn-page"
+                  [disabled]="currentPage === 1"
+                  (click)="previousPage()"
+                >
+                  <i>
+                    <img
+                      src="assets/google_icons/chevron_backward_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg"
+                      alt=""
+                    />
+                  </i>
+                </button>
+                <span>{{ currentPage }} of {{ totalPages }}</span>
+                <button
+                  class="btn-page"
+                  [disabled]="currentPage === totalPages"
+                  (click)="nextPage()"
+                >
+                  <i>
+                    <img
+                      src="assets/google_icons/chevron_forward_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg"
+                      alt=""
+                    />
+                  </i>
+                </button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</ion-content>
+ 

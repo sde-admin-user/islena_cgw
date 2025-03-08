@@ -1,16 +1,24 @@
-<ion-header mode="ios">
-  <ion-toolbar mode="md" >
-    <ion-button (click)="regresar()" fill="clear" slot="start"  size="medium">
-      <ion-icon color="dark" slot="icon-only" name="chevron-back-outline"></ion-icon>
-    </ion-button>
  
-    <ion-title>Liquidacion Sin Anticipo {{gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA}} # {{gastosSinAnticipoService.liquidacionAnticipo.id}}
+
+<ion-header mode="ios">
+  <ion-toolbar mode="md" class="toolbar">
+    <ion-button
+      class="return-btn"
+      (click)="regresar()"
+      fill="clear"
+      slot="start"
+    >
+      <ion-icon color="dark" name="chevron-back-outline"></ion-icon>
+    </ion-button>
+
+    <ion-title class="title-style">
+      Liquidacion Sin Anticipo {{gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA}} # {{gastosSinAnticipoService.liquidacionAnticipo.id}}
     </ion-title>
  
- 
-   
   </ion-toolbar>
 </ion-header>
+
+
 <ion-header mode="ios">
   <ion-toolbar mode="md" >
     <ion-title >Desgloce Anticipo</ion-title>
@@ -23,6 +31,12 @@
   <ion-checkbox slot="end"  (ionChange)="todos($event)" style="margin-right: 40px"></ion-checkbox>
   </ion-toolbar>
 </ion-header>
+
+ 
+
+
+
+
 <ion-content class="ion-padding">
 
  
@@ -99,7 +113,7 @@
       </tr>
     </tfoot>
     <tfoot >
-      <tr>
+      <tr *ngIf="gastosSinAnticipoService.liquidacionAnticipo.estatus != 'F'">
         <td colspan="4"><strong>   </strong></td>
         <td colspan="3">
           <ion-button (click)="liquidar()"   expand="block" fill="solid" color="success" shape="round">

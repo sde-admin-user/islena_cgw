@@ -1,0 +1,44 @@
+<ion-header mode="ios"   >
+  <ion-toolbar mode="md" >
+    <ion-button slot="start"   fill="clear" mode="ios"   (click)="settingsService.toggleSidebar()" class="ion-hide-md-up">
+
+
+      <i
+      class="menu"
+
+      [ngClass]="{'margin': settingsService.isSidebarExpanded }"
+    >
+      <img
+        [ngClass]="{'img': !settingsService.isSidebarExpanded}"
+        [src]="settingsService.isSidebarExpanded ? 'assets/google_icons/close_24dp_FILL0_wght400_GRAD0_opsz24.svg' : 'assets/google_icons/menu_24dp_FILL0_wght400_GRAD0_opsz24.svg'"
+        class="icon"
+      />
+    </i>
+
+
+        </ion-button>
+    <ion-title>{{title}}</ion-title>
+
+    <ion-chip
+      size="medium"
+      slot="end"
+      mode="ios"
+      outline="false"
+      (click)="presentAlertPopover($event)"
+    >
+      <ion-avatar >
+        <img alt="no-pic" src="assets/user.png" />
+      </ion-avatar>
+      <ion-label class="ion-hide-md-down">{{usuariosService.usuario.nombre}} {{usuariosService.usuario.apellido}} </ion-label>
+      <i>
+        <img
+          src="assets/google_icons/arrow_drop_down_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+          alt=""
+        />
+      </i>
+
+    </ion-chip>
+
+
+  </ion-toolbar>
+</ion-header>

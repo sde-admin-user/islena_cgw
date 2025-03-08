@@ -4,7 +4,7 @@ import { environment } from '../../environments/environment';
 import { OneUsuariosModulosMatrizAccesoView } from '../models/OneUsuariosModulosMatrizAccesoView';
 import { GetUsuarioExactus, UsuarioExactus, Usuarios } from '../models/usuarios';
 import { EmpleadoSoland, EmpleadoSolandVariant } from '../models/empleadoSofland';
- 
+
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +12,7 @@ import { EmpleadoSoland, EmpleadoSolandVariant } from '../models/empleadoSofland
 export class UsuariosService {
 usuario:Usuarios = null;
 usuarios:Usuarios[] = [];
-CorreoVerificacion:string = ''; 
+CorreoVerificacion:string = '';
 accesoModulos:OneUsuariosModulosMatrizAccesoView[]=[];
 moduloAcceso:OneUsuariosModulosMatrizAccesoView  = {
    id:null,
@@ -82,7 +82,7 @@ private getUsuariosSofland(compania:string, departamento:string){
 }
 
 
-syncGetUsuariosSofland(compania:string, departamento:string){
+syncGetUsuariosSofland(compania:any, departamento:string){
   return this.getUsuariosSofland(compania,departamento).toPromise();
 }
 
@@ -141,7 +141,7 @@ private deleteUsuario(id:number){
 async syncGetUsuariosExactusID(){
   return this.getUsuariosExactusID(this.usuario.usuario).toPromise();
 }
- 
+
 getUsuarioToPromise(correo){
 
   return this.getUsuario(correo).toPromise();
@@ -156,7 +156,7 @@ syncGetUsuariosExactusToPromise(compania:string){
   return this.getUsuariosExactus(compania).toPromise();
 }
 
- 
+
 syncPostUsuarioToPromise(usuario:Usuarios){
   return this.postUsuario(usuario).toPromise();
 }

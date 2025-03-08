@@ -11,26 +11,30 @@ import { UsuariosService } from 'src/app/services/usuarios.service';
 })
 export class NotificacionesPage implements OnInit {
   constructor(
-  public modalCtrl:ModalController,
-  public notificacionesService:NotificacionesService,
-  public usuariosService:UsuariosService
-  ) { }
+    public modalCtrl: ModalController,
+    public notificacionesService: NotificacionesService,
+    public usuariosService: UsuariosService
+  ) {}
 
-  ngOnInit() { 
-  }
-  cerrarModal(){
+  ngOnInit() {}
+  cerrarModal() {
     this.modalCtrl.dismiss();
   }
 
-
-  DecargarNotificacion(notificacion:Notificaciones){
+  DecargarNotificacion(notificacion: Notificaciones) {
     notificacion.estatus = 'F';
-    this.notificacionesService.syncPutNotificacionToPromise(notificacion).then((notificacion)=>{
-      this.notificacionesService.syncGetNotificacionesUsuarioToPromise(this.usuariosService.usuario.usuario).then((notificaciones)=>{ 
-        this.notificacionesService.notificaciones = notificaciones.filter( e => e.canal == 'web');
-        })
-
-    })
-   
+    this.notificacionesService
+      .syncPutNotificacionToPromise(notificacion)
+      .then((notificacion) => {
+        this.notificacionesService
+          .syncGetNotificacionesUsuarioToPromise(
+            this.usuariosService.usuario.usuario
+          )
+          .then((notificaciones) => {
+            this.notificacionesService.notificaciones = notificaciones.filter(
+              (e) => e.canal == 'web'
+            );
+          });
+      });
   }
 }

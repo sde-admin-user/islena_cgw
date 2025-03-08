@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
   ActivatedRouteSnapshot,
-  CanActivate,
   NavigationEnd,
   Router,
   RouterStateSnapshot,
@@ -15,7 +14,7 @@ import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class MatrizAccesoGuard implements CanActivate {
+export class MatrizAccesoGuard {
   private previousUrl: string = undefined;
   private currentUrl: string = undefined;
   constructor(
@@ -69,7 +68,7 @@ export class MatrizAccesoGuard implements CanActivate {
                 (indexControlAnticipos >= 0 &&
                   this.currentUrl == '/inicio/registro-anticipos') ||
                 (indexControlAnticipos >= 0 &&
-                  this.currentUrl == '/inicio/detalle-anticipo')
+                  this.currentUrl.includes('/inicio/detalle-anticipo/'))
               ) {
                 this.usuariosService.moduloAcceso = null;
                 this.usuariosService.moduloAcceso =
@@ -83,14 +82,17 @@ export class MatrizAccesoGuard implements CanActivate {
                 return true;
               } else {
                 this.alertasService.message(
-                  'D1',
+                  'Control de Viáticos',
                   `Acceso denegado - contacte al administrador para el  acceso al modulo.`
                 );
                 this.router.navigateByUrl(this.previousUrl);
               }
             },
             (error) => {
-              this.alertasService.message('D1', 'Error cargando permisos');
+              this.alertasService.message(
+                'Control de Viáticos',
+                'Error cargando permisos'
+              );
             }
           );
         return true;

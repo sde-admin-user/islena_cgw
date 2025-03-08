@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { PreloadAllModules, RouterModule, Routes, CanLoad } from '@angular/router';
+import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { MatrizAccesoGuard } from './guards/matriz-acceso.guard';
 import { UsuarioAutenticadoGuard } from './guards/usuario-autenticado.guard';
 
@@ -131,14 +131,29 @@ const routes: Routes = [
   {
     path: 'filtro-solicitudes',
     loadChildren: () => import('./pages/filtro-solicitudes/filtro-solicitudes.module').then( m => m.FiltroSolicitudesPageModule)
-  },  {
+  },
+  {
     path: 'notificaciones',
     loadChildren: () => import('./pages/notificaciones/notificaciones.module').then( m => m.NotificacionesPageModule)
   },
   {
     path: 'liquidar-gsa',
     loadChildren: () => import('./pages/liquidar-gsa/liquidar-gsa.module').then( m => m.LiquidarGsaPageModule)
-  }
+  },
+  {
+    path: 'editar-tipo-gasto',
+    loadChildren: () => import('./pages/editar-tipo-gasto/editar-tipo-gasto.module').then( m => m.EditarTipoGastoPageModule)
+  },
+  {
+    path: 'tipo-gasto',
+    loadChildren: () => import('./pages/tipo-gasto/tipo-gasto.module').then( m => m.TipoGastoPageModule)
+  },
+ 
+
+
+
+
+
 
 
 

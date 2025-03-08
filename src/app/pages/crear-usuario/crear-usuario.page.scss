@@ -1,7 +1,10 @@
-ion-toolbar {
-  --background: #fff;
+ion-toolbar{
+  --background:white;
 }
-
+.return-btn ion-icon {
+  color: #121212;
+  font-size: 26px;
+}
 ion-list-header {
   margin-top: 10px;
   margin-bottom: 20px;
@@ -10,12 +13,13 @@ ion-list-header {
   height: 100%;
   max-height: 300px;
   overflow: auto;
+margin-top: 16px;
  } 
  h3 {
   font-size: 20px;
   font-weight: 500;
  }
- 
+  
 
  form {
   height: 100%;
@@ -24,3 +28,16 @@ ion-list-header {
   zoom: 0.8;
  }
  
+ .flexitem {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-right: 20px;
+
+ }
+
+ .flexitem label {
+  display: block;
+ margin-bottom: 0;
+}

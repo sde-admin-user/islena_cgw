@@ -1,11 +1,16 @@
-import { Component, OnInit } from '@angular/core';
-import { AlertController, ModalController } from '@ionic/angular';
+import { Component, HostListener } from '@angular/core';
+import {
+  AlertController,
+  ModalController,
+  PopoverController,
+} from '@ionic/angular';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { CrearAprobadoresPage } from '../crear-aprobadores/crear-aprobadores.page';
 import { AprobadoresService } from 'src/app/services/aprobadores.service';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { ExcelService } from 'src/app/services/excel.service';
 import { filtros } from 'src/app/models/filtros';
+import { TableOptionsComponent } from 'src/app/components/table-options/table-options.component';
 
 @Component({
   selector: 'app-aprobadores',
@@ -13,6 +18,7 @@ import { filtros } from 'src/app/models/filtros';
   styleUrls: ['./aprobadores.page.scss'],
 })
 export class AprobadoresPage {
+  isSmallScreen: boolean | any;
   temp = [];
   isOpen: boolean = false;
   data: any[] = [];
@@ -20,26 +26,112 @@ export class AprobadoresPage {
   currentPage = 1;
   filtro: filtros = { nombre: 'Usuario', filtro: 'usuario' };
   filtros: any = [
-    {
-      label: 'Usuario',
-      type: 'radio',
-      value: { nombre: 'Usuario', filtro: 'usuario' },
-    },
-    {
-      label: 'Nombre',
-      type: 'radio',
-      value: { nombre: 'Nombre', filtro: 'nombre' },
-    },
+    { nombre: 'Usuario', filtro: 'usuario' },
+    { nombre: 'Nombre', filtro: 'nombre' },
   ];
+
+  // To store the selected process type (either 'solicitudes' or 'anticipos')
+  tipoProceso: string = 'solicitudes';
+
+  // For Solicitudes
+  newAprobador: string = '';
+  aprobadores: string[] = [];
+
+  // For Anticipos
+  newFlujo = {
+    nivel: null,
+    descripcion: '',
+    responsableCargo: '',
+    accionRealizada: '',
+    requisitoCondicion: '',
+    comentariosNotas: ''
+  };
+  flujos: any[] = [];
+
+
+
   constructor(
     public usuariosService: UsuariosService,
     public modalCtrl: ModalController,
     public aprobadoresService: AprobadoresService,
     public alertCrl: AlertController,
     public alertasService: AlertasService,
-    public excelservice: ExcelService
-  ) {}
+    public excelservice: ExcelService,
+    public popoverController: PopoverController
+  ) {
+    this.checkScreenSize();
+  }
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event) {
+    this.checkScreenSize();
+  }
+  checkScreenSize() {
+    this.isSmallScreen = window.innerWidth < 768;
+  }
 
+   // Function to switch the form content based on the selected process type
+   onProcessTypeChange() {
+    // Reset form-related data when switching process type
+    this.newAprobador = '';
+    this.aprobadores = [];
+    this.newFlujo = {
+      nivel: null,
+      descripcion: '',
+      responsableCargo: '',
+      accionRealizada: '',
+      requisitoCondicion: '',
+      comentariosNotas: ''
+    };
+    this.flujos = [];
+  }
+
+  // Function to add an approver for the 'solicitudes' process
+  addAprobador() {
+    if (this.newAprobador.trim()) {
+      this.aprobadores.push(this.newAprobador.trim());
+      this.newAprobador = ''; // Clear input field
+    }
+  }
+
+  // Function to add a flow step for the 'anticipos' process
+  addFlujo() {
+    if (
+      this.newFlujo.nivel &&
+      this.newFlujo.descripcion.trim() &&
+      this.newFlujo.responsableCargo.trim() &&
+      this.newFlujo.accionRealizada.trim() &&
+      this.newFlujo.requisitoCondicion.trim() &&
+      this.newFlujo.comentariosNotas.trim()
+    ) {
+      this.flujos.push({ ...this.newFlujo }); // Add new flow
+      this.newFlujo = { // Reset flow data after adding
+        nivel: null,
+        descripcion: '',
+        responsableCargo: '',
+        accionRealizada: '',
+        requisitoCondicion: '',
+        comentariosNotas: ''
+      };
+    }
+  }
+  
+  async tableOptions(e: Event) {
+    const popover = await this.popoverController.create({
+      component: TableOptionsComponent,
+      event: e,
+      componentProps: {
+        filtros: this.filtros,
+      },
+    });
+
+    await popover.present();
+
+    const { data } = await popover.onDidDismiss();
+
+    if (data) {
+      this.filtro = data;
+    }
+  }
   ionViewWillEnter() {
     this.cargarDatos();
   }
@@ -48,14 +140,16 @@ export class AprobadoresPage {
     this.alertasService.presentaLoading('Cargando datos...');
     this.aprobadoresService.syncGetAprobadoresToPromise().then(
       async (data: any) => {
-        await   this.alertasService.loadingDissmiss();
+        await this.alertasService.loadingDissmiss();
         this.temp = [...data];
         this.data = data;
       },
       async (error) => {
-        await  this.alertasService.loadingDissmiss();
-        this.alertasService.message('D1', 'Error cargando aprobadores...');
-        console.log(error);
+        await this.alertasService.loadingDissmiss();
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Error cargando aprobadores...'
+        );
       }
     );
   }
@@ -69,30 +163,6 @@ export class AprobadoresPage {
     });
     // update the data
     this.data = temp;
-  }
-  // filter options
-  async filtrarData() {
-    const alert = await this.alertCrl.create({
-      header: 'Opciones de filtro',
-      mode: 'ios',
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          handler: () => {},
-        },
-        {
-          text: 'OK',
-          role: 'confirm',
-          handler: (data: filtros) => {
-            this.filtro = data;
-          },
-        },
-      ],
-      inputs: this.filtros,
-    });
-
-    await alert.present();
   }
 
   // export to excel
@@ -108,7 +178,6 @@ export class AprobadoresPage {
   async editarElemento(item: any) {
     const alert = await this.alertCrl.create({
       header: `Editar ${item.nombre} ${item.apellido}`,
-      subHeader: '¿Qué deseas hacer?',
       mode: 'ios',
       buttons: [
         {
@@ -147,8 +216,7 @@ export class AprobadoresPage {
 
   async editarAprobador(item: any) {
     const alert = await this.alertCrl.create({
-      header: `Editar ${item.nombre} ${item.apellido}`,
-      subHeader: 'Selecciona la compañia',
+      header: `Seleccionar Compañia`,
       mode: 'ios',
       buttons: [
         {
@@ -165,7 +233,7 @@ export class AprobadoresPage {
               .syncPutAprobadorToPromise(item)
               .then((data: any) => {
                 this.alertasService.message(
-                  'D1',
+                  'Control de Viáticos',
                   'Compañia actualizada correctamente'
                 );
                 this.cargarDatos();
@@ -175,19 +243,9 @@ export class AprobadoresPage {
       ],
       inputs: [
         {
-          label: 'COOK',
+          label: 'ISLENA',
           type: 'radio',
-          value: 'COOK',
-        },
-        {
-          label: 'CVET',
-          type: 'radio',
-          value: 'CVET',
-        },
-        {
-          label: 'CRCB',
-          type: 'radio',
-          value: 'CRCB',
+          value: 'ISLENA',
         },
         {
           label: 'TODAS',
@@ -202,8 +260,7 @@ export class AprobadoresPage {
 
   async editarRole(item: any) {
     const alert = await this.alertCrl.create({
-      header: `Editar ${item.nombre} ${item.apellido}`,
-      subHeader: 'Selecciona el role',
+      header: `Seleccionar Role`,
       mode: 'ios',
       buttons: [
         {
@@ -220,7 +277,7 @@ export class AprobadoresPage {
               .syncPutAprobadorToPromise(item)
               .then((data: any) => {
                 this.alertasService.message(
-                  'D1',
+                  'Control de Viáticos',
                   'Role actualizado correctamente'
                 );
                 this.cargarDatos();
@@ -259,7 +316,7 @@ export class AprobadoresPage {
     this.isOpen = true;
     const modal = await this.modalCtrl.create({
       component: CrearAprobadoresPage,
-      cssClass: 'medium-modal',
+      cssClass: 'ui-modal',
       mode: 'ios',
     });
 
@@ -276,16 +333,14 @@ export class AprobadoresPage {
   // editar es un alert con select y actualzia role
   async borrarElemento(aprobador: any) {
     const alert = await this.alertCrl.create({
-      subHeader: 'D1',
+      subHeader: 'Control de Viáticos',
       message: `¿Desea borrar el aprobador?`,
       mode: 'ios',
       buttons: [
         {
           text: 'cancelar',
           role: 'cancel',
-          handler: () => {
-            console.log('cancel');
-          },
+          handler: () => {},
         },
         {
           text: 'continuar',
@@ -296,20 +351,19 @@ export class AprobadoresPage {
               .syncDeleteAprobadorToPromise(aprobador.id)
               .then(
                 async (data: any) => {
-                  await  this.alertasService.loadingDissmiss();
+                  await this.alertasService.loadingDissmiss();
                   this.alertasService.message(
-                    'D1',
+                    'Control de Viáticos',
                     'Aprobador borrado correctamente'
                   );
                   this.cargarDatos();
                 },
                 async (error) => {
-                 await this.alertasService.loadingDissmiss();
+                  await this.alertasService.loadingDissmiss();
                   this.alertasService.message(
-                    'D1',
+                    'Control de Viáticos',
                     'Ocurrio un error al borrar el aprobador'
                   );
-                  console.log(error);
                 }
               );
           },

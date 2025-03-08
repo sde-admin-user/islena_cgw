@@ -1,132 +1,233 @@
-<ion-header mode="ios" class="ion-no-border header-container ion-padding-top">
-  <ion-toolbar mode="md" class="toolbar-style">
-    <ion-fab-button
-      style="margin-left: 20px"
-      (click)="regresar()"
-      slot="start"
-      size="small"
-      color="any"
-    >
-      <ion-icon color="primary" name="chevron-back-outline"></ion-icon>
-    </ion-fab-button>
-    <ion-title class="title-style">
-      Anticipo #{{ adelantosService.adelantoViatico.numerO_TRANSACCION }} | {{
-      adelantosService.adelantoViatico.coD_COMPANIA }}
-    </ion-title>
+<ion-header mode="ios">
+  <ion-toolbar mode="md" class="toolbar">
     <ion-button
-      *ngIf="adelantosService.adelantoViatico.estatus != 'F' && adelantosService.adelantoViatico.estatus != 'A'"
+      class="return-btn"
+      (click)="regresar()"
+      fill="clear"
+      slot="start"
+    >
+    <ion-icon name="arrow-back-outline"></ion-icon>
+    </ion-button>
+
+    <ion-title class="title-style">
+      Anticipo #{{ adelantoViaticosService.adelantoViatico?.numerO_TRANSACCION }} | {{
+      adelantoViaticosService.adelantoViatico?.coD_COMPANIA }}
+    </ion-title>
+
+    <button
+      *ngIf="adelantoViaticosService.adelantoViatico?.estatus != 'F' && adelantoViaticosService.adelantoViatico?.estatus != 'A'"
       (click)="actualizarEstadoAnticipo()"
-      color="warning"
+      color="dark"
       expand="block"
-      mode="md"
+      mode="ios"
+      size="small"
       slot="end"
-      class="save-changes-button"
+      class="save-button"
     >
       Guardar Cambios
-    </ion-button>
+    </button>
   </ion-toolbar>
 </ion-header>
+<ion-header mode="ios">
+  <ion-toolbar mode="md">
+    <ion-segment
+      [scrollable]="true"
+      [(ngModel)]="currentStep"
+      style="background-color: transparent"
+    >
+      <ion-segment-button (click)="toggleFlujoMenu(step)" *ngFor="let step of steps; let i = index;" [value]="step.id">
+        <ion-icon style="font-size: 1.5rem;"
+        [name]="currentStep === step.id
+          ? 'checkmark-circle' : (step.id == this.currentStep ? 'checkmark-circle-outline' : 'help-circle-outline')">
+      </ion-icon>
+      <!-- You can choose an icon based on the title -->
+        <ion-label>{{ step.nombrE_FLUJO }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+<ion-menu side="end" menuId="detalle-flujo-aprobacion-menu" contentId="detalle-anticipo-content">
+  <ion-header mode="ios">
+    <ion-toolbar mode="md">
+      <ion-button (click)="toggleMenuFlujo()"   fill="clear"  mode="ios" slot="start">
+        <ion-icon color="dark" name="close-outline"></ion-icon>
+      </ion-button>
+      <ion-title>Detalle Flujo </ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content>
 
-<ion-content class="ion-padding">
-  <form id="form" #form="ngForm">
+    <ion-accordion-group  >
+      <ion-accordion value="first">
+        <ion-item slot="header" class="accordion-header"  lines="none">
+
+          <ion-label>1. Detalles Generales</ion-label>
+        </ion-item>
+        <div class="ion-padding" slot="content">
+          <ion-grid  >
+            <ion-row>
+ 
+
+              <ion-col size="12">
+                <label for="nombreFlujo" class="label">Nombre del Flujo</label>
+                <input type="text" id="nombreFlujo" [(ngModel)]="flujoStep.nombrE_FLUJO" name="nombreFlujo" class="input" placeholder="Nombre del Flujo">
+              </ion-col>
+              <ion-col size="12">
+                <label for="descripcion" class="label">Descripción</label>
+
+                <textarea id="descripcion" [(ngModel)]="flujoStep.descripcion" name="descripcion" class="textarea" placeholder="Descripción del proceso"></textarea>
+
+
+              </ion-col>
+
+
+              <ion-col size="12">
+                <label for="comentariosNotas" class="label">Requisito o Condición</label>
+                <textarea id="comentariosNotas" [(ngModel)]="flujoStep.condicion" name="requisitoCondicion" class="textarea" placeholder="Requisitos o condiciones"></textarea>
+              </ion-col>
+
+            </ion-row>
+
+
+          </ion-grid>
+
+        </div>
+      </ion-accordion>
+      <ion-accordion value="second" *ngIf="flujoStep.requierE_APROBADORES === 'S'">
+        <ion-item slot="header"   lines="none" class="accordion-header" >
+          <ion-label>2. Aprobadores</ion-label>
+        </ion-item>
+        <div   slot="content">
+          <ion-item lines="full">
+          <ion-input type="text" placeholder="Buscar Usuario"></ion-input>
+          </ion-item>
+          <ion-item *ngFor="let usuario of usuarios">
+            <ion-avatar slot="start">
+              <img [src]="'assets/user.png'" />
+            </ion-avatar>
+            <ion-label>{{ usuario.nombre }} {{ usuario.apellido }}</ion-label>
+            <ion-checkbox slot="end" [(ngModel)]="usuario.seleccionado"></ion-checkbox>
+          </ion-item>
+        </div>
+      </ion-accordion>
+
+    </ion-accordion-group>
+
+
+  </ion-content>
+</ion-menu>
+<ion-content class="ion-padding" id="detalle-anticipo-content" >
+  <ion-grid *ngIf="adelantoViaticosService.gastos.length > 0"   >
+    <ion-row>
+
+
+
+<ion-col size="12" size-md="6">
+<ion-row>
+<ion-col size="12">
+  <h3>Gastos por Usuario</h3>
+</ion-col>
+<ion-col size="12">
+
+  <canvas #lineChartCanvas class="chart"></canvas>
+</ion-col>
+</ion-row>
+</ion-col>
+<ion-col size="12" size-md="6">
+<ion-row>
+<ion-col size="12">
+  <h3>Gastos por Categoría</h3>
+</ion-col>
+<ion-col size="6">
+  <canvas #doughnutChartCanvas class="chart"></canvas>
+
+
+</ion-col>
+<ion-col size="6">
+
+  <div style="max-height: 400px; overflow: auto">
+
+    <ng-template ngFor let-gasto [ngForOf]="tiposDeGastos" let-i= >
+      <ion-item *ngIf="gasto.monto  > 0">
+        <ion-icon
+          name="square"
+          style="color: {{ gasto.color }}"
+        ></ion-icon>
+        <ion-label style="margin-left: 10px"
+          >{{ gasto.name }}</ion-label
+        >
+        <ion-badge
+          >{{ gasto.monto | currency: gasto.currency }}</ion-badge
+        >
+      </ion-item>
+    </ng-template>
+
+
+
+  </div>
+</ion-col>
+</ion-row>
+</ion-col>
+
+    </ion-row>
+  </ion-grid>
+
+
+  <ion-list class="ion-list">
     <ion-grid>
       <!-- Row 1 -->
       <ion-row>
-        <ion-col size="12">
-
-             <ion-row   >
-                <!-- Column for the list of 'gastos' -->
-                <ion-col size="6">
-                  <ion-list>
-                    <ion-col size="12">
-                      <ion-toolbar>
-                        <ion-title class="title">Tipos Gastos</ion-title>
-                      </ion-toolbar>
-                    </ion-col>
-                    <div style="max-height: 400px; overflow: auto">
-                      <ion-item *ngFor="let gasto of tiposDeGastos">
-                        <ion-icon
-                          name="square"
-                          style="color: {{ gasto.color }}"
-                        ></ion-icon>
-                        <ion-label style="margin-left: 10px"
-                          >{{ gasto.name }}</ion-label
-                        >
-                        <ion-badge
-                          >{{ gasto.monto | currency: gasto.currency
-                          }}</ion-badge
-                        >
-                      </ion-item>
-                    </div>
-                  </ion-list>
-                </ion-col>
-
-                <!-- Column for the chart -->
-                <ion-col size="6" class="ion-text-center" style="display: grid;place-content: center;">
-                  <canvas #doughnutChartCanvas class="chart"></canvas>
-                </ion-col>
-              </ion-row>
-          <ion-row>
-           
-            <ion-col size="12">
-              <ion-toolbar>
-                <ion-title class="title">Gastos / Usuarios</ion-title>
-              </ion-toolbar>
-            </ion-col>
-            <ion-col size="12">
-              <canvas
-                #lineChartCanvas
-                class="chart"
-              ></canvas>
-            </ion-col>
-          </ion-row>
-        </ion-col>
-
-        <ion-col size="12" style="margin-top: 4rem;">
-          <ion-toolbar>
-            <ion-title class="title">Detalle Anticipo</ion-title>
-          </ion-toolbar>
+        <ion-col
+          *ngIf="adelantoViaticosService.gastos.length > 0"
+          size="12"
+        >
+         <h3>Detalle Anticipo</h3>
         </ion-col>
         <ion-col size="12">
-          <ion-row class="ion-padding">
+          <ion-row >
             <ion-col size="12" size-md="3">
               <label>Estatus</label>
               <select
-                (ionChange)="estadoAnticipo($event)"
                 name="estatus"
                 class="select"
                 [(ngModel)]="estatus"
                 class="select"
               >
                 <option
-                  *ngIf="adelantosService.adelantoViatico.estatus =='P'"
+                  *ngIf="adelantoViaticosService.adelantoViatico?.estatus =='P'"
                   value="P"
                 >
                   Pendiente
                 </option>
                 <option
                   value="RA"
-                  *ngIf="adelantosService.adelantoViatico.estatus =='P' || adelantosService.adelantoViatico.estatus =='R'"
+                  *ngIf="adelantoViaticosService.adelantoViatico?.estatus =='P' || adelantoViaticosService.adelantoViatico?.estatus =='R' || adelantoViaticosService.adelantoViatico?.estatus =='RA'"
                 >
                   Requiere Aprobacion
                 </option>
                 <option
-                  *ngIf="adelantosService.adelantoViatico.estatus =='RA' && aprobador || adelantosService.adelantoViatico.estatus =='A'"
+                  *ngIf="adelantoViaticosService.adelantoViatico?.estatus =='RA' && usuarioAprobador || adelantoViaticosService.adelantoViatico?.estatus =='A'"
                   value="A"
                 >
                   Aprobado
                 </option>
                 <option
-                  *ngIf="adelantosService.adelantoViatico.estatus =='P'"
+                  *ngIf="adelantoViaticosService.adelantoViatico?.estatus =='P'"
                   value="AN"
                 >
                   Anulado
                 </option>
                 <option
-                  *ngIf="adelantosService.adelantoViatico.estatus  =='RA' && aprobador"
+                  *ngIf="adelantoViaticosService.adelantoViatico?.estatus  =='RA' && usuarioAprobador"
                   value="R"
                 >
                   Rechazado
+                  <option
+                  *ngIf="adelantoViaticosService.adelantoViatico?.estatus  =='F' && usuarioAprobador"
+                  value="F"
+                >
+
+                Finalizado
                 </option>
               </select>
             </ion-col>
@@ -136,7 +237,7 @@
               <input
                 readonly
                 type="text"
-                value="{{ adelantosService.adelantoViatico.fechA_TRANSACCION | date }}"
+                value="{{ adelantoViaticosService.adelantoViatico?.fechA_TRANSACCION | date }}"
               />
             </ion-col>
 
@@ -145,7 +246,7 @@
               <input
                 readonly
                 type="text"
-                value="{{ adelantosService.adelantoViatico.fechA_INICIAL | date }}"
+                value="{{ adelantoViaticosService.adelantoViatico?.fechA_INICIAL | date }}"
               />
             </ion-col>
 
@@ -154,19 +255,19 @@
               <input
                 readonly
                 type="text"
-                value="{{ adelantosService.adelantoViatico.fechA_FINAL | date }}"
+                value="{{ adelantoViaticosService.adelantoViatico?.fechA_FINAL | date }}"
               />
             </ion-col>
           </ion-row>
 
           <!-- Row 2 -->
-          <ion-row class="ion-padding">
+          <ion-row >
             <ion-col size="12" size-md="3">
               <label>Justificación</label>
               <input
                 readonly
                 type="text"
-                [value]="adelantosService.adelantoViatico.detalle"
+                [value]="adelantoViaticosService.adelantoViatico?.detalle"
               />
             </ion-col>
 
@@ -175,7 +276,7 @@
               <input
                 readonly
                 type="text"
-                [value]="adelantosService.adelantoViatico.moneda"
+                [value]="adelantoViaticosService.adelantoViatico?.moneda"
               />
             </ion-col>
             <ion-col size="12" size-md="3">
@@ -183,7 +284,7 @@
               <input
                 readonly
                 type="text"
-                [value]="adelantosService.adelantoViatico.monto | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda"
+                [value]="adelantoViaticosService.adelantoViatico?.monto | colones : 2 : '.' : ',' : adelantoViaticosService.adelantoViatico?.moneda"
               />
             </ion-col>
 
@@ -192,7 +293,7 @@
               <input
                 readonly
                 type="text"
-                [value]="adelantosService.adelantoViatico.utilizado | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda"
+                [value]="adelantoViaticosService.adelantoViatico?.utilizado | colones : 2 : '.' : ',' : adelantoViaticosService.adelantoViatico?.moneda"
               />
             </ion-col>
 
@@ -201,7 +302,7 @@
               <input
                 readonly
                 type="text"
-                [value]="adelantosService.adelantoViatico.restante | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda"
+                [value]="adelantoViaticosService.adelantoViatico?.restante | colones : 2 : '.' : ',' : adelantoViaticosService.adelantoViatico?.moneda"
               />
             </ion-col>
 
@@ -210,7 +311,7 @@
               <input
                 readonly
                 type="text"
-                [value]="adelantosService.adelantoViatico.excedente | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda"
+                [value]="adelantoViaticosService.adelantoViatico?.excedente | colones : 2 : '.' : ',' : adelantoViaticosService.adelantoViatico?.moneda"
               />
             </ion-col>
             <ion-col size="12" size-md="3">
@@ -218,7 +319,7 @@
               <input
                 readonly
                 type="text"
-                [value]="adelantosService.adelantoViatico.asiento"
+                [value]="adelantoViaticosService.adelantoViatico?.asiento"
               />
             </ion-col>
 
@@ -227,183 +328,186 @@
               <input
                 readonly
                 type="text"
-                [value]="adelantosService.adelantoViatico.asientO_CIERRE"
+                [value]="adelantoViaticosService.adelantoViatico?.asientO_CIERRE"
               />
             </ion-col>
           </ion-row>
         </ion-col>
       </ion-row>
     </ion-grid>
-    <ion-grid >
+  </ion-list>
+
+  <ion-list class="ion-list">
+
+    <ion-segment name="segment" [(ngModel)]="segment" (ionChange)="changeTabs($event)">
+      <ion-segment-button value="P">
+        <ion-label>Pendientes ( {{ p }} )</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="RA">
+        <ion-label>Requieren Aprobación ( {{ ra }} ) </ion-label>
+      </ion-segment-button>
+
+      <ion-segment-button value="A">
+        <ion-label>Aprobadas ( {{ a}} )</ion-label>
+      </ion-segment-button>
+
+
+      <ion-segment-button value="R">
+        <ion-label>Rechazadas ( {{ r }} )</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+  </ion-list>
+
+  <ion-list>
+
+    <ion-grid class="header-grid">
       <ion-row>
-        <ion-col size="12" class="ion-padding">
-          <div class="tabs-wrapper">
-            <div class="tabs">
-              <div class="tab" [class.active]="activeTab === 'p'" (click)="changeTabs('p')">
-                <ion-icon color="primary" name="time" slot="start" size="large" style="margin-right: 20px;"></ion-icon>
-                <span class="tab-label">Pendientes</span>
-                <span class="tab-count">{{ p }}</span>
-              </div>
-              <div class="tab" [class.active]="activeTab === 'ra'" (click)="changeTabs('ra')">
-                <ion-icon color="warning" name="alert-circle-outline" slot="start" size="large" style="margin-right: 20px;"></ion-icon>
-                <span  class="tab-label">Requieren Aprobación</span>
-                <span class="tab-count">{{ ra }}</span>
-              </div>
-              <div class="tab" [class.active]="activeTab === 'a'" (click)="changeTabs('a')">
-                <ion-icon color="success" name="checkmark-circle-outline" slot="start" size="large" style="margin-right: 20px;"></ion-icon>
-                <span class="tab-label">Aprobadas</span>
-                <span class="tab-count">{{ a }}</span>
-              </div>
-              <div class="tab" [class.active]="activeTab === 'r'" (click)="changeTabs('r')">
-                <ion-icon color="danger" name="close-circle-outline" slot="start" size="large" style="margin-right: 20px;"></ion-icon>
-                <span class="tab-label">Rechazadas</span>
-                <span class="tab-count">{{ r }}</span>
-              </div>
-            </div>
-     
-          </div>
+        <ion-col size="4">
+        <h3>Lista Colaboradores</h3>
         </ion-col>
-
-        <ion-col size="12" class="ion-padding">
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th colspan="5" class="header-th">
-                  <ion-grid class="header-grid">
-                    <ion-row>
-                      <ion-col size="4">
-                        <ion-title>Lista Usuarios</ion-title>
-                      </ion-col>
-                      <ion-col size="8" class="search-box">
-                        <ion-item>
-                          <ion-icon slot="start" name="search"></ion-icon>
-                          <ion-input
-                            (ionInput)="updateFilter($event,filtro)"
-                            type="text"
-                            placeholder="Buscar {{filtro.nombre}}"
-                          ></ion-input>
-                        </ion-item>
-                        <span class="fab-buttons">
-                          <ion-button
-                            color="secondary"
-                            (click)="createTxtFileFromArray()"
-                          >
-                            <ion-icon
-                              slot="start"
-                              color="light"
-                              slot="start"
-                              name="cloud-download-outline"
-                            ></ion-icon>
-                            <ion-label color="light">Txt</ion-label>
-                          </ion-button>
-                          <ion-button
-                            (click)="liquidacionAnticipo()"
-                            color="success"
-                            type="submit"
-                          >
-                            <ion-icon
-                              slot="start"
-                              color="light"
-                              slot="start"
-                              name="checkmark"
-                            ></ion-icon>
-                            <ion-label color="light"
-                              >{{adelantosService.adelantoViatico.estatus == 'F'
-                              ? 'Detalle' : 'Liquidar Anticipo'}}</ion-label
-                            >
-                          </ion-button>
-                        </span>
-                      </ion-col>
-                    </ion-row>
-                  </ion-grid>
-                </th>
-              </tr>
-              <tr>
-                <th>
-                  <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
-                </th>
-                <th>Usuario</th>
-                <th>Monto</th>
-                <th>Estatus</th>
-                <th>Opciones</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              <tr *ngIf="paginatedData.length ==0">
-                <td colspan="5" class="ion-text-center">No Data found</td>
-              </tr>
-
-              <tr *ngFor="let item of paginatedData">
-                <td>
-                  <ion-checkbox value=""></ion-checkbox>
-                </td>
-                <td>{{item.usuario}}</td>
-                <td>
-                  {{item.monto | colones : 2 : '.' : ',' :
-                  adelantosService.adelantoViatico.moneda }}
-                </td>
-                <td>
-                  <ion-badge slot="end" color="{{getBadgeColor(item.estatus)}}"
-                    >{{ item.estatus == 'P' ? 'Pendiente' : item.estatus == 'A'
-                    ? 'Aprobado' : item.estatus == 'R' ? 'Rechazado' :
-                    item.estatus == 'RA' ? 'Requiere Aprobación' : ''
-                    }}</ion-badge
-                  >
-                </td>
-                <td class="last-column">
-                  <ion-button fill="clear" (click)="lineaGastos(item)">
-                    <ion-icon
-                      color="warning"
-                      slot="start"
-                      name="create"
-                    ></ion-icon>
-                    <ion-label color="warning">Editar</ion-label>
-                  </ion-button>
-                
-                </td>
-              </tr>
-            </tbody>
-
-            <tfoot>
-              <tr>
-                <td colspan="5">
-                  <div class="foot">
-                    <ion-label
-                      >Total {{ paginatedData.length }} |
-                      {{data.length}}</ion-label
-                    >
-                    <div class="tfoot">
-                      <ion-button
-                        size="small"
-                        fill="clear"
-                        [disabled]="currentPage === 1"
-                        (click)="previousPage()"
-                        class="left"
-                      >
-                        <ion-icon name="chevron-back-outline"></ion-icon>
-                      </ion-button>
-                      <ion-label
-                        >{{ currentPage }} of {{ totalPages }}</ion-label
-                      >
-                      <ion-button
-                        size="small"
-                        fill="clear"
-                        [disabled]="currentPage === totalPages"
-                        (click)="nextPage()"
-                        class="right"
-                      >
-                        <ion-icon name="chevron-forward-outline"></ion-icon>
-                      </ion-button>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+        <ion-col size="8" class="search-box">
+          <ion-item>
+            <ion-icon slot="start" name="search"></ion-icon>
+            <ion-input
+              (ionInput)="updateFilter($event,filtro)"
+              type="text"
+              placeholder="Buscar {{filtro.nombre}}"
+            ></ion-input>
+          </ion-item>
+          <span class="fab-buttons">
+            <ion-button
+              color="secondary"
+              (click)="createTxtFileFromArray()"
+            >
+              <ion-icon
+                slot="start"
+                color="light"
+                slot="start"
+                name="cloud-download-outline"
+              ></ion-icon>
+              <ion-label color="light">Txt</ion-label>
+            </ion-button>
+            <ion-button
+              *ngIf="adelantoViaticosService.adelantoViatico?.estatus == 'F' || adelantoViaticosService.adelantoViatico?.estatus == 'A'"
+              (click)="liquidacionAnticipo()"
+              color="success"
+              type="submit"
+            >
+              <ion-icon
+                slot="start"
+                color="light"
+                slot="start"
+                name="checkmark"
+              ></ion-icon>
+              <ion-label color="light"
+                >{{adelantoViaticosService.adelantoViatico?.estatus == 'F'
+                ? 'Detalle' : 'Liquidar Anticipo'}}</ion-label
+              >
+            </ion-button>
+          </span>
         </ion-col>
       </ion-row>
     </ion-grid>
-   
-  </form>
+    <table  >
+      <thead>
+
+        <tr>
+          <th>
+            <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
+          </th>
+          <th>Usuario</th>
+          <th>Monto</th>
+          <th>Estatus</th>
+          <th>Opciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngIf="paginatedData.length ==0">
+          <td colspan="5" class="ion-text-center">No Data found</td>
+        </tr>
+
+        <tr *ngFor="let item of paginatedData">
+          <td>
+            <ion-checkbox value=""></ion-checkbox>
+          </td>
+          <td>{{item.usuario}}</td>
+          <td>
+            {{item.monto | colones : 2 : '.' : ',' :
+            adelantoViaticosService.adelantoViatico?.moneda }}
+          </td>
+          <td>
+            <ion-badge slot="end" color="{{getBadgeColor(item.estatus)}}"
+              >{{ item.estatus == 'P' ? 'Pendiente' : item.estatus == 'A'
+              ? 'Aprobado' : item.estatus == 'R' ? 'Rechazado' :
+              item.estatus == 'RA' ? 'Requiere Aprobación' : ''
+              }}</ion-badge
+            >
+          </td>
+          <td class="last-column">
+            <ion-button fill="clear" (click)="lineaGastos(item)">
+              <ion-icon
+                color="warning"
+                slot="start"
+                name="create"
+              ></ion-icon>
+              <ion-label color="warning">Editar</ion-label>
+            </ion-button>
+
+            <ion-button fill="clear"  (click)="generarPdfUsuario(item)" *ngIf="adelantoViaticosService.adelantoViatico?.estatus  =='F'">
+              <ion-icon
+                color="dark"
+                slot="start"
+                name="download"
+              ></ion-icon>
+              <ion-label color="dark">Descargar</ion-label>
+            </ion-button>
+          </td>
+        </tr>
+      </tbody>
+
+      <tfoot>
+        <tr>
+          <td colspan="5">
+            <div class="foot">
+              <ion-label
+                >Total {{ paginatedData.length }} |
+                {{data.length}}</ion-label
+              >
+              <div class="tfoot">
+                <ion-button
+                  size="small"
+                  fill="clear"
+                  [disabled]="currentPage === 1"
+                  (click)="previousPage()"
+                  class="left"
+                >
+                  <ion-icon name="chevron-back-outline"></ion-icon>
+                </ion-button>
+                <ion-label
+                  >{{ currentPage }} of {{ totalPages }}</ion-label
+                >
+                <ion-button
+                  size="small"
+                  fill="clear"
+                  [disabled]="currentPage === totalPages"
+                  (click)="nextPage()"
+                  class="right"
+                >
+                  <ion-icon name="chevron-forward-outline"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </ion-list>
 </ion-content>
+
+<ion-fab-button (click)="generarPdf()" style="position: absolute;top: 35px;right: 35px;z-index: 2000;" color="any" *ngIf="adelantoViaticosService.adelantoViatico?.estatus  =='F'">
+<ion-avatar style="height: 40px;">
+  <img style="object-fit: contain;height: 40px;" src="assets/pdf.png" alt="">
+</ion-avatar>
+</ion-fab-button>

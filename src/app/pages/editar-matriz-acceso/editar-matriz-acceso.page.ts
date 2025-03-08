@@ -1,5 +1,5 @@
 import { Component, Input, ChangeDetectorRef, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { ModalController } from '@ionic/angular';
 import { MatrizAcceso } from 'src/app/models/matrizAcceso';
 import { Modulos } from 'src/app/models/modulos';
@@ -16,12 +16,9 @@ import { UsuariosService } from 'src/app/services/usuarios.service';
   templateUrl: './editar-matriz-acceso.page.html',
   styleUrls: ['./editar-matriz-acceso.page.scss'],
 })
-
 export class EditarMatrizAccesoPage implements OnInit {
-
-  @Input() modulos: Modulos[] = []
+  @Input() modulos: Modulos[] = [];
   @Input() acceso: MatrizAcceso;
- 
   readonly = true;
   constructor(
     public modalCtrl: ModalController,
@@ -34,40 +31,36 @@ export class EditarMatrizAccesoPage implements OnInit {
     public cd: ChangeDetectorRef,
     public modulosMatrizccesoService: ModulosMatrizAccesoService,
     private fb: FormBuilder
-  ) {
- 
-    
-  }
+  ) {}
 
   toggle(mod: Modulos, $event) {
     let i = this.modulos.findIndex((modulo) => modulo.id == mod.id);
-if(i >=0){
-  this.modulos[i].seleccionado = $event.detail.checked;
-}
+    if (i >= 0) {
+      this.modulos[i].seleccionado = $event.detail.checked;
+    }
   }
   cerrarModal() {
     this.modalCtrl.dismiss();
   }
 
   ngOnInit() {
-  
   }
   async editarRolAcceso() {
- 
+    this.alertasService.presentaLoading('Guardando cambios..');
     await this.modulosMatrizccesoService.syncDeleteModuloMatrizAccesoToPromise(
       this.acceso.id
     );
 
-    this.alertasService.presentaLoading('Guardando cambios..');
     this.matrizAccesoService.syncPutMatrizAccesoToPromise(this.acceso).then(
       (resp) => {
-      
         this.matrizAccesoService.syncGetMatrizAccesotoToPromise().then(
-         async (accesos) => {
- 
+          async (accesos) => {
             this.matrizAccesoService.matrizAcceso = accesos;
             if (this.modulos.length == 0) {
-              this.alertasService.message('D1', 'Acceso actualizado');
+              this.alertasService.message(
+                'Control de Viáticos',
+                'Acceso actualizado'
+              );
               this.modalCtrl.dismiss(true);
             }
 
@@ -84,21 +77,30 @@ if(i >=0){
                 );
               }
               if (index == this.modulos.length - 1) {
-                await    this.alertasService.loadingDissmiss();
-                this.alertasService.message('D1', 'Acceso actualizado');
+                await this.alertasService.loadingDissmiss();
+                this.alertasService.message(
+                  'Control de Viáticos',
+                  'Acceso actualizado'
+                );
                 this.modalCtrl.dismiss(true);
               }
             });
           },
-         async  (error) => {
-            await    this.alertasService.loadingDissmiss();
-            this.alertasService.message('D1', 'Lo sentimos algo salio mal..');
+          async (error) => {
+            await this.alertasService.loadingDissmiss();
+            this.alertasService.message(
+              'Control de Viáticos',
+              'Lo sentimos algo salio mal..'
+            );
           }
         );
       },
-    async   (error) => {
-        await    this.alertasService.loadingDissmiss();
-        this.alertasService.message('D1', 'Lo sentimos algo salio mal..');
+      async (error) => {
+        await this.alertasService.loadingDissmiss();
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Lo sentimos algo salio mal..'
+        );
       }
     );
   }

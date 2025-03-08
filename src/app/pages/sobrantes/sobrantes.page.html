@@ -1,49 +1,102 @@
 <ion-header mode="ios">
   <ion-toolbar mode="md">
-    <ion-button (click)="cerrarModal()"   fill="clear"  slot="start">
-      <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
-     </ion-button>
-    <ion-title  >Sobrantes</ion-title>
-  
+    <ion-button
+      class="return-btn"
+      (click)="cerrarModal()"
+      fill="clear"
+      slot="start"
+    >
+    <ion-icon name="arrow-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Gestion Sobrantes</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <form id="form" (ngSubmit)="actualizarSobrante(fSobrante)"     #fSobrante="ngForm" class="ion-padding">
-  <ion-grid >
+<ion-content class="ion-padding">
+  <ion-grid>
     <ion-row>
-
       <ion-col size="6" *ngIf="sobrante">
-
-        <app-input name="monto" [readonly]="readonly" label="Monto Sobrante" ngModel="{{sobrante.monto | colones}}"></app-input>
-         
+        <label for="" class="label">Monto Sobrante</label>
+        <input
+          type="text"
+          class="input"
+          name="monto"
+          [readonly]="readonly"
+          ngModel="{{sobrante.monto | colones}}"
+        />
       </ion-col>
 
       <ion-col size="6">
-<app-select [readonly]="readonly" label="Metodo Devolucion" name="metodO_DEVOLUCION" [data]="metodoDevolucion" ngModel="{{sobrante.metodO_DEVOLUCION}}"></app-select>
+        <label for="" class="label">Metodo Devolucion</label>
+
+        <select
+          name="select"
+          id=""
+          [disabled]="readonly"
+          ngModel="{{sobrante.metodO_DEVOLUCION}}"
+        >
+          <option [value]="item.id" *ngFor="let item of metodoDevolucion">
+            {{item.valor}}
+          </option>
+        </select>
       </ion-col>
       <ion-col size="6">
-
-        <app-input name="telefono" [readonly]="readonly"  label="Telefono" ngModel="{{sobrante.telefono}}"  ></app-input>
-   
+        <label for="" class="label">Telefono</label>
+        <input
+          type="text"
+          class="input"
+          name="telefono"
+          [readonly]="readonly"
+          ngModel="{{sobrante.telefono}}"
+        />
       </ion-col>
       <ion-col size="6">
-
-        <app-input name="cuenta" [readonly]="readonly" label="Cuenta" ngModel="{{sobrante.cuenta}}"  ></app-input>
-   
+        <label for="" class="label">Cuenta</label>
+        <input
+          type="text"
+          class="input"
+          name="cuenta"
+          [readonly]="readonly"
+          ngModel="{{sobrante.cuenta}}"
+        />
       </ion-col>
       <ion-col size="6">
-        <app-select [readonly]=" sobrante.estatus == 'A' ? true : false" label="Estatus" name="estatus" [data]="estatus" ngModel="{{sobrante.estatus}}"></app-select>
-             </ion-col>
-             <ion-col size="6">
-
-              <app-input name="observaciones"  label="Observaciones" ngModel="{{sobrante.observaciones}}"  ></app-input>
-         
-            </ion-col>
-      
+        <label for="" class="label">Estatus</label>
+        <select
+          name="select"
+          id=""
+          [disabled]=" sobrante.estatus == 'A' ? true : false"
+          [(ngModel)]="estado"
+        >
+          <option [value]="item.id" *ngFor="let item of estatus">
+            {{item.valor}}
+          </option>
+        </select>
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">Observaciones</label>
+        <input
+          type="text"
+          class="input"
+          name="observaciones"
+          [(ngModel)]="sobrante.observaciones"
+        />
+      </ion-col>
     </ion-row>
   </ion-grid>
-  
-<app-button *ngIf="sobrante.estatus == 'RA' || sobrante.estatus == 'P' || sobrante.estatus == 'R'" style="position: fixed;bottom: 1rem;width:95%"  label="Actualizar" ></app-button>
-  </form>
 </ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button
+      expand="block"
+      color="dark"
+      mode="ios"
+      class="ion-margin"
+      *ngIf="sobrante.estatus == 'RA' || sobrante.estatus == 'P' || sobrante.estatus == 'R'"
+      (click)="actualizarSobrante()"
+    >
+      Actualizar Solicitud
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

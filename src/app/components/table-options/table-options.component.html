@@ -1,0 +1,10 @@
+<ion-list>
+  <ion-radio-group name="filter" value="">
+ 
+    <ion-item *ngFor="let filtro of filtros" (click)="returnValue(filtro)">
+      <ion-label>{{filtro.nombre}}</ion-label>
+      <ion-radio [value]="filtro" slot="end"></ion-radio>
+    </ion-item>
+ 
+  </ion-radio-group>
+</ion-list>

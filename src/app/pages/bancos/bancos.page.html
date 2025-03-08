@@ -1,0 +1,231 @@
+<app-main-header></app-main-header>
+<ion-menu side="end" menuId="cuentas-gastos-menu" contentId="cuentas-gastos-content">
+  <ion-header>
+    <ion-toolbar>
+      <ion-button (click)="abrirMenu()"   fill="clear"  mode="ios" slot="start">
+        <ion-icon color="dark" name="close-outline"></ion-icon>
+      </ion-button>
+      <ion-title>{{banco.id ? 'Editar' : 'Crear' }} Banco</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    <ion-grid >
+      <ion-row>
+
+        <ion-col size="12">
+          <label for="estado" class="label">
+            Estado
+          </label>
+          <select name="estado" id="estado" [(ngModel)]="banco.estado">
+            <option value="" disabled selected>Seleccionar</option>
+            <option value="A">Activo</option>
+            <option value="I">Inactivo</option>
+          </select>
+                  </ion-col>
+
+        <ion-col size="12">
+          <label for="nombre-cuenta" class="label">Nombre del banco</label>
+          <input type="text" id="nombre-cuenta" name="nombre-cuenta" class="input" placeholder="Nombre del banco" [(ngModel)]="banco.nombrE_BANCO">
+        </ion-col>
+
+        <ion-col size="12">
+          <label for="numero-cuenta" class="label">Código Banco</label>
+          <input type="text" id="numero-cuenta" name="numero-cuenta" class="input" placeholder="Código del Banco" [(ngModel)]="banco.codigO_BANCO">
+        </ion-col>
+
+
+        <ion-col size="12">
+          <label for="descripcion" class="label">Descripción</label>
+          <textarea id="descripcion" name="descripcion" class="textarea" placeholder="Descripción del banco" [(ngModel)]="banco.descripcion"></textarea>
+        </ion-col>
+      </ion-row>
+
+    </ion-grid>
+  </ion-content>
+  <ion-footer mode="ios">
+    <ion-toolbar mode="md">
+  <ion-button  (click)="guardarCompaniaBanco()"  expand="block"  fill="solid" color="dark" mode="ios" class="ion-margin">
+    {{banco.id ? 'Editar' : 'Crear' }} Banco
+  </ion-button>
+    </ion-toolbar>
+  </ion-footer>
+</ion-menu>
+<ion-content id="cuentas-gastos-content">
+  <div class="container">
+    <div class="header">
+      <h1>{{ data.length }} Bancos</h1>
+    </div>
+    <div class="filters">
+      <div class="left">
+        <select>
+          <option>Todas las Bancos</option>
+        </select>
+        <button (click)="tableOptions($event)"  *ngIf="usuariosService.moduloAcceso.r">
+          <i>
+            <img
+              src="assets/google_icons/page_info_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+              alt=""
+            />
+          </i>
+          <ion-label *ngIf="!isSmallScreen"> Filtros </ion-label>
+        </button>
+        <button (click)="descargarDatos()" *ngIf="usuariosService.moduloAcceso.r">
+          <i>
+            <img
+              src="assets/google_icons/download_24dp_FFF_FILL0_wght400_GRAD0_opsz24.svg"
+              alt=""
+            />
+          </i>
+          <ion-label *ngIf="!isSmallScreen">Descargar</ion-label>
+        </button>
+      </div>
+      <div class="right">
+        <button class="create-columns" (click)="abrirMenu()"  *ngIf="usuariosService.moduloAcceso.c">
+          <i>
+            <img
+              src="assets/google_icons/add_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+              alt=""
+            />
+          </i>
+          Nueva Banco
+        </button>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th [attr.colspan]="isSmallScreen ? 1 : 3">
+            <input
+              class="search-bar"
+              type="text"
+              placeholder="Buscar {{filtro.nombre}}"
+              (input)="updateFilter($event,filtro)"
+            />
+          </th>
+          <th [attr.colspan]="isSmallScreen ? 1 : 3">
+            <div class="search-right">
+              <ion-label *ngIf="!isSmallScreen">Mostrando</ion-label>
+              <select [(ngModel)]="pageSize">
+                <option value="6">6</option>
+                <option value="10">10</option>
+                <option [value]="data.length">Todas</option>
+              </select>
+            </div>
+          </th>
+        </tr>
+        <tr>
+          <th *ngIf="!isSmallScreen">
+            <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
+          </th>
+          <th *ngIf="!isSmallScreen">CÓDIGO BANCO</th>
+          <th>NOMBRE BANCO</th>
+
+
+          <th *ngIf="!isSmallScreen">ESTADO</th>
+          <th *ngIf="!isSmallScreen">OPCIONES</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let item of paginatedData; let i = index"
+          class="animate__animated animate__fadeInUp"
+        >
+          <td *ngIf="!isSmallScreen">
+            <ion-checkbox [(ngModel)]="item.seleccionado"></ion-checkbox>
+          </td>
+          <td>{{item.codigO_BANCO}}</td>
+          <td>
+            <div class="column-info">
+              <img src="assets/user.png" alt="" class="column-avatar" />
+              <div>
+                <div class="column-name">
+                  {{ item.nombrE_BANCO }}
+                </div>
+
+              </div>
+            </div>
+          </td>
+
+
+          <td *ngIf="!isSmallScreen">
+            <span
+              class="status-badge"
+              [ngClass]="{ 'completed': item.estado === 'A','canceled': item.estado ==='I'}"
+            >
+              {{ item.estado ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+
+          <td>
+            <div class="action-btns">
+              <button
+                class="btn-icon"
+                (click)="editarElemento(item)"
+                title="Detalle Usuario"
+                *ngIf="usuariosService.moduloAcceso.u"
+              >
+                <i>
+                  <img
+                    src="assets/google_icons/edit_square_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+                    alt=""
+                  />
+                </i>
+              </button>
+              <button
+                class="btn-icon"
+                title="Eliminar Usuario"
+                (click)="borrarElemento(item)"
+                *ngIf="usuariosService.moduloAcceso.d"
+              >
+                <i>
+                  <img
+                    src="assets/google_icons/delete_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+                    alt=""
+                  />
+                </i>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <!-- More rows would be added here -->
+      </tbody>
+      <tfoot>
+        <tr>
+          <td [attr.colspan]="isSmallScreen ? 2 : 6">
+            <div class="pagination">
+              <span>Total {{ paginatedData.length }} | {{ data.length }}</span>
+              <div class="pagination-controls">
+                <button
+                  class="btn-page"
+                  [disabled]="currentPage === 1"
+                  (click)="previousPage()"
+                >
+                  <i>
+                    <img
+                      src="assets/google_icons/chevron_backward_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg"
+                      alt=""
+                    />
+                  </i>
+                </button>
+                <span>{{ currentPage }} of {{ totalPages }}</span>
+                <button
+                  class="btn-page"
+                  [disabled]="currentPage === totalPages"
+                  (click)="nextPage()"
+                >
+                  <i>
+                    <img
+                      src="assets/google_icons/chevron_forward_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg"
+                      alt=""
+                    />
+                  </i>
+                </button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</ion-content>

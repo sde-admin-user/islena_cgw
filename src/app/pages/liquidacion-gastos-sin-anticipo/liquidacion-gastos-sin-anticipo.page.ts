@@ -1,13 +1,21 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  ChangeDetectorRef,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import { GastoSinAnticipo } from 'src/app/models/gastoSinAnticipo';
 import { GastosSinAnticipoService } from 'src/app/services/gastos-sin-anticipo.service';
 import { GraficosService } from 'src/app/services/graficos.service';
 import { EstadisticasPage } from '../estadisticas/estadisticas.page';
-import { AlertController, ModalController, PopoverController } from '@ionic/angular';
+import {
+  AlertController,
+  ModalController,
+  PopoverController,
+} from '@ionic/angular';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 import { LineaGastosSinAnticipoPage } from '../linea-gastos-sin-anticipo/linea-gastos-sin-anticipo.page';
-import { LiquidacionSinAnticipoPage } from '../liquidacion-sin-anticipo/liquidacion-sin-anticipo.page';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { format } from 'date-fns';
 import { CalendarioPopoverPage } from '../calendario-popover/calendario-popover.page';
@@ -17,6 +25,7 @@ import { AprobadoresService } from 'src/app/services/aprobadores.service';
 import { CorreoService } from 'src/app/services/correo.service';
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
 import { Notificaciones } from 'src/app/models/notificaciones';
+import Chart from 'chart.js/auto';
 interface usuariosGastos {
   usuario: string;
   pendientes: number;
@@ -27,7 +36,6 @@ interface filtros {
   nombre: any;
   filtro: any;
 }
-
 interface apro {
   id: number;
   usuario: string;
@@ -36,7 +44,6 @@ interface apro {
   role: string;
   coD_COMPANIA: string;
   departamento: string;
-
 }
 @Component({
   selector: 'app-liquidacion-gastos-sin-anticipo',
@@ -66,7 +73,7 @@ export class LiquidacionGastosSinAnticipoPage {
   currentPage = 1;
   filtro: filtros = { nombre: 'Usuario', filtro: 'usuario' };
   formatoFecha = new Date(format(new Date(), 'yyy/MM/dd')).toISOString();
-  opciones = ['COOK', 'CVET', 'CRCB'];
+  opciones = ['ISLENA'];
   liquidacion = {
     id: null,
     creadO_POR: null,
@@ -87,9 +94,16 @@ export class LiquidacionGastosSinAnticipoPage {
     lineas: null,
     ultimA_FECHA_MODIFICACION: null,
   };
-aprobadores: apro[] = [];
-aprobador = false;
-estatus = null;
+  aprobadores: apro[] = [];
+  aprobador = false;
+  estatus = null;
+  @ViewChild('doughnutChartCanvas') doughnutChartCanvas: ElementRef;
+  @ViewChild('lineChartCanvas') lineChartCanvas: ElementRef;
+  doughnutChart: any;
+  tiposDeGastos = [];
+  users = [];
+  activeTab: string = 'P';
+
   constructor(
     public gastosSinanticipoService: GastosSinAnticipoService,
     public graficosService: GraficosService,
@@ -101,121 +115,111 @@ estatus = null;
     public popOverCtrl: PopoverController,
     public router: Router,
     public liquidacionesSinAnticipoService: LiquidacionSinAnticipoService,
-    public aprobadoresService:AprobadoresService,
+    public aprobadoresService: AprobadoresService,
     public alertCtrl: AlertController,
     public correosService: CorreoService,
     public notificacionesService: NotificacionesService
   ) {}
-  guardarLiquidacion() {
-    if(this.estatus == 'RA') return this.notificarAprobador();
-    this.liquidacion.estatus = this.estatus;
-   this.procederLiquidacion();
+
+  ngAfterViewInit() {
+    this.loadData();
   }
-procederLiquidacion(){
-  this.liquidacion.estatus = this.estatus;
-  this.alertasService.presentaLoading('Guardando Liquidacion...');
-  if (this.gastosSinanticipoService.liquidacionAnticipo) {
- 
-    this.liquidacionesSinAnticipoService
-      .syncPutLiquidacionSinAnticipoToPromise(this.liquidacion)
-      .then(
-        async (resp) => {
-          await this.alertasService.loadingDissmiss();
-          this.router.navigate(['/inicio/gastos-sin-anticipo']);
-          this.alertasService.message(
-            'D1',
-            'Liquidacion Actualizada Correctamente'
-          );
-        },
-        async (error) => {
-          await this.alertasService.loadingDissmiss();
-          this.alertasService.message(
-            'D1',
-            'Lo sentimos ha ocurrido un error al guardar la liquidacion'
-          );
-        }
-      );
-  } else {
-    this.liquidacion.fechA_INICIAL = new Date(
-      this.gastosSinanticipoService.fechaInicioMes
-    );
-    this.liquidacion.fechA_FINAL = new Date(
-      this.gastosSinanticipoService.fechaFinMes
-    );
-    this.liquidacion.monto = this.utilizado;
-    this.liquidacion.lineas = this.usuarios.length;
-    this.liquidacion.coD_COMPANIA =
-      this.gastosSinanticipoService.compania.descripcion;
-    this.liquidacion.moneda = this.gastosSinanticipoService.moneda;
-    this.liquidacion.fecha = new Date();
-    this.liquidacion.ultimA_FECHA_MODIFICACION = new Date();
-    this.liquidacion.creadO_POR = this.usuariosService.usuario.usuario;
-    this.liquidacion.modificadO_POR = this.usuariosService.usuario.usuario;
-    let totalGastos = 0;
-    this.liquidacionesSinAnticipoService
-      .syncPostLiquidacionSinAnticipoToPromise(this.liquidacion)
-      .then(
-        (resp: any) => {
-          this.usuarios.forEach((usuario, index) => {
-            usuario.gastos.forEach(async (gasto) => {
-              gasto.iD_LINEA_LIQUIDACION = resp.id;
-              await this.gastosSinanticipoService.syncPutGastoSinAnticipoToPromise(
-                gasto
-              );
-              if (index == this.usuarios.length - 1) {
-                await this.alertasService.loadingDissmiss();
-                this.router.navigate(['/inicio/gastos-sin-anticipo']);
-                this.alertasService.message(
-                  'D1',
-                  'Liquidacion Guardada Correctamente'
-                );
-              }
-            });
-          });
-        },
-        async (error) => {
-          await this.alertasService.loadingDissmiss();
-          this.alertasService.message(
-            'D1',
-            'Lo sentimos ha ocurrido un error al guardar la liquidacion'
-          );
-        }
-      );
-  }
-}
- 
-  async notificarAprobador() {
-    const alert = await this.alertCtrl.create({
-      header: 'Requiere Aprobación',
-      message: 'Esta acción notificara a los aprobadores',
-      buttons: [
-        {
-          text: 'Cancelar',
-          role: 'cancel',
-          handler: () => {
-        
+
+  createDoughnutChart() {
+    // Ensure the canvas element is available
+    if (!this.doughnutChartCanvas) return;
+
+    const context = this.doughnutChartCanvas.nativeElement.getContext('2d');
+
+    // Use map to transform tiposDeGastos into chart data
+    const labels = this.tiposDeGastos.map((gasto) => gasto.name);
+    const data = this.tiposDeGastos.map((gasto) => gasto.monto);
+    const backgroundColor = this.tiposDeGastos.map((gasto) => gasto.color);
+
+    // Now create the chart with dynamic data
+    this.doughnutChart = new Chart(context, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Tipos de Gastos',
+            data: data,
+            backgroundColor: backgroundColor,
+            hoverOffset: 4,
+          },
+        ],
+      },
+      options: {
+        cutout: '50%', // Adjust cutout size as needed
+        responsive: true,
+        plugins: {
+          tooltip: {
+            mode: 'point',
+            callbacks: {
+              label: function (context) {
+                let label = context.label || '';
+                if (label) {
+                  label += ': ';
+                }
+                if (context.parsed !== null) {
+                  label += new Intl.NumberFormat('es-ES', {
+                    style: 'currency',
+                    currency: 'EUR',
+                  }).format(context.parsed);
+                }
+                return label;
+              },
+            },
+          },
+          legend: {
+            display: false,
           },
         },
-        {
-          text: 'Continuar',
-          role: 'confirm',
-          handler: () => {
-          
-            if(this.aprobadores.length == 0) return this.alertasService.message('D1','No hay aprobadores configurados');
-            this.notificarAprobadores();
-            this.procederLiquidacion();
-          },
+        onHover: (event: any, chartElement) => {
+          event.native.target.style.cursor = chartElement[0]
+            ? 'pointer'
+            : 'default';
         },
-      ],
+      },
+    });
+  }
+
+  createLineChart() {
+    const context = this.lineChartCanvas.nativeElement.getContext('2d');
+    const labels = this.tiposDeGastos.map((gasto) => gasto.name); // Extracting names for the x-axis labels
+
+    // Create datasets for each user
+    const datasets = this.users.map((user) => {
+      return {
+        label: user.name,
+        data: user.gastos, // The data array for each user's expenses
+        borderColor: this.getRandomColor(), // A function to get a unique color for each user's line
+        fill: false,
+        tension: 0.1, // Makes the line chart curved
+      };
     });
 
-    await alert.present();
-
-    const { role } = await alert.onDidDismiss();
-  
+    new Chart(context, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: datasets,
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+          },
+        },
+        plugins: {
+          legend: {
+            display: true,
+          },
+        },
+      },
+    });
   }
-
-
 
   getBadgeColor(estatus: string) {
     switch (estatus) {
@@ -231,44 +235,211 @@ procederLiquidacion(){
         return 'primary';
     }
   }
+  changeTabs($event): void {
+    this.activeTab = $event.detail.value;
+    this.segment = this.activeTab;
+    //  console.log('event', $event)
+    this.cargarGastos(this.segment);
+  }
+  // Helper function to get random color
+  getRandomColor() {
+    const letters = '0123456789ABCDEF';
+    let color = '#';
+    for (let i = 0; i < 6; i++) {
+      color += letters[Math.floor(Math.random() * 16)];
+    }
+    return color;
+  }
+  async loadData() {
+    // Step 1: Fetch the tiposGastos
+    let tiposGastos = await this.tiposGastosSerivce.getgastosToPromise();
+
+    // Step 2: Clear the existing arrays
+    this.tiposDeGastos = [];
+    this.users = [];
+
+    // Step 3: Populate the tiposDeGastos array
+    this.tiposDeGastos = tiposGastos.map((tipo) => {
+      return {
+        id: tipo.tipo,
+        name: tipo.descripcion,
+        color: this.getRandomColor(), // Assuming you have a function to get random colors
+        monto: 0, // Initialize with zero, will calculate later
+        currency: this.gastosSinanticipoService.moneda, // Assuming currency is always EUR
+      };
+    });
+
+    // Step 4: Loop through gastosSinanticipoService.gastos
+    for (let gasto of this.gastosSinanticipoService.gastos) {
+      const userIndex = this.users.findIndex((u) => u.name === gasto.usuario);
+      if (userIndex === -1) {
+        console.log('this.tipo', this.tiposDeGastos);
+        console.log('gasto', gasto);
+        // User does not exist, create a new entry
+        this.users.push({
+          name: gasto.usuario,
+          gastos: this.tiposDeGastos.map((tipo) =>
+            tipo.id === gasto.iD_TIPO_GASTO ? gasto.monto : 0
+          ),
+        });
+      } else {
+        // User exists, update the gastos array
+        this.users[userIndex].gastos = this.users[userIndex].gastos.map(
+          (monto, index) => {
+            return this.tiposDeGastos[index].id === gasto.iD_TIPO_GASTO
+              ? monto + gasto.monto
+              : monto;
+          }
+        );
+      }
+    }
+
+    // Calculate total monto for each tipoDeGasto
+    this.tiposDeGastos.forEach((tipo) => {
+      tipo.monto = this.users.reduce((total, user) => {
+        const index = this.tiposDeGastos.findIndex((t) => t.id === tipo.id);
+        return total + user.gastos[index];
+      }, 0);
+    });
+
+    this.createDoughnutChart();
+    this.createLineChart();
+  }
+
+  guardarLiquidacion() {
+    if (this.estatus == 'RA') return this.notificarAprobador();
+    this.liquidacion.estatus = this.estatus;
+    this.procederLiquidacion();
+  }
+
+  procederLiquidacion() {
+    this.liquidacion.estatus = this.estatus;
+    this.alertasService.presentaLoading('Guardando Liquidacion...');
+    if (this.gastosSinanticipoService.liquidacionAnticipo) {
+      this.liquidacionesSinAnticipoService
+        .syncPutLiquidacionSinAnticipoToPromise(this.liquidacion)
+        .then(
+          async (resp) => {
+            await this.alertasService.loadingDissmiss();
+            this.router.navigate(['/inicio/gastos-sin-anticipo']);
+            this.alertasService.message(
+              'Control de Viáticos',
+              'Liquidacion Actualizada Correctamente'
+            );
+          },
+          async (error) => {
+            await this.alertasService.loadingDissmiss();
+            this.alertasService.message(
+              'Control de Viáticos',
+              'Lo sentimos ha ocurrido un error al guardar la liquidacion'
+            );
+          }
+        );
+    } else {
+      this.liquidacion.fechA_INICIAL = new Date(
+        this.gastosSinanticipoService.fechaInicioMes
+      );
+      this.liquidacion.fechA_FINAL = new Date(
+        this.gastosSinanticipoService.fechaFinMes
+      );
+      this.liquidacion.monto = this.utilizado;
+      this.liquidacion.lineas = this.usuarios.length;
+      this.liquidacion.coD_COMPANIA =
+        this.gastosSinanticipoService.compania.descripcion;
+      this.liquidacion.moneda = this.gastosSinanticipoService.moneda;
+      this.liquidacion.fecha = new Date();
+      this.liquidacion.ultimA_FECHA_MODIFICACION = new Date();
+      this.liquidacion.creadO_POR = this.usuariosService.usuario.usuario;
+      this.liquidacion.modificadO_POR = this.usuariosService.usuario.usuario;
+      this.liquidacionesSinAnticipoService
+        .syncPostLiquidacionSinAnticipoToPromise(this.liquidacion)
+        .then(
+          (resp: any) => {
+            this.usuarios.forEach((usuario, index) => {
+              usuario.gastos.forEach(async (gasto) => {
+                gasto.iD_LINEA_LIQUIDACION = resp.id;
+                await this.gastosSinanticipoService.syncPutGastoSinAnticipoToPromise(
+                  gasto
+                );
+              });
+              if (index == this.usuarios.length - 1) {
+                this.alertasService.loadingDissmiss();
+                this.router.navigate(['/inicio/gastos-sin-anticipo']);
+                this.alertasService.message(
+                  'Control de Viáticos',
+                  'Liquidacion Guardada Correctamente'
+                );
+              }
+            });
+          },
+          async (error) => {
+            await this.alertasService.loadingDissmiss();
+            this.alertasService.message(
+              'Control de Viáticos',
+              'Lo sentimos ha ocurrido un error al guardar la liquidacion'
+            );
+          }
+        );
+    }
+  }
+
+  async notificarAprobador() {
+    const alert = await this.alertCtrl.create({
+      header: 'Requiere Aprobación',
+      message: 'Esta acción notificara a los aprobadores',
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+          handler: () => {},
+        },
+        {
+          text: 'Continuar',
+          role: 'confirm',
+          handler: () => {
+            if (this.aprobadores.length == 0)
+              return this.alertasService.message(
+                'Control de Viáticos',
+                'No hay aprobadores configurados'
+              );
+            this.notificarAprobadores();
+            this.procederLiquidacion();
+          },
+        },
+      ],
+    });
+
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+  }
+
   regresar() {
     this.router.navigate(['/inicio/gastos-sin-anticipo']);
   }
 
   ionViewWillEnter() {
-this.datosIniciales();
+    this.datosIniciales();
   }
 
-  datosIniciales(){
- 
- 
-    // if(!this.gastosSinanticipoService.liquidacionAnticipo){
-    // return   this.router.navigateByUrl('/inicio/gastos-sin-anticipo',{replaceUrl:true}); 
-    // } 
+  async datosIniciales() {
     this.aprobadoresService.syncGetAprobadoresToPromise().then((resp) => {
       this.aprobadores = resp;
-      let i = this.aprobadores.findIndex((e) => e.usuario ==  this.usuariosService.usuario.usuario);
-      if(i >= 0) this.aprobador = true;
-  
+      let i = this.aprobadores.findIndex(
+        (e) => e.usuario == this.usuariosService.usuario.usuario
+      );
+      if (i >= 0) this.aprobador = true;
 
       if (this.gastosSinanticipoService.liquidacionAnticipo) {
         this.liquidacion = this.gastosSinanticipoService.liquidacionAnticipo;
         this.estatus = this.liquidacion.estatus;
-        this.gastosSinanticipoService.moneda = this.liquidacion.moneda;
-        this.gastosSinanticipoService
-          .syncGetGastosSinAnticipoLineasToPromise(this.liquidacion.id)
-          .then((resp: any) => {
-            this.gastosSinanticipoService.gastos = resp;
-            this.identificador =
-              (this.gastosSinanticipoService.filtro.compania
-                ? this.gastosSinanticipoService.filtro.valor1
-                : this.gastosSinanticipoService.fechaInicioMes) +
-              (this.gastosSinanticipoService.filtro.compania
-                ? this.gastosSinanticipoService.filtro.valor2
-                : this.gastosSinanticipoService.fechaFinMes);
-            this.cargarGastos(this.segment);
-           
-          });
+        this.identificador =
+          (this.gastosSinanticipoService.filtro.compania
+            ? this.gastosSinanticipoService.filtro.valor1
+            : this.gastosSinanticipoService.fechaInicioMes) +
+          (this.gastosSinanticipoService.filtro.compania
+            ? this.gastosSinanticipoService.filtro.valor2
+            : this.gastosSinanticipoService.fechaFinMes);
+        this.cargarGastos(this.segment);
       } else {
         this.liquidacion = {
           id: null,
@@ -299,39 +470,15 @@ this.datosIniciales();
             ? this.gastosSinanticipoService.filtro.valor2
             : this.gastosSinanticipoService.fechaFinMes);
         this.cargarGastos(this.segment);
-      
       }
-
     });
-   
-    
   }
-  async mostrarEstadisiticas() {
-    this.isOpen = true;
 
-    const modal = await this.modalCtrl.create({
-      component: EstadisticasPage,
-      cssClass: 'medium-modal',
-      mode: 'ios',
-    });
-
-    if (this.isOpen) {
-      modal.present();
-      const { data } = await modal.onWillDismiss();
-      this.isOpen = false;
-      if (data != undefined) {
-      }
-    }
-  }
-  segmentChanged(data: any) {
-    this.segment = data;
-    this.cargarGastos(this.segment);
-  }
   async lineaGastos(usuario: usuariosGastos) {
     this.isOpen = true;
     const modal = await this.modalCtrl.create({
       component: LineaGastosSinAnticipoPage,
-      cssClass: 'medium-modal',
+      cssClass: 'ui-modal',
       mode: 'ios',
       componentProps: {
         gastosSinAnticipo: usuario,
@@ -346,6 +493,7 @@ this.datosIniciales();
       }
     }
   }
+
   cargarGastos(estado) {
     this.utilizado = 0;
     this.gastos = [];
@@ -425,69 +573,22 @@ this.datosIniciales();
       }
 
       if (this.gastosSinanticipoService.gastos.length - 1 == index) {
-        this.cargarGraficos();
         this.data = this.usuarios;
         this.temp = [...this.usuarios];
         this.cd.detectChanges();
       }
     });
   }
-  cargarGraficos() {
-    this.temp = [...this.usuarios];
-    this.graficosService.labels = [];
-    this.graficosService.data = [];
-    this.tiposGastosSerivce.getgastosToPromise().then((resp) => {
-      this.tiposGastosSerivce.tiposGastos = resp;
-      resp.forEach(async (tipo, index) => {
-        if (tipo.descripcion) {
-          // Verifica que la descripción no esté vacía
-          // Solo agrega la etiqueta si hay al menos un gasto de este tipo y no se ha agregado aún
-          if (
-            this.gastos.some((usuario) =>
-              usuario.gastos.some((gasto) => gasto.iD_TIPO_GASTO == tipo.tipo)
-            ) &&
-            !this.graficosService.labels.includes(tipo.descripcion)
-          ) {
-            this.graficosService.labels.push(tipo.descripcion);
-            this.graficosService.data.push(0);
-          }
-        }
-        if (index == resp.length - 1) {
-          this.usuarios.forEach(async (usuario, index) => {
-            usuario.gastos.forEach(async (gasto, indexGasto) => {
-              let tipoGasto = this.tiposGastosSerivce.tiposGastos.findIndex(
-                (e) => e.tipo == gasto.iD_TIPO_GASTO
-              );
-              let iD_TIPO_GASTO = null;
-              if (tipoGasto >= 0) {
-                iD_TIPO_GASTO =
-                  this.tiposGastosSerivce.tiposGastos[tipoGasto].descripcion;
-              }
-              let i = this.graficosService.labels.findIndex(
-                (e) => e == iD_TIPO_GASTO
-              );
-              if (i >= 0) {
-                this.graficosService.data[i] += 1;
-              }
-              if (indexGasto == usuario.gastos.length - 1) {
-                await this.alertasService.loadingDissmiss();
-                this.graficosService.cargarGRaficos();
-              }
-            });
-            if (index == this.gastos.length - 1) {
-              await this.alertasService.loadingDissmiss();
-            }
-          });
-        }
-      });
-    });
-  }
 
   async liquidacionAnticipo() {
-    if(this.liquidacion.estatus != 'A' && this.liquidacion.estatus != 'F'){
-      return this.alertasService.message('D1', 'Lo sentimos, el anticipo debe de estar aprobado para continuar!.');
+    if (this.liquidacion.estatus != 'A' && this.liquidacion.estatus != 'F') {
+      return this.alertasService.message(
+        'Control de Viáticos',
+        'Lo sentimos, el anticipo debe de estar aprobado para continuar!.'
+      );
     }
-    return  this.router.navigate(['/inicio/liquidacion-sin-anticipo'])}
+    return this.router.navigate(['/inicio/liquidacion-sin-anticipo']);
+  }
 
   get totalPages(): number {
     return Math.ceil(this.data.length / this.pageSize);
@@ -593,57 +694,54 @@ this.datosIniciales();
       }
     }
   }
- 
 
-  async notificarAprobadores(){
-    this.aprobadores = await this.aprobadoresService.syncGetAprobadoresToPromise();
-    this.aprobadores.forEach( async (aprobador, index) =>{
-
-      let notificacion:Notificaciones = {
-        id : 0,
-        remitente : this.usuariosService.usuario.usuario,
-        usuario : aprobador.usuario,
-        canal:'web',
-        tipo:'N', // Registro Anticipo
-        referencia:'Liquidacion Gastos Sin Anticipo',
-        estatus:'P',
+  async notificarAprobadores() {
+    this.aprobadores =
+      await this.aprobadoresService.syncGetAprobadoresToPromise();
+    this.aprobadores.forEach(async (aprobador, index) => {
+      let notificacion: Notificaciones = {
+        id: 0,
+        remitente: this.usuariosService.usuario.usuario,
+        usuario: aprobador.usuario,
+        canal: 'web',
+        tipo: 'N', // Registro Anticipo
+        referencia: 'Liquidacion Gastos Sin Anticipo',
+        estatus: 'P',
         fecha: new Date(),
         fechaLimite: new Date(),
-        titulo:`Se requiere de su aprobacion para la liquidacion de gastos sin anticipo`,
+        titulo: `Se requiere de su aprobacion para la liquidacion de gastos sin anticipo`,
         descripcion: `Se require de su aprobacion para la liquidacion de gastos sin anticipo`,
-     }
-  
-    
- 
-   
+      };
 
-      let usuarios =  await this.usuariosService.syncGetUsuariosToPromise();
-      let i  =  usuarios.findIndex(e => e.usuario == aprobador.usuario);
-      if(i >= 0){
-      await  this.notificacionesService.syncPostNotificacionToPromise(notificacion) 
+      let usuarios = await this.usuariosService.syncGetUsuariosToPromise();
+      let i = usuarios.findIndex((e) => e.usuario == aprobador.usuario);
+      if (i >= 0) {
+        await this.notificacionesService.syncPostNotificacionToPromise(
+          notificacion
+        );
 
         let usuario = usuarios[i];
         let email = {
-          toEmail:usuario.correo,
-          file:null,
-          subject:'Aprobacion Gastos Sin Anticipo',
-          body:`
-   
+          toEmail: usuario.correo,
+          file: null,
+          subject: 'Aprobacion Gastos Sin Anticipo',
+          body: `
+
     <ul>
     <li>
     Se require de su aprobacion para la liquidacion de gastos sin anticipos..
     </li>
-   
+
     <li>
     Si tienes alguna pregunta o necesitas asistencia, no dudes en ponerte en contacto con nuestro equipo de soporte en [Correo o Teléfono de Soporte].
-    
+
     </li>
-    
+
     </ul>
-      
-     
-     
-    
+
+
+
+
     Gracias por confiar en [Nombre de la Plataforma/Servicio]. Estamos aquí para ayudarte.
     <br>
     <br>
@@ -658,18 +756,13 @@ this.datosIniciales();
     [Correo de Contacto de Soporte]
     <br>
     [Teléfono de Contacto de Soporte]
-          `
-            }
-        this.correosService.syncPostEmailToPromise(email)
+          `,
+        };
+        this.correosService.syncPostEmailToPromise(email);
       }
-      if(index == this.aprobadores.length -1){
+      if (index == this.aprobadores.length - 1) {
         this.alertasService.loadingDissmiss();
       }
-    })
-    
+    });
   }
-
-
-
-
 }

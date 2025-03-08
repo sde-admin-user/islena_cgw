@@ -4,6 +4,8 @@ import { DatatableComponent } from '@swimlane/ngx-datatable';
 import { GastoSinAnticipo } from 'src/app/models/gastoSinAnticipo';
 import { GastosSinAnticipoService } from 'src/app/services/gastos-sin-anticipo.service';
 import { EditarGastoSinAnticipoPage } from '../editar-gasto-sin-anticipo/editar-gasto-sin-anticipo.page';
+import { UsuariosService } from 'src/app/services/usuarios.service';
+import { Usuarios } from 'src/app/models/usuarios';
 interface usuariosGastos {
   usuario: string,
   pendientes: number,
@@ -28,13 +30,28 @@ export class LineaGastosSinAnticipoPage implements OnInit {
   temp = [];
   multi:any = 'multi';
   url = "https://sde1.sderp.site/api-coris-control-viaticos/api/descargar-archivo?id=";
+  total = 0;
+  usuarios:Usuarios[] = [];
+  usuario:Usuarios = null;
   constructor(
     public gastosSinanticipoService: GastosSinAnticipoService,
-    public modalCtrl:ModalController
+    public modalCtrl:ModalController,
+    public usuariosService:UsuariosService
   ) {   }
 
   ngOnInit() {
-    this.cargarDatos() 
+    this.usuariosService.syncGetUsuariosToPromise().then(usuarios => {
+      this.usuarios = usuarios;
+      let i = this.usuarios.findIndex( u => u.usuario == this.gastosSinAnticipo.usuario);
+      if(i >= 0){
+        this.usuario = this.usuarios[i];
+      }
+         this.cargarDatos() 
+    }, error => {
+      console.log('error',error);
+    
+    })
+ 
   }
   cargarDatos() {
      
@@ -54,9 +71,11 @@ export class LineaGastosSinAnticipoPage implements OnInit {
     this.rows = this.gastos;
   }
      
-  
+  this.gastos.forEach(gasto => {
+    this.total += gasto.monto;
+  })
 
-
+ 
 
   }
 
@@ -74,8 +93,8 @@ export class LineaGastosSinAnticipoPage implements OnInit {
   async gastoDetalle(nuevoGasto) {
     const modal = await this.modalCtrl.create({
       component: EditarGastoSinAnticipoPage,
-      cssClass: 'medium-modal',
-      mode: 'ios',
+      cssClass: 'ui-modal',
+      mode: 'md',
       componentProps:{
         nuevoGasto: nuevoGasto
       }

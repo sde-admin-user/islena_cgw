@@ -15,8 +15,15 @@ export class EditarSolicitudPage implements OnInit {
   @Input() solicitud: Solicitudes;
   companias: any[] = [];
   readonly = true;
-  estatuses = [{id:'A',valor:'Aprobado'},{id:'R',valor:'Rechazado'},{id:'P',valor:'Pendiente'}];
-  monedas = [{id:'¢',valor:'Colones'},{id:'$',valor:'Dolares'}]
+  estatuses = [
+    { id: 'A', valor: 'Aprobado' },
+    { id: 'R', valor: 'Rechazado' },
+    { id: 'P', valor: 'Pendiente' },
+  ];
+  monedas = [
+    { id: '¢', valor: 'Colones' },
+    { id: '$', valor: 'Dolares' },
+  ];
   estatus = null;
   constructor(
     public companiasService: CompaniasService,
@@ -25,7 +32,7 @@ export class EditarSolicitudPage implements OnInit {
     public modalCtrl: ModalController
   ) {}
   ngOnInit() {
-this.estatus = this.solicitud.estatus;
+    this.estatus = this.solicitud.estatus;
     this.companiasService.syncGetCompaniasToPromise().then((companias) => {
       companias.forEach((compania) => {
         let data = {
@@ -36,12 +43,15 @@ this.estatus = this.solicitud.estatus;
       });
     });
   }
-  actualziarGasto(fRegistroGasto: NgForm) {
+  actualziarGasto() {
     this.solicitud.estatus = this.estatus;
     this.solicitudesService
       .syncPutSolicitudToPromise(this.solicitud)
       .then((resp) => {
-        this.alertasService.message('D1', 'Solicitud Actualizada!.');
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Solicitud Actualizada!.'
+        );
         this.modalCtrl.dismiss(true);
       });
   }

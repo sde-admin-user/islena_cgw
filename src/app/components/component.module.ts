@@ -7,14 +7,10 @@ import { MapaComponent } from './mapa/mapa.component';
 import { PiePaginaComponent } from './pie-pagina/pie-pagina.component';
 import { PieChartComponent } from './pie-chart/pie-chart.component';
 import { NgChartsModule } from 'ng2-charts';
-import { RobotMessageComponent } from './robot-message/robot-message.component';
-import { InputComponent } from './input/input.component';
-import { ButtonComponent } from './button/button.component';
-import { IconButtonComponent } from './icon-button/icon-button.component';
-import { SelectComponent } from './select/select.component';
 import { MenuButtonComponent } from './menu-button/menu-button.component';
-
-
+import { MainHeaderComponent } from './main-header/main-header.component';
+import { HomeAccountOptionsComponent } from './home-account-options/home-account-options.component';
+import { TableOptionsComponent } from './table-options/table-options.component';
 
 @NgModule({
   declarations: [
@@ -22,12 +18,11 @@ import { MenuButtonComponent } from './menu-button/menu-button.component';
     MapaComponent,
     PiePaginaComponent,
     PieChartComponent,
-    RobotMessageComponent,
-    InputComponent,
-    ButtonComponent,
-    IconButtonComponent,
-    SelectComponent,
-    MenuButtonComponent
+    MenuButtonComponent,
+    MainHeaderComponent,
+    HomeAccountOptionsComponent,
+    TableOptionsComponent
+    
   ],
   imports: [
     CommonModule,
@@ -40,12 +35,10 @@ import { MenuButtonComponent } from './menu-button/menu-button.component';
     MapaComponent,
     PiePaginaComponent,
     PieChartComponent,
-    RobotMessageComponent,
-    InputComponent,
-    ButtonComponent,
-    IconButtonComponent,
-    SelectComponent,
-    MenuButtonComponent
+    MenuButtonComponent,
+    MainHeaderComponent,
+    HomeAccountOptionsComponent,
+    TableOptionsComponent
   ]
 })
 export class ComponentModule { }

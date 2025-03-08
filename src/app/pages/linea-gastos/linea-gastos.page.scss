@@ -1,6 +1,13 @@
 ion-toolbar{
     --background:white;
 }
+.return-btn ion-icon {
+    color: #121212;
+    font-size: 26px;
+  }
+  ion-item ion-icon {
+    font-size: 22px;
+  }
 ion-input, ion-select {
     border-radius: 10px;
     border: solid 1px rgba(218,218,218,1);
@@ -10,48 +17,11 @@ ion-input, ion-select {
     max-width: 100%;
     text-indent: 1pc;
 }
-ion-col{
-    
-}
  
-.description{
-    height: 4rem;
-}
-.has-focus{
-    border: 2px solid #5b9bd1 !important;
-}
-ion-title{
-    font-size: 1rem;
-}ion-button ion-icon{
-    color: #000;
-}
-ion-item{
---padding:0;
-padding:0;
---padding-top:0.5rem;
---padding-bottom:0.5rem;
-ion-grid, ion-row, ion-col{
-    margin: 0;
-    padding: 0;
-}
-}
 
-ion-item-sliding,ion-item-option{
-    --padding:0;
-padding:0;
+ion-list-header{
+    font-size: 16px;
+    font-weight: 500;
+    padding: 0 0 0 80px;
+    color: #121212;
 }
-ion-col ion-label{
-    font-size: 14px;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-}
-
-.bottom-button {
-    --padding-top:0.7rem;
-    --padding-bottom:0.7rem;
-    margin-top: 2rem;
-}
-ion-avatar{
-    height: 3rem;
-    width: 3rem;
-  }

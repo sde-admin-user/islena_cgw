@@ -14,7 +14,7 @@ url = null
   ) { }
 
   ngOnInit() {
-    this.url = 'https://sde1.sderp.site/api-coris-control-viaticos/api/mostrar-archivo?file='+this.file;
+    this.url = 'https://services.grupocoris.com/produccion/apis/viaticos/api/mostrar-archivo?file='+this.file;
     console.log(this.url)
   }
   cerrarModal(){

@@ -1,51 +1,96 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar color="any">
-    <ion-button (click)="cerrarModal()"   fill="clear"  slot="start">
-      <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
-    </ion-button>
+<ion-header mode="ios">
+  <ion-toolbar mode="md" >
+
 <ion-title>Filtrar Anticipos</ion-title>
+<ion-button (click)="cerrarModal()"   fill="clear"  slot="end">
+  <ion-icon color="dark" sie="large" slot="icon-only" name="close"></ion-icon>
+</ion-button>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
 
-   
- 
-  <form id="form" (ngSubmit)="filtrarGastos(ngForm)" #ngForm="ngForm">
+
+
+  <form id="form" #ngForm="ngForm">
 
   <ion-grid >
     <ion-row>
-      <ion-col size="12">
-        <app-input name="valor1" [readonly]="true" label="Fecha Inicial" (click)="fecha('valor1')" ngModel="{{valor1  | date}}">
-        </app-input>
-      
- 
-      </ion-col>
-      <ion-col size="12">
-        <app-input name="valor2" [readonly]="true" label="Fecha Final" (click)="fecha('valor2')" ngModel="{{valor2  | date}}">
-        </app-input>
-           
-      </ion-col>
-      <ion-col size="12">
-        <app-select name="compania" label="Compañia" [data]="companias" ngModel="{{compania}}">
-        </app-select>
-        
-      </ion-col>
-      <ion-col size="12">
-        <app-select name="estatus" label="Estatus" [data]="estatuses" ngModel="{{estatus}}">
-        </app-select>
-          
-      </ion-col>
-      <ion-col size="12">
-        <app-select name="moneda" label="Moneda" [data]="monedas" ngModel="{{moneda}}">
-        </app-select>
- 
+      <ion-col size="12" size-md="6">
+        <label for="" class="label">Fecha Inicio</label>
+        <input name="fecha1" type="text" class="input" (click)="fecha('valor1')"   ngModel="{{valor1  | date}}" readonly placeholder="dd/mm/yyyy">
+
+
+
 
       </ion-col>
-      <ion-col size="12">
-        
-  <app-button   label="Filtrar Gastos"></app-button>
+      <ion-col size="12" size-md="6">
+
+        <label for="" class="label">Fecha Fin</label>
+        <input  name="fecha2" type="text" class="input" (click)="fecha('valor2')"   ngModel="{{valor2  | date}}" readonly placeholder="dd/mm/yyyy">
+
+
+
+
       </ion-col>
+      <ion-col size="12" size-md="6">
+
+
+        <label for="" class="label">Compañia</label>
+
+ <select name="compania"  [(ngModel)]="compania"  placeholder="seleccionar compañia">
+  <option value="null">-- Seleccionar Compañia --</option>
+  <option [value]="compania.valor" *ngFor="let compania of companias">{{compania.valor}}</option>
+ </select>
+
+
+
+
+      </ion-col>
+
+      <ion-col size="12" size-md="6">
+
+
+        <label for="" class="label">Estado</label>
+
+ <select name="estatus"   [(ngModel)]="estado"  placeholder="seleccionar estado">
+  <option value="null">-- Seleccionar Estado --</option>
+  <option [value]="estatus.id" *ngFor="let estatus of estatuses">{{estatus.valor}}</option>
+ </select>
+
+
+
+
+      </ion-col>
+
+      <!-- <ion-col size="12" size-md="6">
+should be reportes
+
+        <label for="" class="label">Usuario</label>
+
+ <select name="usuario" id="" [(ngModel)]="usuario" placeholder="seleccionar usuario">
+  <option value="null">-- Seleccionar Usuario --</option>
+  <option [value]="usuario.valor" *ngFor="let usuario of usuarios">{{usuario.valor}}</option>
+ </select>
+
+
+
+
+      </ion-col>
+      <ion-col size="12" size-md="6">
+
+
+        <label for="" class="label">Gasto</label>
+
+ <select name="gasto" id="" [(ngModel)]="gasto"  placeholder="seleccionar gasto">
+  <option value="null">-- Seleccionar Gasto --</option>
+  <option [value]="gasto.valor" *ngFor="let gasto of gastos">{{gasto.valor}}</option>
+ </select>
+
+
+
+
+      </ion-col> -->
     </ion-row>
   </ion-grid>
 
@@ -53,8 +98,14 @@
 
 
 
- 
+
 
 </ion-content>
 
- 
+ <ion-footer class="ion-no-border" mode="ios">
+  <ion-toolbar mode="md">
+ <ion-button (click)="filtrarGastos()" expand="block"  color="dark" mode="ios" class="ion-margin">
+Efectuar Consulta
+ </ion-button>
+  </ion-toolbar>
+ </ion-footer>

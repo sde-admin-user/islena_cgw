@@ -9,12 +9,12 @@ export class AprobadoresService {
 
   constructor(
     private http:HttpClient
-    
+
       ) { }
-    
+
       private getIRPURL( api: string, id: string ){
         let test: string = '';
-    
+
         if ( !environment.prdMode ) {
           test = environment.TestURL;
         }
@@ -26,9 +26,17 @@ export class AprobadoresService {
         let URL = this.getIRPURL(environment.getAprobadores,'');
             console.log('URL', URL)
         return this.http.get<any[]>(URL);
-    
+
       }
-    
+      private getAprobadoresProceso(proceso:number){
+        let URL = this.getIRPURL(environment.getAprobadoresProceso,'');
+            URL = URL + proceso;
+            console.log('URL', URL)
+        return this.http.get<any[]>(URL);
+
+      }
+
+
       postAprobador( aprobador: any ){
         console.log('aprobador', aprobador)
         const URL = this.getIRPURL( environment.postAprobador, `` );
@@ -67,17 +75,23 @@ export class AprobadoresService {
             }
         return this.http.delete(URL,options);
       }
-      
-        
+
+
     syncGetAprobadoresToPromise(){
       return this.getAprobadores().toPromise();
     }
+    syncGetAprobadoresProcesoToPromise(proceso){
+      return this.getAprobadoresProceso(proceso).toPromise();
+    }
+
+
+
       syncPostAprobadorToPromise(aprobador:any){
         return this.postAprobador(aprobador).toPromise();
       }
     syncPutAprobadorToPromise(aprobador:any){
       return this.putAprobador(aprobador).toPromise();
-    } 
+    }
       syncDeleteAprobadorToPromise(id:any){
         return this.deleteAprobador(id).toPromise();
       }

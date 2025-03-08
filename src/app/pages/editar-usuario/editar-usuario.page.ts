@@ -1,5 +1,4 @@
 import { Component, Input } from '@angular/core';
-import { NgForm } from '@angular/forms';
 import { ModalController } from '@ionic/angular';
 import { UsuariosMatrizAcceso } from 'src/app/models/matrizAcceso';
 import { Usuarios } from 'src/app/models/usuarios';
@@ -19,39 +18,40 @@ export class EditarUsuarioPage {
   @Input() matriz: any[] = [];
   multiple = true;
   departamentos = [];
+  selectedRole: any = "";
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
     public modalCtrl: ModalController,
     public matrizAccesoService: MatrizAccesoService,
     public usuariosMatrizAccesoService: UsuariosMatrizAccesoService,
-    public departamentoService:DepartamentosService
+    public departamentoService: DepartamentosService
   ) {}
 
-  ionViewWillEnter(){
-    console.log(this.usuario, 'usuario');
+  ionViewWillEnter() {
+    console.log(this.usuario, 'user');
+    console.log(this.matriz, 'matriz');
+    console.log(this.roles, 'roles');
+    this.selectedRole =
+      this.roles && this.roles.length > 0 ? this.roles[0] : '';
     this.departamentoService.syncGetDepartamentoToPromise().then(
       (departamentos) => {
         this.departamentos = departamentos;
-        console.log(this.departamentos, 'departamentos');
       },
-      (error) => {
-        console.log(error);
-      }
+      (error) => {}
     );
   }
-  async editarUsuario(form: NgForm) {
-    let data = form.value;
-    this.usuario.nombre = data.nombre;
-    this.usuario.apellido = data.apellido;
-    this.usuario.correo = data.correo;
-    this.usuario.usuario = data.usuario;
-    this.usuario.clave = data.clave;
-    this.usuario.telefono = data.telefono;
-    this.roles = data.roles;
+  async editarUsuario() {
+    console.log('selectedRole', this.selectedRole);
+    this.roles = [];
+   if(this.selectedRole){
+    this.roles.push(this.selectedRole);
+   }
     await this.usuariosMatrizAccesoService.syncDeleteUsuarioMatrizAccesoToPromise(
       this.usuario.id
     );
+
+
     this.alertasService.presentaLoading('guardando cambios..');
     this.usuariosService.syncPutUsuarioToPromise(this.usuario).then(
       (resp) => {
@@ -60,19 +60,22 @@ export class EditarUsuarioPage {
             this.usuariosService.usuarios = usuarios;
             if (!this.roles || this.roles.length == 0) {
               this.usuariosService.syncGetUsuariosToPromise().then(
-               async  (usuarios) => {
+                async (usuarios) => {
                   this.usuariosService.usuarios = usuarios;
                   await this.alertasService.loadingDissmiss();
                   this.modalCtrl.dismiss(true);
-                  this.alertasService.message('D1', 'usuario Editado');
+                  this.alertasService.message(
+                    'Control de Viáticos',
+                    'usuario Editado'
+                  );
                 },
                 async (error) => {
-                  await  this.alertasService.loadingDissmiss();
+                  await this.alertasService.loadingDissmiss();
                 }
               );
             }
             this.roles.forEach(async (role, index) => {
-              let rod: UsuariosMatrizAcceso = {
+              const rod: UsuariosMatrizAcceso = {
                 id: null,
                 iD_ONE_MATRIZ_ACCESO: role,
                 iD_USUARIO: this.usuario.id,
@@ -84,28 +87,30 @@ export class EditarUsuarioPage {
                 this.usuariosService.syncGetUsuariosToPromise().then(
                   async (usuarios) => {
                     this.usuariosService.usuarios = usuarios;
-                    await  this.alertasService.loadingDissmiss();
+                    await this.alertasService.loadingDissmiss();
                     this.modalCtrl.dismiss(true);
-                    this.alertasService.message('D1', 'usuario Editado');
+                    this.alertasService.message(
+                      'Control de Viáticos',
+                      'usuario Editado'
+                    );
                   },
-                 async  (error) => {
-                    await   this.alertasService.loadingDissmiss();
+                  async (error) => {
+                    await this.alertasService.loadingDissmiss();
                   }
                 );
               }
             });
           },
-         async  (error) => {
-          await this.alertasService.loadingDissmiss();
+          async (error) => {
+            await this.alertasService.loadingDissmiss();
           }
         );
       },
-     async  (error) => {
-      await this.alertasService.loadingDissmiss();
+      async (error) => {
+        await this.alertasService.loadingDissmiss();
       }
     );
   }
-
   cerrarModal() {
     this.modalCtrl.dismiss();
   }

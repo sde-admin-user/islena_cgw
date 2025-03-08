@@ -1,104 +1,80 @@
 import { Injectable } from '@angular/core';
 import { LoadingController, AlertController, ToastController } from '@ionic/angular';
-
+import Swal from 'sweetalert2';
 @Injectable({
   providedIn: 'root'
 })
 export class AlertasService {
   isLoading = false;
-  loading: HTMLIonLoadingElement ;
-
+  loading: HTMLIonLoadingElement | any;
+  menuOpen = false;
 
   constructor(
     public loadingCtrl: LoadingController,
     public alertCtrl: AlertController,
     private toastCtrl: ToastController
   ) { }
-  async presentToast(position, color,  message) {
-    const toast = await this.toastCtrl.create({
-      message: message,
-      duration: 3000,
-      mode:'ios',
-      position: position,
-      color: color
-    });
 
-    await toast.present();
 
-    const { role } = await toast.onDidDismiss();
-     
-  }
-  async presentToast2(position, color,  message) {
-    const toast = await this.toastCtrl.create({
-      message: message,
-      duration: 3000,
-      mode:'ios',
-      position: position,
-      color: color,
-      buttons: [
-        {
-          text: 'More Info',
-          role: 'info',
-          handler: () => {
-           
-          },
-        },
-        {
-          text: 'Dismiss',
-          role: 'cancel',
-          handler: () => {
-             
-          },
-        },
-      ],
-    });
 
-    await toast.present();
-
-    const { role } = await toast.onDidDismiss();
-     
-  }
-  async presentaLoading(message: string) {
-    // Check if a loader is already present
-    if (this.isLoading) {
-      return;
-    }
-
+  async presentaLoading(title: string,subtitle?: string) {
     this.isLoading = true;
-    await this.loadingCtrl.create({
-      message: message ? message : 'Please wait...',
-      spinner: 'circles',
-      mode: 'ios',
-      translucent: true,
-      id: 'loading',
-    }).then(loader => {
-      this.loading = loader;  // Store the loader instance
-      loader.present().then(() => {
-        if (!this.isLoading) {
-          loader.dismiss();
-        }
-      });
+
+    // Display the loading Swal with customized styles
+    this.loading = Swal.fire({
+      title:`<div class="swal-title">${title}</div>`,
+      html: `<div class="swal-subtitle">${subtitle ? subtitle :
+      'Por favor, espera mientras se procesa la solicitud...'}</div><div class="swal-spinner"></div>`,
+      backdrop: false, // Keep the backdrop enabled for better UI experience
+      allowOutsideClick: false, // Prevent dismissing by clicking outside
+      showConfirmButton: false, // No confirm button for loading
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+
+    // Optionally, you could implement a timer to close the loading Swal automatically
+    // Example: const timerInterval = setInterval(() => { ... }, 1000);
+  }
+  async presentToast(position:  'center' | 'top' | 'bottom' , icon: 'success'
+     | 'error' | 'warning' | 'info' | 'question', message: string) {
+    await Swal.fire({
+      position:  'center',
+      icon, // SweetAlertIcon types
+      title: message,
+      showConfirmButton: false,
+      timer: 1000,
+      backdrop: false,
     });
   }
-
   async loadingDissmiss() {
     this.isLoading = false;
-    if (this.loading) {
-      await this.loading.dismiss().catch(e => console.error('Error dismissing loading', e));
-      this.loading = null;  // Reset the stored loader instance
-    }
+    await Swal.close(); // Close the SweetAlert2 loading when done
   }
-  
-  
-  async  message(header:string,message:string){
-    const alert = await this.alertCtrl.create({
-      cssClass: 'my-custom-class',
-      header: header,
-      mode:'ios',
-      message: message,
-      buttons: ['OK']
+
+  async message(header: string, message: string) {
+    await Swal.fire({
+      title: header,
+      text: message,
+      icon: 'info',
+      confirmButtonText: 'OK',
+      backdrop: false,
+
     });
-    await alert.present();
-}
- 
+  }
+
+  async messageOculto(header: string, message: string) {
+    await Swal.fire({
+      title: header,
+      text: message,
+      backdrop: false,
+      footer: '<span>¡Has encontrado un mensaje oculto!</span>', // Using footer for subheader
+      icon: 'info',
+      confirmButtonText: 'OK',
+      customClass: {
+        popup: 'my-custom-class' // Optional: add your custom class for styling
+      }
+    });
+  }
+
 }

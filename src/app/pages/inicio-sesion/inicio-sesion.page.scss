@@ -3,33 +3,33 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background-color: #f0f2f5;
+  //background-color: #f0f2f5;
 }
 
 .login-container {
   width: 100%;
-  max-width: 400px;
+  max-width: 450px;
   background: #fff;
   padding: 40px;
   border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  // box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
 
 h2 {
   font-size: 24px;
   color: #333;
   margin-bottom: 20px;
+  font-weight: 500;
 }
 
 .form-group {
   margin-bottom: 20px;
 }
- 
- 
+
 img {
   display: block;
   margin: 0 auto;
-  height: auto;
+  height: 80px;
   width: 50%; /* Make the logo smaller for a subtler presence */
 }
 .login-button {
@@ -50,17 +50,30 @@ a {
   color: #007bff;
   text-decoration: none;
 }
- 
+
 .password-container {
   position: relative;
 }
 
- 
-
 .show-password-btn {
   position: absolute;
-  top: 0px;
+  top: -12px;
   right: 0px;
   z-index: 3;
   color: #007bff; /* Match the button color to the link */
+}
+select,
+input[type="text"],
+input[type="date"],
+input[type="password"],
+input[type="email"],
+input[type="tel"],
+input[type="number"] {
+  height: 46px;
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #fff;
 }

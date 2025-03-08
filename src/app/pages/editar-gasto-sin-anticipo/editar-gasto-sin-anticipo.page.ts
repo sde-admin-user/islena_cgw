@@ -17,97 +17,97 @@ import { CentroCostosPage } from '../centro-costos/centro-costos.page';
   styleUrls: ['./editar-gasto-sin-anticipo.page.scss'],
 })
 export class EditarGastoSinAnticipoPage implements OnInit {
-  @Input() nuevoGasto: GastoSinAnticipo
-  tipoGasto: TiposGastos
+  @Input() nuevoGasto: any;
+  tipoGasto: TiposGastos;
   montoAnterior = 0;
   restanteAnterior = 0;
-  motivoRechazo  = null;
+  motivoRechazo = null;
   estatus = [
     {
-     id: 'P',
-     valor : 'Pendiente'
+      id: 'P',
+      valor: 'Pendiente',
     },
     {
       id: 'RA',
-      valor : 'Requiere Aprobación'
-     },
+      valor: 'Requiere Aprobación',
+    },
     {
       id: 'A',
-      valor : 'Aprobado'
-     },
-     {
+      valor: 'Aprobado',
+    },
+    {
       id: 'R',
-      valor : 'Rechazado'
-     }
-  ]
+      valor: 'Rechazado',
+    },
+  ];
   isOpen = false;
   true = true;
+  estado = null;
   constructor(
- public tiposGastosService:TiposGastosService,
- public gastosSinAnticipoService:GastosSinAnticipoService ,
- public alertasService:AlertasService,
- public notificacionesService:NotificacionesService,
- public modalCtrl:ModalController  ,
- public alertCtrl:AlertController
-  ) { }
+    public tiposGastosService: TiposGastosService,
+    public gastosSinAnticipoService: GastosSinAnticipoService,
+    public alertasService: AlertasService,
+    public notificacionesService: NotificacionesService,
+    public modalCtrl: ModalController,
+    public alertCtrl: AlertController
+  ) {}
 
-  ngOnInit() {
-    let i = this.tiposGastosService.tiposGastos.findIndex(e => e.tipo == this.nuevoGasto.iD_TIPO_GASTO);
-   if(i >=0) this.tipoGasto= this.tiposGastosService.tiposGastos[i];
-   console.log(this.tipoGasto)
-    console.log(this.nuevoGasto)
+  async ngOnInit() {
+    let tiposGastos = await this.tiposGastosService.getgastosToPromise();
+    let i = tiposGastos.findIndex(
+      (e) => e.tipo == this.nuevoGasto.iD_TIPO_GASTO
+    );
+    if (i >= 0) this.tipoGasto = tiposGastos[i];
+    console.log(this.tipoGasto);
+    console.log(this.nuevoGasto);
 
-    console.log( this.tiposGastosService.tiposGastos)
-  
-    console.log(this.nuevoGasto, 'gastooo')
+    console.log(tiposGastos);
+    this.estado = this.nuevoGasto.estatus;
+    console.log(this.nuevoGasto, 'gastooo');
   }
-  estadoGasto(fRegistroGasto){
-    
-  }
+  estadoGasto(fRegistroGasto) {}
 
   async ActualizarCentroCosto() {
- console.log(this.nuevoGasto, 'gastooo')
+    console.log(this.nuevoGasto, 'gastooo');
     const alert = await this.alertCtrl.create({
       header: 'Actualizar Centro Costo',
-      mode: 'ios',
+      mode: 'md',
       buttons: [
         {
           text: 'Cancelar',
           role: 'cancel',
-          handler: () => {
-             
-          },
+          handler: () => {},
         },
         {
           text: 'Confirmar',
           role: 'confirm',
           handler: (data) => {
             this.nuevoGasto.centrO_COSTOS = data[0];
-            
           },
         },
       ],
       inputs: [
         {
           placeholder: 'Centro Costo',
-        }
+        },
       ],
     });
-  
+
     await alert.present();
   }
 
   async ActualizarCuentaContable() {
-    console.log(this.nuevoGasto, 'gastooo')
+    console.log(this.nuevoGasto, 'gastooo');
     this.isOpen = true;
 
     const modal = await this.modalCtrl.create({
       component: CentroCostosPage,
-      cssClass: 'medium-modal',
+      cssClass: 'ui-modal',
       mode: 'ios',
       componentProps: {
-        compania: this.gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA, 
-      }
+        compania:
+          this.gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA,
+      },
     });
 
     if (this.isOpen) {
@@ -115,90 +115,94 @@ export class EditarGastoSinAnticipoPage implements OnInit {
       const { data } = await modal.onWillDismiss();
       this.isOpen = false;
       if (data != undefined) {
-        this.nuevoGasto.cuentA_COSTOS = data.cuenta
-        console.log(data, 'data')
+        this.nuevoGasto.cuentA_COSTOS = data.cuenta;
+        console.log(data, 'data');
       }
     }
   }
 
-  actualizarGasto(ngForm:NgForm){
-    this.alertasService.presentaLoading('Guardando cambios...')
-    this.nuevoGasto.estatus = ngForm.value.estatus;
-    console.log(ngForm.value, 'valor')
-    console.log(this.nuevoGasto.estatus , 'this.nuevoGasto.estatus')
+  actualizarGasto() {
+    this.alertasService.presentaLoading('Guardando cambios...');
+
+    console.log(this.nuevoGasto.estatus, 'this.nuevoGasto.estatus');
     // this.nuevoGasto.estatus
-    this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise( this.nuevoGasto).then( async (resp) =>{
-      this.alertasService.loadingDissmiss();
-     
-      if(this.nuevoGasto.estatus == 'R'){
-        this.notificarUsuario();
-        this.nuevoGasto.estatus = 'R'
-         
-      }else if(this.nuevoGasto.estatus == 'RA' || this.nuevoGasto.estatus == 'P'){
-        this.nuevoGasto.estatus = this.nuevoGasto.estatus
-      }
-      await   this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise(this.nuevoGasto);
-      this.alertasService.message('D1','Gasto Actualizado!..')
-    }, error =>{
-      this.alertasService.loadingDissmiss();
-      this.alertasService.message('D1','Lo sentimos algo salio mal!..')
-    })
+    this.gastosSinAnticipoService
+      .syncPutGastoSinAnticipoToPromise(this.nuevoGasto)
+      .then(
+        async (resp) => {
+          this.alertasService.loadingDissmiss();
+
+          if (this.nuevoGasto.estatus == 'R') {
+            this.notificarUsuario();
+            this.nuevoGasto.estatus = 'R';
+          } else if (
+            this.nuevoGasto.estatus == 'RA' ||
+            this.nuevoGasto.estatus == 'P'
+          ) {
+            this.nuevoGasto.estatus = this.nuevoGasto.estatus;
+          }
+          await this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise(
+            this.nuevoGasto
+          );
+          this.estado = this.nuevoGasto.estatus;
+          this.alertasService.message(
+            'Control de Viáticos',
+            'Gasto Actualizado!..'
+          );
+        },
+        (error) => {
+          this.alertasService.loadingDissmiss();
+          this.alertasService.message(
+            'Control de Viáticos',
+            'Lo sentimos algo salio mal!..'
+          );
+        }
+      );
   }
   async mostrarArchivo(file: string) {
-
-
     this.isOpen = true;
-  
+
     const modal = await this.modalCtrl.create({
       component: VisorArchivosPage,
-      cssClass: 'medium-modal',
+      cssClass: 'ui-modal',
       mode: 'ios',
       componentProps: {
-        file
-      }
+        file,
+      },
     });
-  
+
     if (this.isOpen) {
-  
       modal.present();
       const { data } = await modal.onWillDismiss();
       this.isOpen = false;
       if (data != undefined) {
-  
-  
       }
-  
     }
   }
-  notificarUsuario(){
+  notificarUsuario() {
+    let notificacion: Notificaciones = {
+      id: 0,
+      remitente: this.nuevoGasto.usuario,
+      usuario: this.nuevoGasto.usuario,
+      canal: 'co',
+      tipo: 'RA', // Registro Anticipo
+      referencia: String(this.nuevoGasto.id),
+      estatus: 'P',
+      fecha: new Date(),
+      fechaLimite: new Date(),
+      titulo: `Se ha rechazado  el gasto # ${this.nuevoGasto.id}`,
+      descripcion: `${this.motivoRechazo}`,
+    };
 
-    let notificacion:Notificaciones = {
-       id : 0,
-       remitente :this.nuevoGasto.usuario,
-       usuario : this.nuevoGasto.usuario,
-       canal:'co',
-       tipo:'RA', // Registro Anticipo
-       referencia:String(this.nuevoGasto.id),
-       estatus:'P',
-       fecha: new Date(),
-       fechaLimite: new Date(),
-       titulo:`Se ha rechazado  el gasto # ${this.nuevoGasto.id}`,
-       descripcion: `${this.motivoRechazo}`
-    }
- 
-   
-
-    this.notificacionesService.syncPostNotificacionToPromise(notificacion).then(resp =>{
-    
-console.log('resp usuario notificado', resp)
-    }, error =>{
-    
-    })
-
+    this.notificacionesService.syncPostNotificacionToPromise(notificacion).then(
+      (resp) => {
+        console.log('resp usuario notificado', resp);
+      },
+      (error) => {}
+    );
   }
 
-  regresar(){
-
+  regresar() {
     this.modalCtrl.dismiss();
   }
 }

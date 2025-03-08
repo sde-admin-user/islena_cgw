@@ -1,9 +1,7 @@
-ion-header ion-toolbar {
-    background-color: #fff;
-  }
-  
-  ion-list-header {
-    margin-top: 10px;
-    margin-bottom: 20px;
-  }
-  
+ion-toolbar{
+  --background:white;
+}
+.return-btn ion-icon {
+  color: #121212;
+  font-size: 26px;
+}

@@ -1,5 +1,9 @@
-import { Component } from '@angular/core';
-import { AlertController, ModalController } from '@ionic/angular';
+import { Component, HostListener } from '@angular/core';
+import {
+  AlertController,
+  ModalController,
+  PopoverController,
+} from '@ionic/angular';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { CrearUsuarioPage } from '../crear-usuario/crear-usuario.page';
@@ -9,6 +13,7 @@ import { UsuariosMatrizAccesoService } from 'src/app/services/usuarios-matriz-ac
 import { MatrizAccesoService } from 'src/app/services/matriz-acceso.service';
 import { ExcelService } from 'src/app/services/excel.service';
 import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
+import { TableOptionsComponent } from 'src/app/components/table-options/table-options.component';
 
 interface filtros {
   nombre: any;
@@ -26,6 +31,7 @@ interface data {
   styleUrls: ['./control-usuarios.page.scss'],
 })
 export class ControlUsuariosPage {
+  isSmallScreen: boolean | any;
   isOpen: boolean = false;
   public data: any[] = [];
   temp = [];
@@ -34,21 +40,9 @@ export class ControlUsuariosPage {
   currentPage = 1;
   filtro: filtros = { nombre: 'Nombre', filtro: 'nombre' };
   filtros: any = [
-    {
-      label: 'Usuario',
-      type: 'radio',
-      value: { nombre: 'Usuario', filtro: 'usuario' },
-    },
-    {
-      label: 'Nombre',
-      type: 'radio',
-      value: { nombre: 'Nombre', filtro: 'nombre' },
-    },
-    {
-      label: 'Apellido',
-      type: 'radio',
-      value: { nombre: 'Apellido', filtro: 'apellido' },
-    },
+    { nombre: 'Usuario', filtro: 'usuario' },
+    { nombre: 'Nombre', filtro: 'nombre' },
+    { nombre: 'Apellido', filtro: 'apellido' },
   ];
 
   constructor(
@@ -59,21 +53,50 @@ export class ControlUsuariosPage {
     public usuarioMatrizAccesoService: UsuariosMatrizAccesoService,
     public matrizAccesoService: MatrizAccesoService,
     public excelservice: ExcelService,
-    public centroCostosService: UsuarioCentrosCostosService
-  ) {}
+    public centroCostosService: UsuarioCentrosCostosService,
+    public popoverController: PopoverController
+  ) {
+    this.checkScreenSize();
+  }
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event) {
+    this.checkScreenSize();
+  }
+  checkScreenSize() {
+    this.isSmallScreen = window.innerWidth < 768;
+  }
+  async tableOptions(e: Event) {
+    const popover = await this.popoverController.create({
+      component: TableOptionsComponent,
+      event: e,
+      componentProps: {
+        filtros: this.filtros,
+      },
+    });
 
+    await popover.present();
+
+    const { data } = await popover.onDidDismiss();
+
+    if (data) {
+      this.filtro = data;
+    }
+  }
   // Load user data
   cargarDatos() {
     this.alertasService.presentaLoading('Cargando datos...');
     this.usuariosService.syncGetUsuariosToPromise().then(
-     async  (res) => {
-        await   this.alertasService.loadingDissmiss();
+      async (res) => {
+        await this.alertasService.loadingDissmiss();
         this.temp = [...res];
         this.data = res;
       },
-    async  (error) => {
-      await   this.alertasService.loadingDissmiss();
-        this.alertasService.message('D1', 'Error cargando usuarios...');
+      async (error) => {
+        await this.alertasService.loadingDissmiss();
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Error cargando usuarios...'
+        );
       }
     );
   }
@@ -90,31 +113,6 @@ export class ControlUsuariosPage {
       return d[filtro.filtro].toLowerCase().indexOf(val) !== -1 || !val;
     });
     this.data = temp;
-  }
-
-  // Show filter options in an alert
-  async filtrarData() {
-    const alert = await this.alertCrl.create({
-      header: 'Opciones de filtro',
-      mode: 'ios',
-      buttons: [
-        {
-          text: 'Cancel',
-          role: 'cancel',
-          handler: () => {},
-        },
-        {
-          text: 'OK',
-          role: 'confirm',
-          handler: (data: filtros) => {
-            this.filtro = data;
-          },
-        },
-      ],
-      inputs: this.filtros,
-    });
-
-    await alert.present();
   }
 
   // Export data to Excel
@@ -154,7 +152,7 @@ export class ControlUsuariosPage {
 
     const modal = await this.modalCtrl.create({
       component: CrearUsuarioPage,
-      cssClass: 'medium-modal',
+      cssClass: 'ui-modal',
       mode: 'ios',
     });
 
@@ -170,12 +168,13 @@ export class ControlUsuariosPage {
 
   // Edit user details
   async editarUsuario(usuario: Usuarios) {
-    let rolesArray = await this.usuarioMatrizAccesoService.syncGetUsuariosMatrizAccesoByIDtoToPromise(
-      usuario.id
-    );
+    let rolesArray =
+      await this.usuarioMatrizAccesoService.syncGetUsuariosMatrizAccesoByIDtoToPromise(
+        usuario.id
+      );
     let roles = [];
     if (rolesArray.length == 0) {
-      this.editaUsuario(usuario, roles[0]);
+      this.editaUsuario(usuario, []);
     }
     rolesArray.forEach(async (role, index) => {
       roles.push(role.iD_ONE_MATRIZ_ACCESO);
@@ -205,13 +204,18 @@ export class ControlUsuariosPage {
 
   // Edit user details (continue)
   async editaUsuario(usuario, roles) {
-    let matriz = await this.matrizAccesoService.syncGetMatrizAccesotoToPromise();
-    this.matriz = await this.retornarArreglo(matriz, 'iD_MATRIZ_ACCESO', 'nombre');
+    const matriz =
+      await this.matrizAccesoService.syncGetMatrizAccesotoToPromise();
+    this.matriz = await this.retornarArreglo(
+      matriz,
+      'iD_MATRIZ_ACCESO',
+      'nombre'
+    );
     this.isOpen = true;
 
     const modal = await this.modalCtrl.create({
       component: EditarUsuarioPage,
-      cssClass: 'medium-modal',
+      cssClass: 'ui-modal',
       mode: 'ios',
       componentProps: {
         usuario,
@@ -224,7 +228,7 @@ export class ControlUsuariosPage {
       modal.present();
       const { data } = await modal.onWillDismiss();
       this.isOpen = false;
-      if (data != undefined) {
+      if (data !== undefined) {
         this.cargarDatos();
       }
     }
@@ -233,15 +237,14 @@ export class ControlUsuariosPage {
   // Delete user
   async borrarUsuario(usuario: Usuarios) {
     const alert = await this.alertCrl.create({
-      subHeader: 'D1',
+      subHeader: 'Control de Viáticos',
       message: `¿Desea borrar el usuario ${usuario.nombre}?`,
       mode: 'ios',
       buttons: [
         {
           text: 'cancelar',
           role: 'cancel',
-          handler: () => {
-          },
+          handler: () => {},
         },
         {
           text: 'continuar',
@@ -250,26 +253,26 @@ export class ControlUsuariosPage {
             this.alertasService.presentaLoading('Borrando datos..');
             this.usuariosService.syncDeleteUsuarioToPromise(usuario.id).then(
               (resp) => {
-                this.centroCostosService.syncDeleteUsuarioCentroCostoToPromise(
-                  usuario.usuario
-                ).then(
-                 async  (resp) => {
-                    await   this.alertasService.loadingDissmiss();
-                    this.cargarDatos();
-                  },
-                 async  (error) => {
-                    await    this.alertasService.loadingDissmiss();
-                    this.alertasService.message(
-                      'D1',
-                      'Lo sentimos algo salio mal...'
-                    );
-                  }
-                );
+                this.centroCostosService
+                  .syncDeleteUsuarioCentroCostoToPromise(usuario.usuario)
+                  .then(
+                    async (resp) => {
+                      await this.alertasService.loadingDissmiss();
+                      this.cargarDatos();
+                    },
+                    async (error) => {
+                      await this.alertasService.loadingDissmiss();
+                      this.alertasService.message(
+                        'Control de Viáticos',
+                        'Lo sentimos algo salio mal...'
+                      );
+                    }
+                  );
               },
-             async  (error) => {
-                await  this.alertasService.loadingDissmiss();
+              async (error) => {
+                await this.alertasService.loadingDissmiss();
                 this.alertasService.message(
-                  'D1',
+                  'Control de Viáticos',
                   'Lo sentimos algo salio mal...'
                 );
               }

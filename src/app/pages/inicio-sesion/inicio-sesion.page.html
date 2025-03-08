@@ -1,22 +1,49 @@
 <ion-content>
   <form (ngSubmit)="login(fLogin)" #fLogin="ngForm" class="login-form">
     <div class="login-container">
-      <img src="assets/coris.png" alt="">
+      <img src="assets/islena.png" alt="" />
       <h2>Control Viáticos</h2>
       <div class="form-group">
         <label for="email" class="label">Correo</label>
-        <ion-input class="input" name="correo" type="email" [(ngModel)]="correo" placeholder="ejemplo@dominio.com"></ion-input>
+        <input
+          class="input"
+          name="correo"
+          type="email"
+          [(ngModel)]="correo"
+          placeholder="ejemplo@dominio.com"
+        />
       </div>
       <div class="form-group">
         <label for="password" class="label">Contraseña</label>
         <span class="password-container">
-          <ion-input class="input" name="clave" [type]="tipo"  [(ngModel)]="clave" placeholder="*******"></ion-input>
-          <ion-button class="show-password-btn" (click)="mostrarContrasena()" expand="block" fill="clear">
-            <ion-icon slot="icon-only" [name]="showPass ? 'eye':'eye-off'"></ion-icon>
+          <input
+            class="input"
+            name="clave"
+            [type]="tipo"
+            [(ngModel)]="clave"
+            placeholder="*******"
+          />
+          <ion-button
+            class="show-password-btn"
+            (click)="mostrarContrasena()"
+            expand="block"
+            fill="clear"
+          >
+            <ion-icon
+              slot="icon-only"
+              [name]="showPass ? 'eye':'eye-off'"
+            ></ion-icon>
           </ion-button>
         </span>
       </div>
-      <ion-button size="small" type="submit" class="login-button">Iniciar Sesión</ion-button>
+      <ion-button
+        mode="ios"
+        type="submit"
+        class="login-button"
+        color="dark"
+        shape="round"
+        >Iniciar Sesión</ion-button
+      >
       <p class="options">
         <a href="/recuperar-contrasena">Recuperar contraseña?</a>
       </p>
