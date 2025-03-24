@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { MenuController, ModalController } from '@ionic/angular';
 import { LineaAnticipo } from 'src/app/models/adelantoViaticos';
 import { AdelantoViaticosService } from 'src/app/services/adelanto-viaticos.service';
@@ -21,6 +21,10 @@ import { Usuarios } from 'src/app/models/usuarios';
 import Chart from 'chart.js/auto';
 import { PdfService } from 'src/app/services/pdf.service';
 import { FlujoAnticiposService } from 'src/app/services/flujo-anticipos.service';
+import { CuentasBancosService } from 'src/app/services/cuentas-bancos.service';
+import { SucursalesService } from 'src/app/services/sucursales.service';
+import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
+import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
 
 interface filtros {
   nombre: any;
@@ -31,9 +35,11 @@ interface filtros {
   templateUrl: './detalle-anticipo.page.html',
   styleUrls: ['./detalle-anticipo.page.scss'],
 })
-export class DetalleAnticipoPage implements OnInit {
-  @ViewChild('doughnutChartCanvas') doughnutChartCanvas: ElementRef;
-  @ViewChild('lineChartCanvas') lineChartCanvas: ElementRef;
+export class DetalleAnticipoPage {
+  @ViewChild('doughnutChartCanvas', { static: false })
+  doughnutChartCanvas!: ElementRef;
+  @ViewChild('lineChartCanvas', { static: false }) lineChartCanvas!: ElementRef;
+  finalStep = false;
   doughnutChart: any;
   aprobador = false;
   aprobadores: any = [];
@@ -42,8 +48,7 @@ export class DetalleAnticipoPage implements OnInit {
   lineas: LineaAnticipo[] = [];
   totalLineas: LineaAnticipo[] = [];
   lineasPendientes = 0;
-  img = null;
-  file: any = null;
+
   p = 0;
   ra = 0;
   a = 0;
@@ -59,13 +64,39 @@ export class DetalleAnticipoPage implements OnInit {
   cuentaAnticipo = null;
   cuentaBancostilizar = null;
   usuarioAprobador: Boolean = false;
-  estatus = null;
-  tiposDeGastos = [];
+  estado = null;
+  tiposDeGastos: any[] = [];
   // new
   users = [];
   activeTab: string = 'P';
+  // = 1;
+  flujoStep: any = {};
+
+  sucursales: any[] = [];
+  cuentasBancos: any[] = [];
+
+  flujos: any[] = [];
+
+  currentStepOpen = true;
+  listaUsuarios = [];
+
   currentStep = 1;
-  flujoStep:any  ={ };
+  usuariosDB: any[] = [];
+  tabActivo = 'G';
+  isMenuOpen = false;
+  agregarComentario = false;
+  comentarios: any[] = [];
+  comentario = {
+    id: null,
+    iD_USUARIO: this.usuariosService.usuario.id,
+    iD_REFERENCIA: null,
+    comentario: null,
+    proceso: 'GA',
+    fecha: new Date(),
+  };
+
+  cuentasAnticipos: any[] = [];
+  // centroCosto = null;
   constructor(
     public modalCtrl: ModalController,
     public alertasService: AlertasService,
@@ -83,28 +114,64 @@ export class DetalleAnticipoPage implements OnInit {
     public aprobadoresService: AprobadoresService,
     public pdfService: PdfService,
     public route: ActivatedRoute,
-    public flujoAprobacionesService:FlujoAnticiposService,
-    public menuctrl:MenuController
-  ) {}
+    public flujoAprobacionesService: FlujoAnticiposService,
+    public menuctrl: MenuController,
+    public cuentasBancosService: CuentasBancosService,
+    public sucursalesService: SucursalesService,
+    public comentatiosProcesosService: ComentariosProcesosService,
+    public centroCostosService: UsuarioCentrosCostosService
+  ) {
+    this.cargarSucursales();
+  }
   steps = [];
-
-  async loadFlujoAprobaciones(){
-let flujo =  await this.flujoAprobacionesService.syncGetFlujoAprobacionesProcesoToPromise('LGA');
-let flujoAmbos =  await this.flujoAprobacionesService.syncGetFlujoAprobacionesProcesoToPromise('L');
-console.log('flujo',flujo);
-this.steps = flujo;
-if(flujoAmbos.length > 0 ){
-  this.steps = this.steps.concat(flujoAmbos);
-}
+  async cargarFlujos() {
+    let flujos: any =
+      await this.flujoAprobacionesService.syncGetFlujoAprobacionesSucursalesProcesoToPromise(
+        this.adelantoViaticosService.adelantoViatico.iD_SUCURSAL,
+        'GA'
+      );
+    this.flujos = flujos;
   }
 
-  toggleFlujoMenu(step){
-    this.flujoStep = {...step};
-    this.menuctrl.toggle('detalle-flujo-aprobacion-menu');
+  activarTab(tab: string) {
+    this.tabActivo = tab;
+
+    setTimeout(() => {
+      if (tab === 'U' && this.doughnutChartCanvas && this.lineChartCanvas) {
+        this.createDoughnutChart();
+        this.createBarChart();
+      }
+    }, 100); // Small delay to ensure DOM updates
   }
-  toggleMenuFlujo(){
-  this.menuctrl.toggle('detalle-flujo-aprobacion-menu');
-}
+
+  async cargarComentarios() {
+    this.agregarComentario = false;
+    this.comentario = {
+      id: null,
+      iD_USUARIO: this.usuariosService.usuario.id,
+      iD_REFERENCIA: this.adelantoViaticosService.adelantoViatico.id,
+      comentario: null,
+      proceso: 'GA',
+      fecha: new Date(),
+    };
+
+    let comentarios =
+      await this.comentatiosProcesosService.syncGetComentariosProcesoByIdToPromise(
+        this.adelantoViaticosService.adelantoViatico.id,
+        'GA'
+      );
+    this.comentarios = comentarios;
+    console.log('comentarios', comentarios);
+  }
+  async cargarSucursales() {
+    let sucursales = await this.sucursalesService.syncGetSucursalesToPromise();
+    this.sucursales = sucursales.map((item) => ({
+      value: item.id,
+      label: item.nombrE_SUCURSAL,
+    }));
+    console.log('this.sucursales', this.sucursales);
+  }
+
   // Helper function to get random color
   getRandomColor() {
     const letters = '0123456789ABCDEF';
@@ -116,7 +183,7 @@ if(flujoAmbos.length > 0 ){
   }
   async loadData() {
     // Step 1: Fetch the tiposGastos
-    let tiposGastos = await this.tiposGastosSerivce.getgastosToPromise();
+    let tiposGastos: any = await this.tiposGastosSerivce.getgastosToPromise();
     console.log('tiposGastos', tiposGastos);
 
     // Step 2: Clear the existing arrays
@@ -124,21 +191,21 @@ if(flujoAmbos.length > 0 ){
     this.users = [];
 
     // Step 3: Populate the tiposDeGastos array
-    this.tiposDeGastos = tiposGastos.map((tipo) => {
-      return {
-        id: tipo.tipo,
-        name: tipo.descripcion,
-        color: this.getRandomColor(), // Assuming you have a function to get random colors
-        monto: 0, // Initialize with zero, will calculate later
-        currency: 'EUR', // Assuming currency is always EUR
-      };
-    });
+    this.tiposDeGastos = tiposGastos.map((tipo) => ({
+      id: tipo.id,
+      name: tipo.nombrE_GASTO,
+      color: this.getRandomColor(), // Assuming you have a function to get random colors
+      monto: 0, // Initialize with zero, will calculate later
+      currency: 'EUR', // Assuming currency is always EUR
+    }));
 
-    // Step 4: Loop through gastosSinanticipoService.gastos
+    // Step 4: Create a lookup for quick access
+    let gastosLookup = new Map<number, number>();
+
+    // Step 5: Loop through gastos and accumulate values
     for (let gasto of this.adelantoViaticosService.gastos) {
       const userIndex = this.users.findIndex((u) => u.name === gasto.usuario);
       if (userIndex === -1) {
-        console.log('gasto', gasto.tipO_GASTO);
         // User does not exist, create a new entry
         this.users.push({
           name: gasto.usuario,
@@ -149,28 +216,30 @@ if(flujoAmbos.length > 0 ){
       } else {
         // User exists, update the gastos array
         this.users[userIndex].gastos = this.users[userIndex].gastos.map(
-          (monto, index) => {
-            return this.tiposDeGastos[index].id === gasto.tipO_GASTO
+          (monto, index) =>
+            this.tiposDeGastos[index].id === gasto.tipO_GASTO
               ? monto + gasto.monto
-              : monto;
-          }
+              : monto
         );
       }
+
+      // Accumulate total per tipoGasto
+      gastosLookup.set(
+        gasto.tipO_GASTO,
+        (gastosLookup.get(gasto.tipO_GASTO) || 0) + gasto.monto
+      );
     }
 
-    // Calculate total monto for each tipoDeGasto
+    // Step 6: Assign correct monto to each tipoDeGasto
     this.tiposDeGastos.forEach((tipo) => {
-      tipo.monto = this.users.reduce((total, user) => {
-        const index = this.tiposDeGastos.findIndex((t) => t.id === tipo.id);
-        return total + user.gastos[index];
-      }, 0);
+      tipo.monto = gastosLookup.get(tipo.id) || 0;
     });
-
-    this.createDoughnutChart();
-    this.createLineChart();
   }
 
   async createTxtFileFromArray() {
+    console.log('cuentasBancos', this.cuentasBancos);
+    console.log('cuentasAnticipos', this.cuentasAnticipos);
+
     this.aprobadores =
       await this.aprobadoresService.syncGetAprobadoresToPromise();
     this.usuarios = await this.usuariosService.syncGetUsuariosToPromise();
@@ -180,9 +249,9 @@ if(flujoAmbos.length > 0 ){
       let usuario = await this.usuariosService.getUsuarioToPromise(
         linea.usuario
       );
-      let data = `${this.cuentaBancostilizar.cuenta},${usuario[0].nombre}  ${
+      let data = `${this.cuentasBancos[0].account},${usuario[0].nombre}  ${
         usuario[0].apellido
-      },${this.cuentaAnticipo.cuenta},${
+      },${this.cuentasAnticipos[0].account},${
         linea.monto
       },PAGO DE VIATICOS DEL ${new Date(
         this.adelantoViaticosService.adelantoViatico.fechA_INICIAL
@@ -235,17 +304,65 @@ if(flujoAmbos.length > 0 ){
   }
 
   async actualizarEstadoAnticipo() {
-    this.alertasService.presentaLoading('Actualizando estado del anticipo...');
-    this.adelantoViaticosService.adelantoViatico.estatus = this.estatus;
+    if (
+      this.totalLineas.length !=
+      this.totalLineas.filter((e) => e.estado == 'A').length
+    )
+      return this.alertasService.message(
+        'Control de Viáticos',
+        'Lo sentimos debes de aprobar todas las lineas antes de proceder!..'
+      );
+
+    let flujo = this.flujos.find(
+      (f) =>
+        f.id == this.adelantoViaticosService.adelantoViatico.iD_FLUJO_APROBACION
+    );
+    if (
+      flujo.requierE_APROBADORES == 'S' &&
+      this.adelantoViaticosService.adelantoViatico.estado == 'P'
+    ) {
+      return this.alertasService.message(
+        'Control de Viáticos',
+        'Debes cambiar el estado a "Requiere Aprobación" para continuar y notificar al aprobador.'
+      );
+    }
+
+    let finalStep = false;
+    let index = this.flujos.findIndex(
+      (f) =>
+        f.id ===
+        this.adelantoViaticosService.adelantoViatico.iD_FLUJO_APROBACION
+    );
+
+    if (index !== -1 && index < this.flujos.length - 1) {
+      this.alertasService.presentaLoading(
+        'Actualizando estado del anticipo...'
+      );
+      let nextValue = this.flujos[index + 1];
+      this.adelantoViaticosService.adelantoViatico.iD_FLUJO_APROBACION =
+        nextValue.id;
+      console.log('El siguiente valor es:', nextValue);
+    } else {
+      //this.adelantoViaticosService.adelantoViatico.iD_FLUJO_APROBACION =  this.flujos[index].id;
+      finalStep = true;
+      console.log('No hay un siguiente valor o el ID no fue encontrado.');
+    }
+
+    console.log(this.flujos, 'actual', 'index', index);
+
+    this.adelantoViaticosService.adelantoViatico.estado = this.estado;
     await this.adelantoViaticosService
       .syncPuttAdelantoViaticosToPromise(
         this.adelantoViaticosService.adelantoViatico
       )
       .then(
         async (resp) => {
+          if (finalStep) {
+            this.liquidacionAnticipo();
+          }
           await this.alertasService.loadingDissmiss();
 
-          if (this.estatus == 'RA') {
+          if (this.estado == 'RA') {
             return this.notificarAprobadores();
           } else {
             this.alertasService.message(
@@ -260,48 +377,124 @@ if(flujoAmbos.length > 0 ){
         }
       );
   }
+  async cargarBancos() {
+    let cuentasBancos: any =
+      await this.cuentasBancosService.syncGetCuentasBancosToPromise();
 
-  estadoAnticipo($event) {
-    console.log('event', $event);
+    console.log('cuentasBancos', cuentasBancos);
+
+    let sucursal = this.sucursales.find(
+      (s) => s.value == this.adelantoViaticosService.adelantoViatico.iD_SUCURSAL
+    );
+
+    // Clone the array before filtering
+    let cuentasBancosCopy = [...cuentasBancos];
+
+    this.cuentasBancos = cuentasBancosCopy
+      .filter(
+        (item) =>
+          (item.iD_TIPO_CUENTA === 'B' &&
+            item.iD_SUCURSAL ==
+              this.adelantoViaticosService.adelantoViatico.iD_SUCURSAL &&
+            item.iD_MONEDA ==
+              this.adelantoViaticosService.adelantoViatico.moneda) ||
+          (item.iD_TIPO_CUENTA === 'B' &&
+            sucursal?.code == '000' &&
+            item.iD_MONEDA ==
+              this.adelantoViaticosService.adelantoViatico.moneda)
+      )
+      .map((item) => ({
+        value: item.id,
+        label: item.nombrE_CUENTA,
+        account: item.numerO_CUENTA,
+      }));
+
+    // Clone the array again before filtering for cuentasAnticipos
+    let cuentasBancosCopy2 = [...cuentasBancos];
+
+    this.cuentasAnticipos = cuentasBancosCopy2
+      .filter(
+        (item) =>
+          (item.iD_TIPO_CUENTA === 'A' &&
+            item.iD_SUCURSAL ==
+              this.adelantoViaticosService.adelantoViatico.iD_SUCURSAL &&
+            item.iD_MONEDA ==
+              this.adelantoViaticosService.adelantoViatico.moneda) ||
+          (item.iD_TIPO_CUENTA === 'A' &&
+            sucursal?.code == '000' &&
+            item.iD_MONEDA ==
+              this.adelantoViaticosService.adelantoViatico.moneda)
+      )
+      .map((item) => ({
+        value: item.id,
+        label: item.nombrE_CUENTA,
+        account: item.numerO_CUENTA,
+      }));
+    console.log('cuentasBancos', this.cuentasBancos);
+    console.log('cuentasAnticipos', this.cuentasAnticipos);
   }
-  async ngOnInit() {
+
+  async ionViewWillEnter() {
+    this.finalStep = false;
+
     this.route.paramMap.subscribe(async (params) => {
       let id = params.get('id');
+      if (!id) return;
+
       this.adelantoViaticosService
         .syncGetAdelantoViaticoIDToPromise(id)
         .then(async (resp) => {
+          if (!resp || resp.length === 0) return; // Prevent errors if response is empty
+
           this.adelantoViaticosService.adelantoViatico = resp[0];
-          this.adelantoViaticosService.adelantoViatico = resp[0];
-          this.cargarGastos(this.segment);
-          let cuentasBancos =
-            await this.companiasService.syncGetCompaniaCuentaBancos(
-              this.adelantoViaticosService.adelantoViatico.coD_COMPANIA
-            );
-          this.cuentaAnticipo = cuentasBancos.find((e) => e.moneda == 'NA');
-          let cuentaBancosLocal = cuentasBancos.find((e) => e.moneda == 'L');
-          let cuentaBancosDolares = cuentasBancos.find((e) => e.moneda == 'D');
-          this.cuentaBancostilizar =
-            this.adelantoViaticosService.adelantoViatico.moneda == '$'
-              ? cuentaBancosDolares
-              : cuentaBancosLocal;
-this.loadFlujoAprobaciones();
-          this.aprobadores =
-            await this.aprobadoresService.syncGetAprobadoresToPromise();
-          this.usuarios = await this.usuariosService.syncGetUsuariosToPromise();
-          this.usuarioAprobador =
-            this.aprobadores.findIndex(
-              (e) => e.usuario == this.usuariosService.usuario.usuario
-            ) >= 0
-              ? true
-              : false;
-          this.estatus = this.adelantoViaticosService.adelantoViatico.estatus;
+          this.estado = this.adelantoViaticosService.adelantoViatico.estado;
+          this.currentStep =
+            this.adelantoViaticosService.adelantoViatico.iD_FLUJO_APROBACION;
+        await    this.cargarFlujos();
+        if (this.currentStep == this.flujos[this.flujos.length  > 1 ? this.flujos.length - 2 : 0].id) {
+          this.finalStep = true;
+        }
+
+          console.log(this.flujos, 'this.flujos');
+          console.log(this.currentStep, 'this.currentStep');
+          console.log(this.finalStep, 'finalStep');
+
+          await this.cargarGastos(this.segment);
+          await this.cargarComentarios();
+          await this.cargarBancos();
+          await this.cargarAprobadores();
         });
     });
   }
 
-  ngAfterViewInit() {}
+  async acordionDePasos(id) {
+    this.currentStep = id;
+    this.currentStepOpen = !this.currentStepOpen;
+    await this.cargarAprobadores();
+  }
+
+  validarAprobadores() {
+    this.listaUsuarios = [];
+    for (let i = 0; i < this.aprobadores.length; i++) {
+      let index = this.usuarios.findIndex(
+        (u) => u.id == this.aprobadores[i].iD_USUARIO
+      );
+      if (index >= 0) {
+        this.listaUsuarios.push(this.usuarios[index]);
+      }
+    }
+  }
+  async cargarAprobadores() {
+    this.aprobadores =
+      await this.aprobadoresService.syncGetAprobadoresProcesoToPromise(
+        this.currentStep
+      );
+    this.listaUsuarios = this.aprobadores;
+    console.log(' this.aprobadores', this.aprobadores);
+  }
 
   createDoughnutChart() {
+    console.log('this.tiposDeGastos', this.tiposDeGastos);
     // Ensure the canvas element is available
     if (!this.doughnutChartCanvas) return;
 
@@ -360,72 +553,25 @@ this.loadFlujoAprobaciones();
       },
     });
   }
-  createLineChar2t() {
+
+  createBarChart() {
+    if (!this.lineChartCanvas) return;
     const context = this.lineChartCanvas.nativeElement.getContext('2d');
-
-    // Filter out labels and corresponding data where all amounts are zero or null
-    const filteredLabels = [];
-    const filteredData = this.tiposDeGastos
-      .map((gasto, index) => {
-        const amounts = this.users.map((user) => user.gastos[index]);
-        if (amounts.some((amount) => amount > 0)) {
-          filteredLabels.push(gasto.name);
-          return amounts;
-        }
-        return null;
-      })
-      .filter((data) => data !== null);
-
-    // Create datasets for each user with the filtered data
-    const datasets = this.users.map((user, userIndex) => {
-      const userGastos = filteredData.map((amounts) => amounts[userIndex]);
-      return {
-        label: user.name,
-        data: userGastos,
-        borderColor: this.getRandomColor(), // A function to get a unique color for each user's line
-        fill: false,
-        tension: 0.1, // Makes the line chart curved
-      };
-    });
-
-    new Chart(context, {
-      type: 'bar',
-      data: {
-        labels: filteredLabels,
-        datasets: datasets,
-      },
-      options: {
-        scales: {
-          y: {
-            beginAtZero: true,
-          },
-        },
-        plugins: {
-          legend: {
-            display: true,
-          },
-        },
-      },
-    });
-  }
-
-  createLineChart() {
-    const context = this.lineChartCanvas.nativeElement.getContext('2d');
-    const labels = this.tiposDeGastos.map((gasto) => gasto.name); // Extracting names for the x-axis labels
+    const labels = this.tiposDeGastos.map((gasto) => gasto.name);
 
     // Create datasets for each user
     const datasets = this.users.map((user) => {
       return {
         label: user.name,
-        data: user.gastos, // The data array for each user's expenses
-        borderColor: this.getRandomColor(), // A function to get a unique color for each user's line
-        fill: false,
-        tension: 0.1, // Makes the line chart curved
+        data: user.gastos,
+        backgroundColor: this.getRandomColor(),
+        borderColor: 'rgba(0, 0, 0, 0.1)',
+        borderWidth: 1,
       };
     });
 
     new Chart(context, {
-      type: 'line',
+      type: 'bar',
       data: {
         labels: labels,
         datasets: datasets,
@@ -441,11 +587,20 @@ this.loadFlujoAprobaciones();
             display: true,
           },
         },
+        // In newer versions of Chart.js, these options go directly in the options object
+        indexAxis: 'x',
+        elements: {
+          bar: {
+            borderWidth: 1,
+          },
+        },
+        responsive: true,
+        maintainAspectRatio: false,
       },
     });
   }
 
-  async cargarGastos(estatus: string) {
+  async cargarGastos(estado: string) {
     this.graficosService.labels = [];
     this.graficosService.data = [];
     this.alertasService.presentaLoading('Cargando datos...');
@@ -482,11 +637,11 @@ this.loadFlujoAprobaciones();
           this.adelantoViaticosService.adelantoViatico.id
         );
       this.lineasPendientes = this.totalLineas.filter(
-        (e) => e.estatus == 'P'
+        (e) => e.estado == 'P'
       ).length;
 
       this.totalLineas.forEach(async (gasto: LineaAnticipo, index) => {
-        switch (gasto.estatus) {
+        switch (gasto.estado) {
           case 'P':
             this.p += 1;
             break;
@@ -567,9 +722,7 @@ this.loadFlujoAprobaciones();
   }
 
   async notificarAprobadores() {
-    this.aprobadores =
-      await this.aprobadoresService.syncGetAprobadoresToPromise();
-    this.usuarios = await this.usuariosService.syncGetUsuariosToPromise();
+    console.log('aprobadores', this.aprobadores);
     if (this.aprobadores.length == 0)
       return this.alertasService.message(
         'Control de Viáticos',
@@ -587,12 +740,12 @@ this.loadFlujoAprobaciones();
           this.aprobadores.forEach(async (aprobador, index) => {
             let notificacion: Notificaciones = {
               id: 0,
-              remitente: this.usuariosService.usuario.usuario,
-              usuario: aprobador.usuario,
+              remitente: this.usuariosService.usuario.id,
+              iD_USUARIO: this.usuariosService.usuario.id,
               canal: 'web',
               tipo: 'N',
               referencia: 'Aprobacion de Anticipos',
-              estatus: 'P',
+              estado: 'P',
               fecha: new Date(),
               fechaLimite: new Date(),
               titulo: `Se require de su aprobacion para la solicitud de anticipos`,
@@ -614,42 +767,36 @@ this.loadFlujoAprobaciones();
 
               let usuario = this.usuarios[i];
               let email = {
-                toEmail: usuario.correo,
+                toEmail: 'nelson@sde.cr',
                 file: null,
-                subject: 'Aprobacion de Anticipos',
+                subject: '🔔 Aprobación Requerida: Solicitud de Anticipo',
                 body: `
+                  <div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
+                    <p>Estimado/a Aprobador,</p>
 
-      <ul>
-      <li>
-      Se require de su aprobacion para la socituded de anticipos.
-      </li>
+                    <p>Se requiere de su atención para revisar y aprobar una nueva solicitud de anticipo en el sistema.</p>
 
-      <li>
-      Si tienes alguna pregunta o necesitas asistencia, no dudes en ponerte en contacto con nuestro equipo de soporte en [Correo o Teléfono de Soporte].
+                    <p>Por favor, ingrese a la plataforma para gestionar la aprobación correspondiente.</p>
 
-      </li>
+                    <p>Si tiene alguna pregunta o necesita asistencia, no dude en contactar a nuestro equipo de soporte:</p>
 
-      </ul>
+                    <p style="margin-top: 20px;">
+                      📧 <strong>Correo:</strong> <a href="mailto:[Correo de Soporte]" style="color: #007bff;">[Correo de Soporte]</a><br>
+                      📞 <strong>Teléfono:</strong> [Teléfono de Soporte]
+                    </p>
 
+                    <p>Gracias por su colaboración.</p>
 
+                    <p>Saludos cordiales,</p>
 
-
-      Gracias por confiar en [Nombre de la Plataforma/Servicio]. Estamos aquí para ayudarte.
-      <br>
-      <br>
-      Saludos cordiales,
-      <br>
-      <br>
-      [Nombre del Equipo de Soporte]
-      <br>
-      <br>
-      [Nombre de la Plataforma/Servicio]
-      <br>
-      [Correo de Contacto de Soporte]
-      <br>
-      [Teléfono de Contacto de Soporte]
-            `,
+                    <p><strong>[Nombre del Equipo de Soporte]</strong><br>
+                    [Nombre de la Plataforma/Servicio]<br>
+                    <a href="mailto:[Correo de Soporte]" style="color: #007bff;">[Correo de Soporte]</a><br>
+                    [Teléfono de Soporte]</p>
+                  </div>
+                `,
               };
+
               this.correosService.syncPostEmailToPromise(email);
             }
             if (index == this.aprobadores.length - 1) {
@@ -667,8 +814,8 @@ this.loadFlujoAprobaciones();
       );
   }
 
-  getBadgeColor(estatus: string) {
-    switch (estatus) {
+  getBadgeColor(estado: string) {
+    switch (estado) {
       case 'P':
         return 'primary';
       case 'RA':
@@ -714,17 +861,20 @@ this.loadFlujoAprobaciones();
   async liquidacionAnticipo() {
     if (
       this.totalLineas.length !=
-      this.totalLineas.filter((e) => e.estatus == 'A').length
+      this.totalLineas.filter((e) => e.estado == 'A').length
     )
       return this.alertasService.message(
         'Control de Viáticos',
         'Lo sentimos debes de aprobar todas las lineas antes de proceder!..'
       );
-    // if(this.adelantoViaticosService.adelantoViatico.estatus != 'A' && this.adelantoViaticosService.adelantoViatico.estatus != 'F'){
+    // if(this.adelantoViaticosService.adelantoViatico.estado != 'A' && this.adelantoViaticosService.adelantoViatico.estado != 'F'){
     //   return this.alertasService.message('Control de Viáticos', 'Lo sentimos, el anticipo debe de estar aprobado para continuar!.');
     // }
     this.isOpen = true;
-localStorage.setItem('adelantoViatico',JSON.stringify(this.adelantoViaticosService.adelantoViatico));
+    localStorage.setItem(
+      'adelantoViatico',
+      JSON.stringify(this.adelantoViaticosService.adelantoViatico)
+    );
     return this.router.navigate(['/inicio/liquidacion-anticipo']);
   }
 
@@ -889,5 +1039,30 @@ localStorage.setItem('adelantoViatico',JSON.stringify(this.adelantoViaticosServi
       sampleExpenseData
     );
     pdf.create().download('Liquidacion de gastos.pdf');
+  }
+
+  toggleMenu() {
+    this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  postComentario() {
+    console.log(this.comentario, 'this.comentario');
+    this.comentatiosProcesosService
+      .syncPostComentarioProcesoToPromise(this.comentario)
+      .then(
+        (resp) => {
+          this.cargarComentarios();
+        },
+        (error) => {
+          console.log('error', error);
+        }
+      );
+  }
+
+  async eliminarComentario(comentario) {
+    await this.comentatiosProcesosService.syncDeleteComentarioProcesoToPromise(
+      comentario.id
+    );
+    this.cargarComentarios();
   }
 }

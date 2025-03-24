@@ -22,7 +22,7 @@ export class GastoSinAnticipo {
     public monto: number,
     public porcentajeiva: number,
     public montoiva: number,
-    public estatus:string,
+    public estado:string,
     public observaciones: string,
     public seleccionado?:boolean
   ){}

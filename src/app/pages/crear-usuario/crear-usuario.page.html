@@ -15,14 +15,12 @@
 
       <ion-row>
 
+
         <ion-col size="6"  >
-          <label class="label">Compañía</label>
-          <select [(ngModel)]="codCompania"  class="select" name="coD_COMPANIA"    >
-            <option value="" disabled selected>Seleccionar</option>
-            <option *ngFor="let compania of companias" [value]="compania.id">
-              {{compania.valor}}
-            </option>
-          </select>
+          <label class="label">Sucursales</label>
+
+          <select2   placeholder="Seleccionar" [data]="sucursales" class="select2" [value]="usuario.iD_SUCURSAL" (update)="update($event)"> </select2>
+
         </ion-col>
 
 

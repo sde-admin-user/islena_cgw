@@ -100,7 +100,9 @@ td {
   margin-right: 10px;
   height: 100%;
   width: 100%;
-  object-fit: contain;
+  min-width: 35px;
+  min-height: 35px;
+
 }
 .column-info {
   display: flex;

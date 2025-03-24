@@ -1,7 +1,7 @@
 export class Excedentes {
     constructor(
       public id: number,
-      public  estatus: string,
+      public  estado: string,
       public  usuario: string,
       public  asiento: string,
       public  usuariO_APROBADOR: string,

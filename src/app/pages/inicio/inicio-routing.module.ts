@@ -31,10 +31,6 @@ const routes: Routes = [
         loadChildren: () => import('../control-matriz-acceso/control-matriz-acceso.module').then( m => m.ControlMatrizAccesoPageModule)
       },
       {
-        path: 'aprobadores',
-        loadChildren: () => import('../aprobadores/aprobadores.module').then( m => m.AprobadoresPageModule)
-      },
-      {
         path: 'solicitudes',
         loadChildren: () => import('../solicitudes/solicitudes.module').then( m => m.SolicitudesPageModule)
       },
@@ -59,15 +55,11 @@ const routes: Routes = [
         loadChildren: () => import('../gastos-sin-anticipo/gastos-sin-anticipo.module').then( m => m.GastosSinAnticipoPageModule)
       },
       {
-        path: 'liquidacion-gastos-sin-anticipo',
-        loadChildren: () => import('../liquidacion-gastos-sin-anticipo/liquidacion-gastos-sin-anticipo.module').then( m => m.LiquidacionGastosSinAnticipoPageModule)
-      },
-      {
         path: 'liquidacion-anticipo',
         loadChildren: () => import('../liquidacion-anticipo/liquidacion-anticipo.module').then( m => m.LiquidacionAnticipoPageModule)
       },
       {
-        path: 'liquidacion-sin-anticipo',
+        path: 'liquidacion-sin-anticipo/:id',
         loadChildren: () => import('../liquidacion-sin-anticipo/liquidacion-sin-anticipo.module').then( m => m.LiquidacionSinAnticipoPageModule)
       },
       {
@@ -91,8 +83,51 @@ const routes: Routes = [
         loadChildren: () => import('../cuentas-bancos/cuentas-bancos.module').then( m => m.CuentasBancosPageModule)
       },
       {
+        path: 'tarjetas',
+        loadChildren: () => import('../tarjetas/tarjetas.module').then( m => m.TarjetasPageModule)
+      },
+      {
+        path: 'nueva-tarjeta',
+        loadChildren: () => import('../nueva-tarjeta/nueva-tarjeta.module').then( m => m.NuevaTarjetaPageModule)
+      },
+
+
+      {
+        path: 'editar-tarjeta/:id',
+        loadChildren: () => import('../editar-tarjeta/editar-tarjeta.module').then( m => m.EditarTarjetaPageModule)
+      },
+
+
+
+
+
+      {
         path: 'flujo-aprobaciones',
         loadChildren: () => import('../flujo-aprobaciones/flujo-aprobaciones.module').then( m => m.FlujoAprobacionesPageModule)
+      },
+      {
+        path: 'centros-de-costos',
+        loadChildren: () => import('../centros-de-costos/centros-de-costos.module').then( m => m.CentrosDeCostosPageModule)
+      },
+      {
+        path: 'periodo-liquidacion-gastos-sin-anticipo',
+        loadChildren: () => import('../periodo-liquidacion-gastos-sin-anticipo/periodo-liquidacion-gastos-sin-anticipo.module').then( m => m.PeriodoLiquidacionGastosSinAnticipoPageModule)
+      },
+      {
+        path: 'editar-periodo-liquidacion-gastos-sin-anticipo/:id',
+        loadChildren: () => import('../editar-periodo-liquidacion-gastos-sin-anticipo/editar-periodo-liquidacion-gastos-sin-anticipo.module').then( m => m.EditarPeriodoLiquidacionGastosSinAnticipoPageModule)
+      },
+      {
+        path: 'departamentos',
+        loadChildren: () => import('../departamentos/departamentos.module').then( m => m.DepartamentosPageModule)
+      },
+      {
+        path: 'proveedores',
+        loadChildren: () => import('../proveedores/proveedores.module').then( m => m.ProveedoresPageModule)
+      },
+      {
+        path: 'limites',
+        loadChildren: () => import('../limites/limites.module').then( m => m.LimitesPageModule)
       },
 
     ]

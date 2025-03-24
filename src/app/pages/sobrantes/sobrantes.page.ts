@@ -55,10 +55,10 @@ export class SobrantesPage implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.estado = this.sobrante.estatus;
+    this.estado = this.sobrante.estado;
     console.log(this.sobrante, 'sobrante');
-    if (this.sobrante.estatus == 'RA') {
-      this.estatus.splice(0, 1);
+    if (this.sobrante.estado == 'RA') {
+      this.estado.splice(0, 1);
     }
   }
 
@@ -81,7 +81,7 @@ export class SobrantesPage implements OnInit {
     this.modalCtrl.dismiss();
   }
   actualizarSobrante() {
-    this.sobrante.estatus = this.estado;
+    this.sobrante.estado = this.estado;
     this.alertasService.presentaLoading('actualizando sobrante');
     this.sobrantesService.syncPutSobranteToPromise(this.sobrante).then(
       (resp) => {

@@ -104,9 +104,9 @@
           <td *ngIf="!isSmallScreen">
             <span
               class="status-badge"
-              [ngClass]="{ 'completed': item.estatus,'canceled': !item.estatus}"
+              [ngClass]="{ 'completed': item.estado,'canceled': !item.estado}"
             >
-              {{ item.estatus ? 'Activo' : 'Inactivo' }}
+              {{ item.estado ? 'Activo' : 'Inactivo' }}
             </span>
           </td>
 
@@ -116,7 +116,7 @@
                 class="btn-icon"
                 (click)="editarElemento(item)"
                 title="Detalle Usuario"
-                *ngIf="usuariosService.moduloAcceso.u"
+                *ngIf="usuariosService.moduloAcceso.u && i > 0"
               >
                 <i>
                   <img
@@ -129,7 +129,7 @@
                 class="btn-icon"
                 title="Eliminar Usuario"
                 (click)="borrarElemento(item)"
-                *ngIf="usuariosService.moduloAcceso.d"
+                *ngIf="usuariosService.moduloAcceso.d  && i > 0"
               >
                 <i>
                   <img

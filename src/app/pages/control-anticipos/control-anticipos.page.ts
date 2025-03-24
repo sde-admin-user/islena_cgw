@@ -104,7 +104,7 @@ export class ControlAnticiposPage {
     this.usuarios = await this.usuariosService.syncGetUsuariosToPromise();
     console.log(this.aprobadores, 'aprobadores');
     this.columns = [
-      { id: 'estatus', label: 'Estatus', size: 1 },
+      { id: 'estado', label: 'Estatus', size: 1 },
       { id: 'coD_COMPANIA', label: 'Compañia', size: 2 },
       { id: 'fechA_INICIAL', label: 'Fecha Inicial', size: 2 },
       { id: 'fechA_FINAL', label: 'Fecha Final', size: 2 },
@@ -112,18 +112,19 @@ export class ControlAnticiposPage {
       { id: 'monto', label: 'Monto', size: 2 },
       { id: 'opciones', label: 'Opciones', size: 2 },
     ];
-    this.adelantoViaticosService
-      .syncGetAdelantoViaticosToPromise()
-      .then(async (res) => {
+    this.adelantoViaticosService.syncGetAdelantoViaticosToPromise().then(
+      async (res) => {
         console.log(res);
         this.temp = [...res];
 
         // push our inital complete list
         this.data = res;
         await this.alertasService.loadingDissmiss();
-      }, async (error) =>{
+      },
+      async (error) => {
         await this.alertasService.loadingDissmiss();
-      });
+      }
+    );
   }
   editarElemento(row) {
     let url = '/inicio/detalle-anticipo/' + row.id;
@@ -223,7 +224,7 @@ export class ControlAnticiposPage {
         .syncAnticipoCompaniaMonedaEstadoRangoFechaToPromise(
           data.compania,
           data.moneda,
-          data.estatus,
+          data.estado,
           data.valor1,
           data.valor2
         )

@@ -1,3 +1,14 @@
+:root {
+  --primary-color: #4a6fa5;
+  --secondary-color: #6c757d;
+  --success-color: #28a745;
+  --background-color: #f8f9fa;
+  --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --border-radius: 8px;
+}
+ion-menu {
+  --width:30vw;
+}
 .container {
   background-color: white;
   border-radius: 8px;
@@ -96,7 +107,9 @@ td {
   margin-right: 10px;
   height: 100%;
   width: 100%;
-  object-fit: contain;
+  min-width: 35px;
+  min-height: 35px;
+ 
 }
 .column-info {
   display: flex;
@@ -219,6 +232,10 @@ i {
     cursor: pointer;
   }
 }
+.accordion-header, ion-accordion:not(:last-child){
+  border-bottom: 1px solid  var(--ion-item-border-color, var(--ion-border-color, var(--ion-color-step-150, var(--ion-background-color-step-150, rgba(0, 0, 0, 0.13)))));
+}
+
 @media screen and (max-width: 992px) {
   .container {
     padding: 10px;
@@ -240,4 +257,75 @@ i {
     width: 100%;
   }
 }
-   
+
+
+//
+
+/* file-upload.component.css */
+.upload-container {
+  margin-top: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.drop-zone {
+  border: 2px dashed #cccccc;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  width: 100%;
+  cursor: pointer;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+
+.drop-zone-content {
+  text-align: center;
+}
+
+.drop-zone:hover,
+.drop-zone.dragover {
+  border-color: #007bff;
+}
+
+.file-select {
+  color: #007bff;
+  text-decoration: underline;
+}
+
+.upload-icon {
+  font-size: 24px; /* Adjust size as necessary */
+  margin-bottom: 8px;
+}
+
+.upload-btn {
+  background-color: #007bff;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+  margin-top: 20px;
+}
+
+.upload-btn:hover:not([disabled]) {
+  background-color: #0056b3;
+}
+
+.upload-btn[disabled] {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+.image-container {
+  position: relative;
+  ion-fab-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+  }
+}

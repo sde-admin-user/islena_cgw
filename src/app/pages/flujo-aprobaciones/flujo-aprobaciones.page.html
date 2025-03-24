@@ -2,125 +2,159 @@
 <ion-menu side="end" menuId="sucursales-menu" contentId="sucursales-content">
   <ion-header mode="ios">
     <ion-toolbar mode="md">
-      <ion-button (click)="abrirMenu()"   fill="clear"  mode="ios" slot="start">
+      <ion-button (click)="abrirMenu()" fill="clear" mode="ios" slot="start">
         <ion-icon color="dark" name="close-outline"></ion-icon>
       </ion-button>
       <ion-title>{{flujo.id ? 'Editar' : 'Crear' }} Flujo</ion-title>
     </ion-toolbar>
   </ion-header>
-  <ion-content  >
-
+  <ion-content>
     <ion-accordion-group [value]="accordion">
       <ion-accordion value="first">
-        <ion-item slot="header" class="accordion-header"  lines="none">
-
+        <ion-item slot="header" class="accordion-header" lines="none">
           <ion-label>1. Detalles Generales</ion-label>
         </ion-item>
         <div class="ion-padding" slot="content">
-          <ion-grid  >
+          <ion-grid>
             <ion-row>
               <ion-col size="12">
-                <label for="Sucursal" class="label">
-                  Sucursal
-                </label>
-                <select name="sucursal" id="sucursal" [(ngModel)]="flujo.iD_SUCURSAL">
+                <label for="Sucursal" class="label"> Sucursal </label>
+                <select
+                  name="sucursal"
+                  id="sucursal"
+                  [(ngModel)]="flujo.iD_SUCURSAL"
+                >
                   <option value="null" disabled selected>Seleccionar</option>
-                  <option [value]="sucursal.id" *ngFor="let sucursal of sucursales">
+                  <option
+                    [value]="sucursal.id"
+                    *ngFor="let sucursal of sucursales"
+                  >
                     {{ sucursal.nombrE_SUCURSAL}}
                   </option>
                 </select>
-                        </ion-col>
+              </ion-col>
               <ion-col size="12">
                 <label for="estado" class="label">
                   Selecciona el tipo de proceso
                 </label>
-                <select name="estado" id="estado" [(ngModel)]="flujo.iD_PROCESO">
+                <select
+                  name="estado"
+                  id="estado"
+                  [(ngModel)]="flujo.iD_PROCESO"
+                >
                   <option value="null" disabled selected>Seleccionar...</option>
-                  <option value="LGA">Liquidación de gastos con anticipo</option>
-                  <option value="LS">Liquidación de gastos sin anticipo</option>
-                  <option value="L">Todos los procesos de liquidación</option>
+                  <option value="GA">Liquidación de gastos con anticipo</option>
+                  <option value="GSA">Liquidación de gastos sin anticipo</option>
                   <option value="AS">Aprobación de solicitudes</option>
                 </select>
               </ion-col>
 
               <ion-col size="12">
-                <label for="estado" class="label">
-                  Requiere Aprobadores
-                </label>
-                <select name="estado" id="estado" [(ngModel)]="flujo.requierE_APROBADORES">
+                <label for="estado" class="label"> Requiere Aprobadores </label>
+                <select
+                  name="estado"
+                  id="estado"
+                  [(ngModel)]="flujo.requierE_APROBADORES"
+                >
                   <option value="null" disabled selected>Seleccionar</option>
                   <option value="S">Si</option>
                   <option value="N">No</option>
                 </select>
-                        </ion-col>
+              </ion-col>
 
               <ion-col size="12">
-                <label for="estado" class="label">
-                  Estado
-                </label>
+                <label for="estado" class="label"> Estado </label>
                 <select name="estado" id="estado" [(ngModel)]="flujo.estado">
                   <option value="" disabled selected>Seleccionar</option>
                   <option value="A">Activo</option>
                   <option value="I">Inactivo</option>
                 </select>
-                        </ion-col>
+              </ion-col>
               <ion-col size="12">
                 <label for="nivel" class="label">Nivel de Aprobación</label>
-                <input type="number" id="nivel" [(ngModel)]="flujo.niveL_APROBACION" name="nivel" class="input" placeholder="Nivel de Aprobación">
+                <input
+                  type="number"
+                  id="nivel"
+                  [(ngModel)]="flujo.niveL_APROBACION"
+                  name="nivel"
+                  class="input"
+                  placeholder="Nivel de Aprobación"
+                />
               </ion-col>
-
 
               <ion-col size="12">
                 <label for="nombreFlujo" class="label">Nombre del Flujo</label>
-                <input type="text" id="nombreFlujo" [(ngModel)]="flujo.nombrE_FLUJO" name="nombreFlujo" class="input" placeholder="Nombre del Flujo">
+                <input
+                  type="text"
+                  id="nombreFlujo"
+                  [(ngModel)]="flujo.nombrE_FLUJO"
+                  name="nombreFlujo"
+                  class="input"
+                  placeholder="Nombre del Flujo"
+                />
               </ion-col>
               <ion-col size="12">
                 <label for="descripcion" class="label">Descripción</label>
 
-                <textarea id="descripcion" [(ngModel)]="flujo.descripcion" name="descripcion" class="textarea" placeholder="Descripción del proceso"></textarea>
-
-
+                <textarea
+                  id="descripcion"
+                  [(ngModel)]="flujo.descripcion"
+                  name="descripcion"
+                  class="textarea"
+                  placeholder="Descripción del proceso"
+                ></textarea>
               </ion-col>
-
 
               <ion-col size="12">
-                <label for="comentariosNotas" class="label">Requisito o Condición</label>
-                <textarea id="comentariosNotas" [(ngModel)]="flujo.condicion" name="requisitoCondicion" class="textarea" placeholder="Requisitos o condiciones"></textarea>
+                <label for="comentariosNotas" class="label"
+                  >Requisito o Condición</label
+                >
+                <textarea
+                  id="comentariosNotas"
+                  [(ngModel)]="flujo.condicion"
+                  name="requisitoCondicion"
+                  class="textarea"
+                  placeholder="Requisitos o condiciones"
+                ></textarea>
               </ion-col>
-
             </ion-row>
-
-
           </ion-grid>
-
         </div>
       </ion-accordion>
       <ion-accordion value="second" *ngIf="flujo.requierE_APROBADORES === 'S'">
-        <ion-item slot="header"   lines="none" class="accordion-header" >
+        <ion-item slot="header" lines="none" class="accordion-header">
           <ion-label>2. Aprobadores</ion-label>
         </ion-item>
-        <div   slot="content">
+        <div slot="content">
           <ion-item lines="full">
-          <ion-input type="text" placeholder="Buscar Usuario"></ion-input>
+            <ion-input type="text" placeholder="Buscar Usuario"></ion-input>
           </ion-item>
           <ion-item *ngFor="let usuario of usuarios">
             <ion-avatar slot="start">
               <img [src]="'assets/user.png'" />
             </ion-avatar>
             <ion-label>{{ usuario.nombre }} {{ usuario.apellido }}</ion-label>
-            <ion-checkbox slot="end" [(ngModel)]="usuario.seleccionado"></ion-checkbox>
+            <ion-checkbox
+              slot="end"
+              [(ngModel)]="usuario.seleccionado"
+            ></ion-checkbox>
           </ion-item>
         </div>
       </ion-accordion>
-
     </ion-accordion-group>
-
   </ion-content>
   <ion-footer mode="ios">
     <ion-toolbar mode="md">
-  <ion-button  (click)="guardarFlujoAnticipo()"  expand="block"  fill="solid" color="dark" mode="ios" class="ion-margin">
-    {{flujo.id ? 'Editar' : 'Crear' }} Flujo
-  </ion-button>
+      <ion-button
+        (click)="guardarFlujoAnticipo()"
+        expand="block"
+        fill="solid"
+        color="dark"
+        mode="ios"
+        class="ion-margin"
+      >
+        {{flujo.id ? 'Editar' : 'Crear' }} Flujo
+      </ion-button>
     </ion-toolbar>
   </ion-footer>
 </ion-menu>
@@ -134,7 +168,10 @@
         <select>
           <option>Todos los Flujos</option>
         </select>
-        <button (click)="tableOptions($event)"  *ngIf="usuariosService.moduloAcceso.r">
+        <button
+          (click)="tableOptions($event)"
+          *ngIf="usuariosService.moduloAcceso.r"
+        >
           <i>
             <img
               src="assets/google_icons/page_info_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
@@ -143,7 +180,10 @@
           </i>
           <ion-label *ngIf="!isSmallScreen"> Filtros </ion-label>
         </button>
-        <button (click)="descargarDatos()" *ngIf="usuariosService.moduloAcceso.r">
+        <button
+          (click)="descargarDatos()"
+          *ngIf="usuariosService.moduloAcceso.r"
+        >
           <i>
             <img
               src="assets/google_icons/download_24dp_FFF_FILL0_wght400_GRAD0_opsz24.svg"
@@ -154,7 +194,11 @@
         </button>
       </div>
       <div class="right">
-        <button class="create-columns" (click)="abrirMenu()"  *ngIf="usuariosService.moduloAcceso.c">
+        <button
+          class="create-columns"
+          (click)="abrirMenu()"
+          *ngIf="usuariosService.moduloAcceso.c"
+        >
           <i>
             <img
               src="assets/google_icons/add_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
@@ -207,22 +251,18 @@
           <td *ngIf="!isSmallScreen">
             <ion-checkbox [(ngModel)]="item.seleccionado"></ion-checkbox>
           </td>
-<td>
-  {{item.niveL_APROBACION}}
-</td>
+          <td>{{item.niveL_APROBACION}}</td>
           <td>
             <div class="column-info">
               <img src="assets/user.png" alt="" class="column-avatar" />
               <div>
-                <div class="column-name">
-                  {{item.nombrE_FLUJO }}
-                </div>
+                <div class="column-name">{{item.nombrE_FLUJO }}</div>
                 <!-- <div class="column-time">Hoy a las 4:30 PM</div> -->
               </div>
             </div>
           </td>
 
-          <td>{{item.iD_SUCURSAL}}</td>
+          <td>{{item.iD_SUCURSAL | sucursales : 'id'}}</td>
           <td *ngIf="!isSmallScreen">
             <span
               class="status-badge"

@@ -14,6 +14,7 @@ import { MatrizAccesoService } from 'src/app/services/matriz-acceso.service';
 import { ExcelService } from 'src/app/services/excel.service';
 import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
 import { TableOptionsComponent } from 'src/app/components/table-options/table-options.component';
+import { async } from 'rxjs';
 
 interface filtros {
   nombre: any;
@@ -177,7 +178,7 @@ export class ControlUsuariosPage {
       this.editaUsuario(usuario, []);
     }
     rolesArray.forEach(async (role, index) => {
-      roles.push(role.iD_ONE_MATRIZ_ACCESO);
+      roles.push(role.iD_MATRIZ_ACCESO);
       if (index == rolesArray.length - 1) {
         this.editaUsuario(usuario, roles);
       }
@@ -252,22 +253,24 @@ export class ControlUsuariosPage {
           handler: async () => {
             this.alertasService.presentaLoading('Borrando datos..');
             this.usuariosService.syncDeleteUsuarioToPromise(usuario.id).then(
-              (resp) => {
-                this.centroCostosService
-                  .syncDeleteUsuarioCentroCostoToPromise(usuario.usuario)
-                  .then(
-                    async (resp) => {
-                      await this.alertasService.loadingDissmiss();
-                      this.cargarDatos();
-                    },
-                    async (error) => {
-                      await this.alertasService.loadingDissmiss();
-                      this.alertasService.message(
-                        'Control de Viáticos',
-                        'Lo sentimos algo salio mal...'
-                      );
-                    }
-                  );
+             async (resp) => {
+                await this.alertasService.loadingDissmiss();
+                this.cargarDatos();
+                // this.centroCostosService
+                //   .syncDeleteUsuarioCentroCostoToPromise(usuario.usuario)
+                //   .then(
+                //     async (resp) => {
+                //       await this.alertasService.loadingDissmiss();
+                //       this.cargarDatos();
+                //     },
+                //     async (error) => {
+                //       await this.alertasService.loadingDissmiss();
+                //       this.alertasService.message(
+                //         'Control de Viáticos',
+                //         'Lo sentimos algo salio mal...'
+                //       );
+                //     }
+                //   );
               },
               async (error) => {
                 await this.alertasService.loadingDissmiss();

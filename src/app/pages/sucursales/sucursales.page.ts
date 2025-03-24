@@ -15,6 +15,7 @@ import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-co
 import { TableOptionsComponent } from 'src/app/components/table-options/table-options.component';
 import { SucursalesService } from 'src/app/services/sucursales.service';
 import { environment } from 'src/environments/environment';
+import { DepartamentosService } from 'src/app/services/departamentos.service';
 
 interface filtros {
   nombre: any;
@@ -30,8 +31,8 @@ interface data {
   templateUrl: './sucursales.page.html',
   styleUrls: ['./sucursales.page.scss'],
 })
-export class SucursalesPage   {
-isSmallScreen: boolean | any;
+export class SucursalesPage {
+  isSmallScreen: boolean | any;
   isOpen: boolean = false;
   public data: any[] = [];
   temp = [];
@@ -45,19 +46,28 @@ isSmallScreen: boolean | any;
     { nombre: 'Apellido', filtro: 'apellido' },
   ];
   sucursal = {
-    id: null,                                // ID autoincrementable (starts from 1)
-    nombrE_SUCURSAL: null,   // Name of the branch
-    codigO_SUCURSAL: null,            // Branch code
-    telefono: null,              // Phone number of the branch
-    correO_ELECTRONICO:null,  // Email address
-    descripcion: null,   // Description of the branch (optional)
-    estado: "A",                          // Status of the branch ('A' for active, etc.)
+    id: null, // ID autoincrementable (starts from 1)
+    nombrE_SUCURSAL: null, // Name of the branch
+    codigO_SUCURSAL: null, // Branch code
+    telefono: null, // Phone number of the branch
+    correO_ELECTRONICO: null, // Email address
+    descripcion: null, // Description of the branch (optional)
+    estado: 'A', // Status of the branch ('A' for active, etc.)
     fechA_CREACION: new Date(), // Creation date (default to current date in actual DB)
-    fechA_EDICION: new Date(),                  // Edit date (nullable)
-    creadO_POR: "sdeadmin",                  // User who created the record
-    editadO_POR: null                     // User who edited the record (nullable)
-};
-
+    fechA_EDICION: new Date(), // Edit date (nullable)
+    creadO_POR: 'sdeadmin', // User who created the record
+    editadO_POR: null, // User who edited the record (nullable)
+  };
+  departamento:any = {
+    id: null,
+    iD_SUCURSAL:this.sucursal.id,
+    codigO_DEPARTAMENTO:null,
+    nombrE_DEPARTAMENTO:null,
+    descripcion:null
+  }
+gestionarDepartamento = false;
+departamentos:any[]=[];
+indexDepartamento = null;
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -68,8 +78,10 @@ isSmallScreen: boolean | any;
     public excelservice: ExcelService,
     public centroCostosService: UsuarioCentrosCostosService,
     public popoverController: PopoverController,
-    public menuCtrl:MenuController,
-    public sucursalesService:SucursalesService
+    public menuCtrl: MenuController,
+    public sucursalesService: SucursalesService,
+    public centrosDeCostoServie: UsuarioCentrosCostosService,
+    public departamentosService:DepartamentosService
   ) {
     this.checkScreenSize();
   }
@@ -80,20 +92,29 @@ isSmallScreen: boolean | any;
   checkScreenSize() {
     this.isSmallScreen = window.innerWidth < 768;
   }
-  resetearDatos(){
+  resetearDatos() {
+    this.indexDepartamento = null;
+    this.departamentos = [];
     this.sucursal = {
-      id: null,                                // ID autoincrementable (starts from 1)
-      nombrE_SUCURSAL: null,   // Name of the branch
-      codigO_SUCURSAL: null,            // Branch code
-      telefono: null,              // Phone number of the branch
-      correO_ELECTRONICO:null,  // Email address
-      descripcion: null,   // Description of the branch (optional)
-      estado: "A",                          // Status of the branch ('A' for active, etc.)
+      id: null, // ID autoincrementable (starts from 1)
+      nombrE_SUCURSAL: null, // Name of the branch
+      codigO_SUCURSAL: null, // Branch code
+      telefono: null, // Phone number of the branch
+      correO_ELECTRONICO: null, // Email address
+      descripcion: null, // Description of the branch (optional)
+      estado: 'A', // Status of the branch ('A' for active, etc.)
       fechA_CREACION: new Date(), // Creation date (default to current date in actual DB)
-      fechA_EDICION: new Date(),                  // Edit date (nullable)
-      creadO_POR: "sdeadmin",                  // User who created the record
-      editadO_POR: null                     // User who edited the record (nullable)
-  };
+      fechA_EDICION: new Date(), // Edit date (nullable)
+      creadO_POR: 'sdeadmin', // User who created the record
+      editadO_POR: null, // User who edited the record (nullable)
+    };
+    this.departamento = {
+      id: null,
+      iD_SUCURSAL:this.sucursal.id,
+      codigO_DEPARTAMENTO:null,
+      nombrE_DEPARTAMENTO:null,
+      descripcion:null
+    }
   }
   async tableOptions(e: Event) {
     const popover = await this.popoverController.create({
@@ -112,10 +133,10 @@ isSmallScreen: boolean | any;
       this.filtro = data;
     }
   }
-  toggleMenu(){
+  toggleMenu() {
     this.menuCtrl.toggle('sucursales-menu');
   }
-  abrirMenu(){
+  abrirMenu() {
     this.resetearDatos();
     this.toggleMenu();
   }
@@ -143,6 +164,7 @@ isSmallScreen: boolean | any;
     this.cargarDatos();
   }
 
+
   // Update filter based on user input
   updateFilter(event, filtro: filtros) {
     const val = event.target.value.toLowerCase();
@@ -168,12 +190,13 @@ isSmallScreen: boolean | any;
   }
 
   // Edit user element
-  editarElemento(row) {
+  async editarElemento(row) {
     this.resetearDatos();
     let i = this.data.findIndex((e) => e.id == row.id);
     if (i >= 0) {
-       this.sucursal =  {...this.data[i]};
-       this.toggleMenu();
+      this.sucursal = { ...this.data[i] };
+      this.cargarDeparamentos();
+      this.toggleMenu();
     }
   }
 
@@ -184,8 +207,6 @@ isSmallScreen: boolean | any;
       this.borrarSucursal(this.data[i]);
     }
   }
-
-
 
   // Edit user details
   async editarUsuario(usuario: Usuarios) {
@@ -198,7 +219,7 @@ isSmallScreen: boolean | any;
       this.editaUsuario(usuario, []);
     }
     rolesArray.forEach(async (role, index) => {
-      roles.push(role.iD_ONE_MATRIZ_ACCESO);
+      roles.push(role.iD_MATRIZ_ACCESO);
       if (index == rolesArray.length - 1) {
         this.editaUsuario(usuario, roles);
       }
@@ -224,9 +245,7 @@ isSmallScreen: boolean | any;
   }
 
   // Edit user details (continue)
-  async editaUsuario(usuario, roles) {
-
-  }
+  async editaUsuario(usuario, roles) {}
 
   // Delete user
   async borrarSucursal(sucursal: any) {
@@ -245,19 +264,21 @@ isSmallScreen: boolean | any;
           role: 'confirm',
           handler: async () => {
             this.alertasService.presentaLoading('Borrando datos..');
-            this.sucursalesService.syncDeleteSucursalToPromise(sucursal.id).then(
-             async  (resp) => {
-                await this.alertasService.loadingDissmiss();
-                      this.cargarDatos();
-              },
-              async (error) => {
-                await this.alertasService.loadingDissmiss();
-                this.alertasService.message(
-                  'Control de Viáticos',
-                  'Lo sentimos algo salio mal...'
-                );
-              }
-            );
+            this.sucursalesService
+              .syncDeleteSucursalToPromise(sucursal.id)
+              .then(
+                async (resp) => {
+                  await this.alertasService.loadingDissmiss();
+                  this.cargarDatos();
+                },
+                async (error) => {
+                  await this.alertasService.loadingDissmiss();
+                  this.alertasService.message(
+                    'Control de Viáticos',
+                    'Lo sentimos algo salio mal...'
+                  );
+                }
+              );
           },
         },
       ],
@@ -300,67 +321,165 @@ isSmallScreen: boolean | any;
     }
   }
 
-
-
   async guardarSucursal() {
+    if (this.sucursal.id) {
+      this.putSucursal();
+    } else {
+      this.postSucursal();
+    }
+  }
+  async putSucursal() {
+    try {
+      // Show loading indicator
+      await this.alertasService.presentaLoading('Guardando cambios...');
+
+      // Perform the API call
+      const resp = await this.sucursalesService.syncPutSucursalToPromise(
+        this.sucursal
+      );
+
+      await this.alertasService.loadingDissmiss();
+
+      // Reset and reload data
+      this.resetearDatos();
+      this.toggleMenu();
+      this.cargarDatos();
+    } catch (error) {
+      // Hide the loading indicator in case of an error
+      await this.alertasService.loadingDissmiss();
+
+      // Show an error message
+      this.alertasService.message(
+        environment.appName,
+        'Lo sentimos, algo salió mal...'
+      );
+    }
+  }
+
+
+  async postSucursal() {
+    try {
+      // Show loading indicator
+      await this.alertasService.presentaLoading('Guardando cambios...');
+
+      // Perform the API call
+      const resp: any = await this.sucursalesService.syncPostSucursalToPromise(
+        this.sucursal
+      );
+
+
+            for(let i = 0; i < this.departamentos.length; i++){
+              this.departamentos[i].iD_SUCURSAL =  resp.id;
+
+             await this.departamentosService.syncPostDepartamentoToPromise(this.departamentos[i]);
+            }
+
+
+      // Hide the loading indicator after the API call
+      await this.alertasService.loadingDissmiss();
+
+      // Reset and reload data
+      this.resetearDatos();
+      this.toggleMenu();
+      this.cargarDatos();
+    } catch (error) {
+      // Hide the loading indicator in case of an error
+      await this.alertasService.loadingDissmiss();
+
+      // Show an error message
+      this.alertasService.message(
+        environment.appName,
+        'Lo sentimos, algo salió mal...'
+      );
+    }
+  }
+
+  agregarDepartamento (){
+
+    this.gestionarDepartamento = !this.gestionarDepartamento;
+  }
+  guardarDepartamento(){
 
     if(this.sucursal.id){
-      this.putSucursal();
+      console.log('guardarDepartamento',this.departamento,this.sucursal,'sucu')
 
+
+if(this.departamento.id){
+
+this.putDepartamento();
+}else {
+
+  this.departamento.iD_SUCURSAL = this.sucursal.id;
+  this.postDepartamento();
+}
     }else {
-      this.postSucursal();
-
+ 
+   if(this.indexDepartamento || this.indexDepartamento === 0){
+    this.departamentos[this.indexDepartamento] = {...this.departamento};
+   }else {
+    this.departamentos.push({...this.departamento});
+   }
+      this.departamento = {
+        id: null,
+        iD_SUCURSAL:this.sucursal.id,
+        codigO_DEPARTAMENTO:null,
+        nombrE_DEPARTAMENTO:null,
+        descripcion:null
+      }
+      this.indexDepartamento = null;
+      this.gestionarDepartamento  = false;
     }
 
   }
-  async putSucursal(){
-    try {
-      // Show loading indicator
-      await this.alertasService.presentaLoading('Guardando cambios...');
 
-      // Perform the API call
-      const resp = await this.sucursalesService.syncPutSucursalToPromise(this.sucursal);
+  async postDepartamento(){
+    console.log('postDepartamento',this.departamento,this.sucursal,'sucu')
+    this.departamentosService.syncPostDepartamentoToPromise(this.departamento).then( resp =>{
+this.cargarDeparamentos();
+    }, error =>{
 
-      // Hide the loading indicator after the API call
-      await this.alertasService.loadingDissmiss();
+    })
 
-      // Reset and reload data
-      this.resetearDatos();
-      this.toggleMenu();
-      this.cargarDatos();
+  }
+  async putDepartamento(){
+    this.departamentosService.syncPutDepartamentoToPromise(this.departamento).then( resp =>{
+this.cargarDeparamentos();
+    }, error =>{
 
-    } catch (error) {
-      // Hide the loading indicator in case of an error
-      await this.alertasService.loadingDissmiss();
+    })
 
-      // Show an error message
-      this.alertasService.message(environment.appName, 'Lo sentimos, algo salió mal...');
+  }
+  async cargarDeparamentos(){
+    this.gestionarDepartamento = false;
+    this.departamento = {
+      id: null,
+      iD_SUCURSAL:this.sucursal.id,
+      codigO_DEPARTAMENTO:null,
+      nombrE_DEPARTAMENTO:null,
+      descripcion:null
     }
+    let departamentos = await this.departamentosService.syncGetDepartamentosSucursaltoToPromise(
+      this.sucursal.id
+    );
+    this.departamentos = departamentos;
+        console.log('departamentos',departamentos);
   }
 
-  async postSucursal(){
-    try {
-      // Show loading indicator
-      await this.alertasService.presentaLoading('Guardando cambios...');
+  editarDepartamento(item,index){
+    this.gestionarDepartamento = true;
+    this.departamento = {...item};
+    this.indexDepartamento = index;
+    console.log('this.indexDepartamento ',this.indexDepartamento );
 
-      // Perform the API call
-      const resp = await this.sucursalesService.syncPostSucursalToPromise(this.sucursal);
-
-      // Hide the loading indicator after the API call
-      await this.alertasService.loadingDissmiss();
-
-      // Reset and reload data
-      this.resetearDatos();
-      this.toggleMenu();
-      this.cargarDatos();
-
-    } catch (error) {
-      // Hide the loading indicator in case of an error
-      await this.alertasService.loadingDissmiss();
-
-      // Show an error message
-      this.alertasService.message(environment.appName, 'Lo sentimos, algo salió mal...');
-    }
   }
 
+  async eliminarDepartamento(item, index){
+    if(this.sucursal.id){
+      await this.departamentosService.syncDeleteDepartamentoToPromise(item.id);
+      this.cargarDeparamentos();
+    }else {
+      this.departamentos.splice(index, 1);
+    }
+
+  }
 }

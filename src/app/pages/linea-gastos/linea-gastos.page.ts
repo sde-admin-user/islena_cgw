@@ -22,6 +22,7 @@ import { DatatableComponent } from '@swimlane/ngx-datatable';
 import { Excedentes } from 'src/app/models/excedentes';
 import { ExcedentesService } from 'src/app/services/excedentes.service';
 import { ExcedentePage } from '../excedente/excedente.page';
+import { UsuariosService } from 'src/app/services/usuarios.service';
 
 @Component({
   selector: 'app-linea-gastos',
@@ -52,7 +53,8 @@ export class LineaGastosPage implements OnInit {
     public changeDetector: ChangeDetectorRef,
     public notificacionesService: NotificacionesService,
     public alertCtrl: AlertController,
-    public excedentesService: ExcedentesService
+    public excedentesService: ExcedentesService,
+    public usuariosService: UsuariosService
   ) {}
 
   ngOnInit() {
@@ -63,19 +65,23 @@ export class LineaGastosPage implements OnInit {
     this.modalCtrl.dismiss();
   }
 
-  cargarDatos() {
+  async cargarDatos() {
+    let usuarios = await this.usuariosService.syncGetUsuariosToPromise();
+    let usuario = usuarios.find((u) => u.usuario == this.linea.usuario);
+    console.log('usuarios', usuarios);
     this.lineasAnticiposService
       .syncGetGastosLineasToPromise(this.linea.id)
       .then(async (resp) => {
         this.gastos = resp;
         let sobrante =
           await this.sobrantesService.syncGetSobranteAnticipoUsuarioToPromise(
-            this.linea.usuario,
+            usuario.id,
             this.adelantosService.adelantoViatico.numerO_TRANSACCION
           );
+        console.log('sobrante', sobrante);
         let exedente =
           await this.excedentesService.syncGetExcedenteUsuarioToPromise(
-            this.linea.usuario,
+            usuario.id,
             this.adelantosService.adelantoViatico.numerO_TRANSACCION
           );
         this.excedente = exedente[0];
@@ -108,7 +114,7 @@ export class LineaGastosPage implements OnInit {
     }
   }
   async consultarSobrante() {
-    if (this.temp.length != this.rows.filter((e) => e.estatus == 'A').length)
+    if (this.temp.length != this.rows.filter((e) => e.estado == 'A').length)
       return this.alertasService.message(
         'Control de Viáticos',
         'Lo sentimos!, debes de aprobar todos los gastos antes de proceder!..'
@@ -128,7 +134,7 @@ export class LineaGastosPage implements OnInit {
     }
   }
   async consultarExcedente() {
-    if (this.temp.length != this.rows.filter((e) => e.estatus == 'A').length)
+    if (this.temp.length != this.rows.filter((e) => e.estado == 'A').length)
       return this.alertasService.message(
         'Control de Viáticos',
         'Lo sentimos!, debes de aprobar todos los gastos antes de proceder!..'
@@ -185,12 +191,12 @@ export class LineaGastosPage implements OnInit {
   }
 
   async actualizarLineaAnticipo() {
-    if (this.sobrante && this.sobrante.estatus != 'A')
+    if (this.sobrante && this.sobrante.estado != 'A')
       return this.alertasService.message(
         'SD1',
         'Lo sentimos, debes de aprobar el sobrante antes de proceder!..'
       );
-    if (this.temp.length != this.rows.filter((e) => e.estatus == 'A').length)
+    if (this.temp.length != this.rows.filter((e) => e.estado == 'A').length)
       return this.alertasService.message(
         'Control de Viáticos',
         'Lo sentimos!, debes de aprobar todos los gastos antes de proceder!..'
@@ -222,7 +228,7 @@ export class LineaGastosPage implements OnInit {
 
   actualizar() {
     this.alertasService.presentaLoading('Guardando cambios...');
-    this.linea.estatus = 'A';
+    this.linea.estado = 'A';
     this.lineasAnticiposService.syncPutLineaAnticipoToPromise(this.linea).then(
       (resp: LineaAnticipo) => {
         this.alertasService.loadingDissmiss();

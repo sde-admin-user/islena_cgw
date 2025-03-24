@@ -97,10 +97,10 @@ export class AdelantoViaticosService {
     return this.getAdelantoViaticosBYID(id).toPromise();
   }
 
-  syncGetUltimoConsecutivo(compania:string,tipo:string){
+  syncGetUltimoConsecutivo(compania:any,tipo:string){
     return this.getUltimoConsecutivo(compania,tipo).toPromise();
   }
-  syncGetTipoCambio(compania:string,tipo:string){
+  syncGetTipoCambio(compania:any,tipo:string){
     return this.GetTipoCambio(compania,tipo).toPromise();
   }
 

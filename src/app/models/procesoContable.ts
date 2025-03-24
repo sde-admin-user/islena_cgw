@@ -1,6 +1,7 @@
 export class ONE_MOVDIR{
 constructor(
  public id :string,
+ public iD_SUCURSAL:number,
  public tipO_GASTO: string,
  public tipo: string,
  public suB_TIPO:string,
@@ -9,14 +10,14 @@ constructor(
  public tipO_ASIENTO:string,
  public paquete:string,
  public concepto:string,
- public nuM_ASIENTO:string   
+ public nuM_ASIENTO:string
 ){}
 }
 
 export class ONE_Asiento_Diario {
     constructor(
 public id:number,
-public coD_COMPANIA:string, 
+public iD_SUCURSAL:string,
 public asiento:string,
 public paquete:string,
 public asientO_CIERRE:string,
@@ -52,7 +53,7 @@ public documentO_GLOBAL:string
 export class ONE_Diario {
     constructor(
         public id:number,
-        public coD_COMPANIA:string, 
+        public iD_SUCURSAL:string,
         public asiento:string,
         public usuario:string,
         public consecutivo:number,

@@ -18,9 +18,7 @@ interface usuariosGastos {
   styleUrls: ['./linea-gastos-sin-anticipo.page.scss'],
 })
 export class LineaGastosSinAnticipoPage implements OnInit {
-  @Input() gastosSinAnticipo: usuariosGastos;
-
-  gastos: GastoSinAnticipo[] = []
+  @Input() gastos: any;
   observaciones = null;
   isOpen: boolean = false;
   sobrante: any = null;
@@ -31,8 +29,6 @@ export class LineaGastosSinAnticipoPage implements OnInit {
   multi:any = 'multi';
   url = "https://sde1.sderp.site/api-coris-control-viaticos/api/descargar-archivo?id=";
   total = 0;
-  usuarios:Usuarios[] = [];
-  usuario:Usuarios = null;
   constructor(
     public gastosSinanticipoService: GastosSinAnticipoService,
     public modalCtrl:ModalController,
@@ -40,21 +36,11 @@ export class LineaGastosSinAnticipoPage implements OnInit {
   ) {   }
 
   ngOnInit() {
-    this.usuariosService.syncGetUsuariosToPromise().then(usuarios => {
-      this.usuarios = usuarios;
-      let i = this.usuarios.findIndex( u => u.usuario == this.gastosSinAnticipo.usuario);
-      if(i >= 0){
-        this.usuario = this.usuarios[i];
-      }
-         this.cargarDatos() 
-    }, error => {
-      console.log('error',error);
-    
-    })
- 
+    this.cargarDatos()
+
   }
   cargarDatos() {
-     
+
     this.columns = [
       { id: "referencia", label: "Factura", size: 2 },
       { id: "descripcion", label: "Descripcion", size: 2 },
@@ -62,20 +48,15 @@ export class LineaGastosSinAnticipoPage implements OnInit {
       { id: "estatus", label: "Estatus", size: 2 },
       { id: "opciones", label: "Opciones", size: 2 }
     ];
-    console.log('usuario',this.gastosSinAnticipo)
-  if(this.gastosSinAnticipo){
-    this.gastos = this.gastosSinAnticipo.gastos;
     this.temp = [...this.gastos];
-
     // push our inital complete list
     this.rows = this.gastos;
-  }
-     
+    console.log('  this.rows',this.rows)
   this.gastos.forEach(gasto => {
     this.total += gasto.monto;
   })
 
- 
+
 
   }
 
@@ -103,9 +84,9 @@ export class LineaGastosSinAnticipoPage implements OnInit {
     modal.present();
     const { data } = await modal.onWillDismiss();
     if (data != undefined) {
- 
+
     }
     this.cargarDatos();
   }
-   
+
 }

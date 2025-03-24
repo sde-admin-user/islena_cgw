@@ -234,7 +234,7 @@ accordion = 'first';
       this.editaUsuario(usuario, []);
     }
     rolesArray.forEach(async (role, index) => {
-      roles.push(role.iD_ONE_MATRIZ_ACCESO);
+      roles.push(role.iD_MATRIZ_ACCESO);
       if (index == rolesArray.length - 1) {
         this.editaUsuario(usuario, roles);
       }
@@ -469,7 +469,7 @@ console.log('usuariosRemover',usuariosRemover);
       const data = {
         id: null,
         id_usuario: element.id,
-        id_flujo_proceso: flujo.id,
+        id_flujo_aprobacion: flujo.id,
       };
 
       try {

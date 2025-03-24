@@ -33,7 +33,7 @@ interface data {
 export class BancosPage {
   banco = {
     id: null,
-    compania: 'ISLENA',
+   iD_COMPANIA:1,
     nombrE_BANCO: '',
     codigO_BANCO: '',
     descripcion: '',
@@ -106,7 +106,7 @@ export class BancosPage {
   resetearDatos() {
     this.banco = {
       id: null,
-      compania: 'ISLENA',
+      iD_COMPANIA:1,
       nombrE_BANCO: '',
       codigO_BANCO: '',
       descripcion: '',
@@ -121,7 +121,7 @@ export class BancosPage {
   // Load user data
   cargarDatos() {
     this.alertasService.presentaLoading('Cargando datos...');
-    this.bancosService.syncGetCompaniaBancosByIdToPromise('ISLENA').then(
+    this.bancosService.syncGetCompaniaBancosByIdToPromise(1).then(
       async (res) => {
         await this.alertasService.loadingDissmiss();
         this.temp = [...res];

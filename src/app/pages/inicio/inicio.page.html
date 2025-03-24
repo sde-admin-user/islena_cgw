@@ -1,4 +1,4 @@
-<ion-app>
+<ion-app class="secondary">
 
 
   <section  class="sidebar" [ngClass]="{'active': settingsService.isSidebarExpanded }">
@@ -25,21 +25,42 @@
 
 
     <ul class="nav-links">
-      <li [ngClass]="{'active': router.url == p.url}"  *ngFor="let p of appPages; let i = index">
 
-        <ng-template [ngIf]="revisarAcceso(p.url) || p.url == '/inicio/detalle' || p.url == 'perfil' || p.url == 'salir'">
 
-          <a (click)="menuAction(p.url,p.title)"  >
-            <i>
-              <img
-                [ngClass]="{'img': !settingsService.isSidebarExpanded}"
-                src="assets/google_icons/{{p.icon}}"
-                class="icon"
-              />
-            </i>
-            <span class="title">{{ p.title }}</span>
-          </a>
-          <span class="tooltip">{{ p.title }}</span>
+      <ng-template ngFor let-page [ngForOf]="appPages" let-i="index">
+
+
+
+        <ng-template [ngIf]="!page.subPages || page.subPages.length === 0">
+          <!-- No submenu -->
+
+
+          <li  [ngClass]="{'active': router.url === page.url}"   >
+
+            <ng-template [ngIf]="revisarAcceso(page.url) || page.url === '/inicio/detalle' || page.url === 'perfil' || page.url === 'salir'">
+
+              <a (click)="menuAction(page.url,page.title)"  >
+                <i>
+                  <img
+                    [ngClass]="{'img': !settingsService.isSidebarExpanded}"
+                    src="assets/google_icons/{{page.icon}}"
+                    class="icon"
+                  />
+                </i>
+                <span class="title">{{ page.title }}</span>
+              </a>
+              <span class="tooltip">{{ page.title }}</span>
+
+
+            </ng-template>
+
+
+
+
+          </li>
+
+
+
 
 
         </ng-template>
@@ -47,7 +68,42 @@
 
 
 
-      </li>
+
+
+
+        <ng-template [ngIf]="page.subPages && page.subPages.length > 0">
+          <li
+            [ngClass]="{
+              'active': currentDropDown === i || router.url.includes('/dfb/products') ||
+                        router.url.includes('/dfb/categories') || router.url.includes('/dfb/subcategories') ||
+                        router.url.includes('/dfb/measurements')
+            }"
+          >
+            <a (click)="toggleDropdown(i)" class="dropdown-toggle">
+              <i>
+                <img
+                  [ngClass]="{'img': !settingsService.isSidebarExpanded}"
+                  src="assets/google_icons/{{page.icon}}"
+                  class="icon"
+                />
+              </i>
+              <span class="title">{{page.title}}</span>
+              <i class="dropdown-arrow" [class.open]="currentDropDown === i">▼</i>
+            </a>
+
+            <ul class="dropdown-menu" [class.show]="currentDropDown === i">
+              <li *ngFor="let subPage of page.subPages">
+                <a class="dropdown-item" (click)="menuAction(subPage.url,subPage.title)" >
+                  <span class="title">{{subPage.title}}</span>
+                </a>
+              </li>
+
+            </ul>
+            <span class="tooltip">{{page.title}}</span>
+          </li>
+        </ng-template>
+      </ng-template>
+
 
 
 

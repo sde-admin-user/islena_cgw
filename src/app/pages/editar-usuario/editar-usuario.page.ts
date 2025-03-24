@@ -5,6 +5,7 @@ import { Usuarios } from 'src/app/models/usuarios';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { DepartamentosService } from 'src/app/services/departamentos.service';
 import { MatrizAccesoService } from 'src/app/services/matriz-acceso.service';
+import { SucursalesService } from 'src/app/services/sucursales.service';
 import { UsuariosMatrizAccesoService } from 'src/app/services/usuarios-matriz-acceso.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 @Component({
@@ -17,29 +18,59 @@ export class EditarUsuarioPage {
   @Input() roles: any[] = [];
   @Input() matriz: any[] = [];
   multiple = true;
-  departamentos = [];
+  departamentos:any[] = [];
   selectedRole: any = "";
+  sucursales:any[]=[];
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
     public modalCtrl: ModalController,
     public matrizAccesoService: MatrizAccesoService,
     public usuariosMatrizAccesoService: UsuariosMatrizAccesoService,
-    public departamentoService: DepartamentosService
+    public departamentoService: DepartamentosService,
+    public sucursalesService:SucursalesService
   ) {}
 
+
+  async cargarSucursales(){
+   let idSucural = this.usuario.iD_SUCURSAL;
+   this.usuario.iD_SUCURSAL = null;
+    let sucursales = await this.sucursalesService.syncGetSucursalesToPromise();
+    this.sucursales =  sucursales.map( (item) =>({
+      value:item.id,
+      label:item.nombrE_SUCURSAL
+    }))
+    this.usuario.iD_SUCURSAL = idSucural;
+    this.departamentoService.syncGetDepartamentosSucursaltoToPromise(
+      this.usuario.iD_SUCURSAL
+    ).then(
+      (departamentos:any) => {
+
+        this.departamentos =  departamentos.map ((item) => ({
+          value:item.id,
+          label:item.nombrE_DEPARTAMENTO
+        }))
+
+      },
+      (error) => {}
+    );
+  }
   ionViewWillEnter() {
+    this.cargarSucursales();
     console.log(this.usuario, 'user');
     console.log(this.matriz, 'matriz');
     console.log(this.roles, 'roles');
     this.selectedRole =
       this.roles && this.roles.length > 0 ? this.roles[0] : '';
-    this.departamentoService.syncGetDepartamentoToPromise().then(
-      (departamentos) => {
-        this.departamentos = departamentos;
-      },
-      (error) => {}
-    );
+
+  }
+  update($event){
+    this.usuario.iD_SUCURSAL =  $event.value;
+  }
+  updateDepartamento($event){
+    let id = $event.value;
+    this.usuario.iD_DEPARTAMENTO = id;
+
   }
   async editarUsuario() {
     console.log('selectedRole', this.selectedRole);
@@ -77,7 +108,7 @@ export class EditarUsuarioPage {
             this.roles.forEach(async (role, index) => {
               const rod: UsuariosMatrizAcceso = {
                 id: null,
-                iD_ONE_MATRIZ_ACCESO: role,
+                iD_MATRIZ_ACCESO: role,
                 iD_USUARIO: this.usuario.id,
               };
               await this.usuariosMatrizAccesoService.syncPostUsuarioMatrizAccesoToPromise(

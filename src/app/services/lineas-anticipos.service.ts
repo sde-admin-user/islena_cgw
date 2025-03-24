@@ -34,10 +34,10 @@ export class LineasAnticiposService {
     console.log('URL', URL)
     return this.http.get<LineaAnticipo[]>(URL);
   }
-  private getLineasAnticipoEstatus(id:number,estatus:string) {
+  private getLineasAnticipoEstatus(id:number,estado:string) {
 
-    let URL = this.getAPI(environment.getLineasAnticipoEstatus);
-        URL = URL +id+'&estatus='+estatus;
+    let URL = this.getAPI(environment.getLineasAnticipoEstado);
+        URL = URL +id+'&estado='+estado;
     console.log('URL', URL)
     return this.http.get<LineaAnticipo[]>(URL);
   }
@@ -79,11 +79,11 @@ export class LineasAnticiposService {
   syncGetLineasAnriciposToPromise(id:number) {
     return this.getLineasAnticipos(id).toPromise();
   }
-  syncGetLineasAnticipoEstatusToPromise(id:number,estatus:string) {
-    return this.getLineasAnticipoEstatus(id,estatus).toPromise();
+  syncGetLineasAnticipoEstatusToPromise(id:number,estado:string) {
+    return this.getLineasAnticipoEstatus(id,estado).toPromise();
   }
- 
-   
+
+
   syncGetLineasAnticiposLineasToPromise(id:number) {
     return this.getLineasAnticiposLineas(id).toPromise();
   }
@@ -94,7 +94,7 @@ export class LineasAnticiposService {
   syncPutLineaAnticipoToPromise(lineaAnticipo: LineaAnticipo) {
     return this.putLineaAnticipo(lineaAnticipo).toPromise();
   }
-  
+
   syncPostLineaAnticipoToPromise(lineaAnticipo: LineaAnticipo) {
     return this.postLineaAnticipo(lineaAnticipo).toPromise();
   }

@@ -9,6 +9,7 @@ import { DetalleAnticipoPageRoutingModule } from './detalle-anticipo-routing.mod
 import { DetalleAnticipoPage } from './detalle-anticipo.page';
 import { PipesModule } from 'src/app/pipes/pipes.module';
 import { ComponentModule } from 'src/app/components/component.module';
+import { Select2Module } from 'ng-select2-component';
 
 @NgModule({
   imports: [
@@ -18,7 +19,8 @@ import { ComponentModule } from 'src/app/components/component.module';
     DetalleAnticipoPageRoutingModule,
     PipesModule,
     ComponentModule,
-    CurrencyPipe
+    CurrencyPipe,
+    Select2Module
   ],
   declarations: [DetalleAnticipoPage]
 })

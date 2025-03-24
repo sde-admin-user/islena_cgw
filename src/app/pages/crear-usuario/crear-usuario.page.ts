@@ -8,6 +8,7 @@ import { AlertasService } from 'src/app/services/alertas.service';
 import { CompaniasService } from 'src/app/services/companias.service';
 import { DepartamentosService } from 'src/app/services/departamentos.service';
 import { MatrizAccesoService } from 'src/app/services/matriz-acceso.service';
+import { SucursalesService } from 'src/app/services/sucursales.service';
 import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
 import { UsuariosMatrizAccesoService } from 'src/app/services/usuarios-matriz-acceso.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
@@ -28,26 +29,31 @@ export class CrearUsuarioPage implements OnInit {
   codDepartamento = null;
   usuario: Usuarios = {
     id: null,
+    iD_SUCURSAL: 1,
+    iD_DEPARTAMENTO: null,
     usuario: null,
     web: false,
     aprobador: false,
     nombre: null,
     apellido: null,
-    departamento: null,
     clave: null,
     correo: null,
     telefono: null,
-    estatus: true,
+    estado: true,
     fecha: new Date(),
     seleccionado: null,
   };
   textoBuscar = '';
   centro: UsuarioCentroCosto = {
     id: null,
-    usuario: null,
-    coD_COMPANIA: null,
+    iD_USUARIO: null,
+    iD_SUCURSAL: null,
+    iD_DEPARTAMENTO: null,
+    iD_PROVEEDOR: null,
+    nombrE_CENTRO_COSTO: 'Centro Costo Inicial',
+    descripcion: 'Centro de costo asignado desde sofland',
     centrO_COSTO: null,
-    principal: true,
+    predetermiando: true,
   };
   roles: [] = [];
   matriz = [];
@@ -57,6 +63,7 @@ export class CrearUsuarioPage implements OnInit {
   usuarios: EmpleadoSoland[] = [];
   usuarioSofland: EmpleadoSoland = null;
   true = true;
+  sucursales: any[] = [];
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -66,9 +73,17 @@ export class CrearUsuarioPage implements OnInit {
     public companiasService: CompaniasService,
     public departamentoService: DepartamentosService,
     public cd: ChangeDetectorRef,
-    public usuariosCentroCostoService: UsuarioCentrosCostosService
+    public usuariosCentroCostoService: UsuarioCentrosCostosService,
+    public sucursalesService: SucursalesService
   ) {}
 
+  async cargarSucursales() {
+    let sucursales = await this.sucursalesService.syncGetSucursalesToPromise();
+    this.sucursales = sucursales.map((item) => ({
+      value: item.id,
+      label: item.nombrE_SUCURSAL,
+    }));
+  }
   async ngOnInit() {
     let matriz =
       await this.matrizAccesoService.syncGetMatrizAccesotoToPromise();
@@ -77,6 +92,7 @@ export class CrearUsuarioPage implements OnInit {
       'iD_MATRIZ_ACCESO',
       'nombre'
     );
+    this.cargarSucursales();
     this.companiasService.syncGetCompaniasToPromise().then((companias) => {
       companias.forEach((cliente, index) => {
         let compania = {
@@ -91,9 +107,8 @@ export class CrearUsuarioPage implements OnInit {
   }
   cargarUsuarioSoftland($event) {
     this.softland = $event.target.value === 'true' ? true : false;
-  this.compania($event);
+    this.compania($event);
   }
-
 
   async retornarArreglo(array: any[], id: string, valor: string) {
     let data: data[] = [];
@@ -113,7 +128,6 @@ export class CrearUsuarioPage implements OnInit {
   }
 
   async compania($event) {
-
     this.departamentos = [];
     this.usuarios = [];
     this.departamentoService.syncGetDepartamentosSofland(this.codCompania).then(
@@ -174,6 +188,10 @@ export class CrearUsuarioPage implements OnInit {
     this.usuario.apellido = this.usuarioSofland.primeR_APELLIDO;
     this.usuario.correo = this.usuarioSofland.e_MAIL;
     this.usuario.telefono = this.usuarioSofland.telefonO1;
+    this.centro.descripcion = usuario.departamento;
+  }
+  update($event) {
+    this.usuario.iD_SUCURSAL = $event.value;
   }
   crearUsuario() {
     let roles: any[] =
@@ -185,52 +203,52 @@ export class CrearUsuarioPage implements OnInit {
       );
       return;
     }
-    this.centro.usuario = this.usuario.usuario;
-    this.centro.coD_COMPANIA = this.codCompania;
+
     if (!this.usuarioConfirmado && this.softland) {
       this.usuarioConfirmado = true;
-      let indexD = this.departamentos.findIndex(
-        (departamento) => departamento.id == this.codDepartamento
-      );
-      if (indexD >= 0) {
-        this.usuario.departamento = this.departamentos[indexD].valor;
-      }
+      // let indexD = this.departamentos.findIndex(
+      //   (departamento) => departamento.id == this.codDepartamento
+      // );
+      // if (indexD >= 0) {
+      //   this.usuario.departamento = this.departamentos[indexD].valor;
+      // }
       return;
     }
     this.alertasService.presentaLoading('guardando cambios..');
     this.usuariosService.syncPostUsuarioToPromise(this.usuario).then(
-      (usuario: Usuarios) => {
-        this.usuariosCentroCostoService
-          .syncPostUsuarioCentroCostoToPromise(this.centro)
-          .then(async (resp: UsuarioCentroCosto) => {
-            if (roles.length == 0) {
-              await this.alertasService.loadingDissmiss();
-              this.modalCtrl.dismiss(true);
-              this.alertasService.message(
-                'Control de Viáticos',
-                'usuario Creado'
-              );
-              return;
-            }
-            roles.forEach(async (role, index) => {
-              let rod: UsuariosMatrizAcceso = {
-                id: null,
-                iD_ONE_MATRIZ_ACCESO: role,
-                iD_USUARIO: usuario.id,
-              };
-              await this.usuariosMatrizAccesoService.syncPostUsuarioMatrizAccesoToPromise(
-                rod
-              );
-              if (index == roles.length - 1) {
-                await this.alertasService.loadingDissmiss();
-                this.modalCtrl.dismiss(true);
-                this.alertasService.message(
-                  'Control de Viáticos',
-                  'usuario Creado'
-                );
-              }
-            });
-          });
+      async (usuario: Usuarios) => {
+        if (this.centro.centrO_COSTO) {
+          this.centro.iD_USUARIO = usuario.id;
+          console.log('this.centro', this.centro);
+          await this.usuariosCentroCostoService.syncPostUsuarioCentroCostoToPromise(
+            this.centro
+          );
+        }
+
+        if (roles.length == 0) {
+          await this.alertasService.loadingDissmiss();
+          this.modalCtrl.dismiss(true);
+          this.alertasService.message('Control de Viáticos', 'usuario Creado');
+          return;
+        }
+        roles.forEach(async (role, index) => {
+          let rod: UsuariosMatrizAcceso = {
+            id: null,
+            iD_MATRIZ_ACCESO: role,
+            iD_USUARIO: usuario.id,
+          };
+          await this.usuariosMatrizAccesoService.syncPostUsuarioMatrizAccesoToPromise(
+            rod
+          );
+          if (index == roles.length - 1) {
+            await this.alertasService.loadingDissmiss();
+            this.modalCtrl.dismiss(true);
+            this.alertasService.message(
+              'Control de Viáticos',
+              'usuario Creado'
+            );
+          }
+        });
       },
       async (error) => {
         await this.alertasService.loadingDissmiss();

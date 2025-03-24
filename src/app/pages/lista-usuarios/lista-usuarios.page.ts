@@ -10,7 +10,7 @@ import { UsuariosService } from 'src/app/services/usuarios.service';
   styleUrls: ['./lista-usuarios.page.scss'],
 })
 export class ListaUsuariosPage implements OnInit {
-  @Input() Cod_Compania: string;
+  @Input() sucursal: number;
   listaUsuarios: UsuarioExactus[] = [];
   usuarios: UsuarioExactus[] = [];
   usuariosAnticipo = [];
@@ -27,7 +27,7 @@ export class ListaUsuariosPage implements OnInit {
   ngOnInit() {
     this.alertasService.presentaLoading('Cargando datos...');
     this.usuariosService
-      .syncGetUsuariosExactusToPromise(this.Cod_Compania)
+      .syncGetUsuariosExactusToPromise(this.sucursal)
       .then(
         (resp) => {
           this.alertasService.loadingDissmiss();

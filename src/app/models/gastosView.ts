@@ -9,7 +9,7 @@ export class vistaGastos {
         public referencia: string,
         public usuario: string,
         public proveedor: string,
-        public estatus: string,
+        public estado: string,
         public monto: number,
         public id: number
     ){}

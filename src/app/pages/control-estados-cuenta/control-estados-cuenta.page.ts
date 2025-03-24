@@ -101,6 +101,7 @@ export class ControlEstadosCuentaPage implements OnInit {
     });
   }
   editarElemento(row) {
+    console.log(row, this.data)
     let i = this.data.findIndex((e) => e.id == row.id);
     if (i >= 0) {
       this.descargarEstadoDeCuenta(row);
@@ -182,10 +183,14 @@ export class ControlEstadosCuentaPage implements OnInit {
 
   async descargarEstadoDeCuenta(estado: EstadosCuenta) {
     this.alertasService.presentaLoading('Generando estado de cuenta...');
+    console.log(estado)
+    let usuario = this.usuariosService.usuarios.find(
+      u => u.id == estado.iD_USUARIO
+    )
     if (estado.anticipo) {
       let vistaAnticipo =
         await this.anticiposService.syncGetVistaAnticipoLineas(
-          estado.usuario,
+          usuario.usuario,
           estado.referencia
         );
       let lineaAnticipo =
@@ -199,7 +204,7 @@ export class ControlEstadosCuentaPage implements OnInit {
         );
       let sobrantes =
         await this.sobrantesService.syncGetSobranteAnticipoUsuarioToPromise(
-          estado.usuario,
+          estado.iD_USUARIO,
           vistaAnticipo[0].numerO_TRANSACCION
         );
       this.pdfService.generatePDF(estado, gastos);
@@ -207,7 +212,7 @@ export class ControlEstadosCuentaPage implements OnInit {
     } else {
       let gastos =
         await this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise2(
-          estado.usuario,
+          estado.iD_USUARIO,
           'F',
           estado.fechA_INICIAL.split('T')[0],
           estado.fechA_FINAL.split('T')[0]

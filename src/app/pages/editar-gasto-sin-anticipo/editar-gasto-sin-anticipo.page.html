@@ -1,35 +1,50 @@
- 
 <ion-header mode="ios">
   <ion-toolbar mode="md">
-   <ion-button class="return-btn" slot="start" (click)="regresar()" fill="clear">
-    <ion-icon name="arrow-back-outline"></ion-icon>
-   </ion-button>
-   <ion-title>Detalle Gasto</ion-title>
-   <ion-avatar *ngIf="tipoGasto" slot="end" style="margin-right: 1rem;">
-     <img [src]="tipoGasto.imagen" />
-   </ion-avatar>
- 
- 
+    <ion-button
+      class="return-btn"
+      slot="start"
+      (click)="regresar()"
+      fill="clear"
+    >
+      <ion-icon name="arrow-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Detalle Gasto</ion-title>
+    <ion-avatar *ngIf="tipoGasto" slot="end" style="margin-right: 1rem">
+      <img [src]="tipoGasto.imagen" />
+    </ion-avatar>
   </ion-toolbar>
-  
- </ion-header>
-<ion-content class="ion-padding">
-  <form
-    id="form"
-    *ngIf="tipoGasto"
-    #fRegistroGasto="ngForm"
-  >
-    <ion-grid>
+</ion-header>
+<ion-content  >
+  <div class="tabs">
+    <div class="tab" [ngClass]="{'active': tabActual === 'G'}" (click)="openTab('G')">
+      <ion-icon name="receipt-outline"></ion-icon> Detalle del Gasto
+    </div>
+    <div class="tab" (click)="openTab('C')" [ngClass]="{'active': tabActual === 'C'}">
+      <ion-icon name="chatbubbles-outline"></ion-icon> Comentarios
+      <ion-badge color="warning" mode="ios">{{comentarios.length}}</ion-badge>
+    </div>
+    <div class="tab" (click)="openTab('A')" [ngClass]="{'active': tabActual === 'A'}">
+      <ion-icon name="attach-outline"></ion-icon> Adjuntos
+      <ion-badge color="warning" mode="ios">{{adjuntos.length}}</ion-badge>
+    </div>
+  </div>
+
+
+
+  <form id="form" *ngIf="tipoGasto" #fRegistroGasto="ngForm" class="ion-padding">
+    <ion-grid *ngIf="tabActual === 'G'">
       <ion-row>
         <ion-col size="6">
           <label for="">Estado</label>
-          <select  [(ngModel)]="nuevoGasto.estatus"  name="estatus"  [disabled]="nuevoGasto.estatus != 'A' ? false : true">
-            <option *ngFor="let estatus of estatus" [value]="estatus.id">{{estatus.valor}}</option>
-           
+          <select
+            [(ngModel)]="nuevoGasto.estado"
+            name="estatus"
+            [disabled]="nuevoGasto.estado != 'A' ? false : true"
+          >
+            <option *ngFor="let estatus of estatus" [value]="estatus.id">
+              {{estatus.valor}}
+            </option>
           </select>
-
-
-    
         </ion-col>
         <ion-col size="6">
           <label>Fecha</label>
@@ -139,16 +154,81 @@
 {{nuevoGasto.descripcion}}</textarea
           >
         </ion-col>
-      
-    
       </ion-row>
+    </ion-grid>
+
+    <ion-grid  *ngIf="tabActual === 'C'" >
+      <ion-row>
+
+<ion-col size="12">
+  <span style="display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--ion-color-light);padding: 1rem 0px;">
+   <ion-label>Lista de Comentarios</ion-label>
+   <ion-icon (click)="agregarComentario =!agregarComentario"   [name]="agregarComentario ? 'close' : 'add'"  color="dark" style="cursor: pointer;font-size: 24px;"></ion-icon>
+  </span>
+   <p *ngIf="comentarios.length === 0 && !agregarComentario" style="padding: 10px;background-color: #f4f4f4;font-size: 14px;width:100%;">
+     No hay datos que mostrar
+   </p>
+
+
+
+
+ </ion-col>
+
+       </ion-row>
+
+       <ng-template [ngIf]="!agregarComentario">
+
+         <ion-item-sliding  *ngFor="let comment of comentarios">
+
+           <ion-item [button]="true" lines="true"   >
+             <ion-avatar slot="start">
+               <img src="assets/user.png" />
+             </ion-avatar>
+
+             <ion-label>
+
+               <strong>{{ comment.iD_USUARIO | usuarios : 'id' }}</strong>
+               <!-- <ion-text>Never Gonna Give You Up</ion-text><br /> -->
+               <ion-note color="medium" class="ion-text-wrap">
+                 {{ comment.comentario }}
+               </ion-note>
+             </ion-label>
+             <div class="metadata-end-wrapper" slot="end">
+               <ion-note color="medium">{{ comment.fecha | date }}   </ion-note>
+               <ion-icon color="medium" name="chevron-forward"></ion-icon>
+             </div>
+           </ion-item>
+
+           <ion-item-options *ngIf="comentario.iD_USUARIO === usuariosService.usuario.id">
+             <ion-item-option (click)="eliminarComentario(comment)" color="danger">Eliminar</ion-item-option>
+           </ion-item-options>
+         </ion-item-sliding>
+       </ng-template>
+
+
+       <ion-row *ngIf="agregarComentario">
+         <ion-col size="12">
+           <label for="comentario" class="label">Agregar Comentario</label>
+           <textarea name="" id="" placeholder="Comentario" [(ngModel)]="comentario.comentario"></textarea>
+         </ion-col>
+         <ion-col size="12" class="ion-text-right">
+           <ion-button  (click)="postComentario()"  mode="ios"  expand="full">Agregar Comentario</ion-button>
+         </ion-col>
+       </ion-row>
+
     </ion-grid>
   </form>
 </ion-content>
-<ion-footer *ngIf="estado != 'A'" class="ion-no-border">
+<ion-footer *ngIf="estado != 'A' && tabActual ==='G'" class="ion-no-border">
   <ion-toolbar>
-<ion-button class="ion-margin" mode="ios" (click)="actualizarGasto()" expand="block"  color="dark">
-  Actualizar Gasto
-</ion-button>
+    <ion-button
+      class="ion-margin"
+      mode="ios"
+      (click)="actualizarGasto()"
+      expand="block"
+      color="dark"
+    >
+      Actualizar Gasto
+    </ion-button>
   </ion-toolbar>
 </ion-footer>

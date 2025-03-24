@@ -26,8 +26,9 @@ private getFlujoAnticipos(){
   const URL = this.getAPI('get/flujo/aprobaciones');
       return this.http.get<any[]>(URL);
 }
-private getFlujoAprobacionesProceso(proceso: string){
-  const URL = this.getAPI('get/flujo/aprobaciones?proceso='+proceso);
+private getFlujoAprobacionesSucursalesProceso(sucursal:number,proceso: string){
+  const URL = this.getAPI(`get/flujo/aprobaciones?sucursal=${sucursal}&proceso=`+proceso);
+  console.log('URL',URL);
       return this.http.get<any[]>(URL);
 }
 
@@ -81,8 +82,8 @@ private delteFlujoanticipo(id:number){
 syncGetFlujoAnticiposToPromise(){
   return this.getFlujoAnticipos().toPromise();
 }
-syncGetFlujoAprobacionesProcesoToPromise(proceso:any){
-  return this.getFlujoAprobacionesProceso(proceso).toPromise();
+syncGetFlujoAprobacionesSucursalesProcesoToPromise(sucursal,proceso:any){
+  return this.getFlujoAprobacionesSucursalesProceso(sucursal,proceso).toPromise();
 }
 
 

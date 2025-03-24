@@ -9,7 +9,7 @@ import { CuentasGastosPageRoutingModule } from './cuentas-gastos-routing.module'
 import { CuentasGastosPage } from './cuentas-gastos.page';
 import { ComponentModule } from 'src/app/components/component.module';
 import { PipesModule } from 'src/app/pipes/pipes.module';
-import { Select2  } from 'ng-select2-component';
+import { Select2Module  } from 'ng-select2-component';
 @NgModule({
   imports: [
     CommonModule,
@@ -18,7 +18,7 @@ import { Select2  } from 'ng-select2-component';
     CuentasGastosPageRoutingModule,
     ComponentModule,
     PipesModule,
-    Select2
+    Select2Module
   ],
   declarations: [CuentasGastosPage]
 })

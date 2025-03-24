@@ -21,7 +21,7 @@ interface productsToAdd {
   product: any;
 }
 import { Txt, Table, Img } from 'pdfmake-wrapper';
-import * as pdfFonts from 'pdfmake/build/vfs_fonts';
+//import * as pdfFonts from 'pdfmake/build/vfs_fonts';
 
 @Injectable({
   providedIn: 'root',
@@ -98,7 +98,7 @@ export class PdfService {
             '',
             '',
           ],
-          [{ text: 'Usuario:', bold: true }, linea.usuario, '', ''],
+          [{ text: 'Usuario:', bold: true }, linea.iD_USUARIO, '', ''],
           [{ text: 'Moneda', bold: true }, '' + '', '', ''],
           [
             { text: 'Monto:', bold: true },

@@ -8,6 +8,7 @@ import { EditarGastoPageRoutingModule } from './editar-gasto-routing.module';
 
 import { EditarGastoPage } from './editar-gasto.page';
 import { ComponentModule } from 'src/app/components/component.module';
+import { PipesModule } from 'src/app/pipes/pipes.module';
 
 @NgModule({
   imports: [
@@ -15,7 +16,8 @@ import { ComponentModule } from 'src/app/components/component.module';
     FormsModule,
     IonicModule,
     EditarGastoPageRoutingModule,
-    ComponentModule
+    ComponentModule,
+    PipesModule
   ],
   declarations: [EditarGastoPage]
 })

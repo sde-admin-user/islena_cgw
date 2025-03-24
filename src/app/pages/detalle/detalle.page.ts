@@ -9,24 +9,34 @@ import { environment } from 'src/environments/environment';
 export class DetallePage {
   image = '../assets/imgs/devCodingLogo.svg';
   public appPages: any[] = [
-  {
+    {
       title: 'Acceso',
       url: '/inicio/control-matriz-acceso',
       icon: 'admin_panel_settings_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
       description: 'Gestiona permisos y accesos.'
-  },
+    },
+
+  {
+    title: 'Sucursales',
+    url: '/inicio/sucursales',
+    icon: 'distance_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+    description: 'Administra sucursales de la empresa.'
+},
+{
+  title: 'Departamentos',
+  url: null,
+  icon: 'linked_services_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+  description: 'Gestión de departamentos.'
+},
+
+
   {
       title: 'Usuarios',
       url: '/inicio/control-usuarios',
       icon: 'account_circle_24dp_FILL0_wght400_GRAD0_opsz24.svg',
       description: 'Gestiona perfiles de colaboradores.'
   },
-  {
-      title: 'Sucursales',
-      url: '/inicio/sucursales',
-      icon: 'distance_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
-      description: 'Administra sucursales de la empresa.'
-  },
+
   {
       title: 'Tipos Gastos',
       url: '/inicio/tipos-gastos',
@@ -40,6 +50,24 @@ export class DetallePage {
       description: 'Gestiona las cuentas de gastos.'
   },
   {
+    title: 'Proveedores',
+    url: null,
+    icon: 'productivity_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+    description: 'Gestiona los proveedores'
+},
+  {
+    title: 'Centros de Costo',
+    url: '/inicio/centros-de-costos',
+    icon: 'star_rate_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+    description: 'Gestiona las centros de costos.'
+},
+{
+  title: 'Gestion de Limites',
+  url: '/inicio/centros-de-costos',
+  icon: 'decimal_increase_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+  description: 'Gestiona los limites de los gastos.'
+},
+  {
       title: 'Bancos',
       url: '/inicio/bancos',
       icon: 'assured_workload_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
@@ -51,6 +79,12 @@ export class DetallePage {
       icon: 'account_balance_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
       description: 'Gestiona las cuentas bancarias.'
   },
+  {
+    title: 'Gestión Tarjetas',
+    url: '/inicio/tarjetas',
+    icon: 'credit_card_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',
+    description: 'Gestiona las tarjetas de tus colaboradores.'
+},
   {
     title: 'Flujo Aprobaciones',
     url: '/inicio/flujos-aprobaciones',

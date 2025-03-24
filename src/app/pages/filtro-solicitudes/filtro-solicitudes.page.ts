@@ -15,7 +15,7 @@ export class FiltroSolicitudesPage implements OnInit {
   formatoFecha = new Date(format(new Date(), 'yyy/MM/dd')).toISOString();
   companias: any[] = [];
   moneda = '₡';
-  estatus = 'todos';
+  estado = 'todos';
   compania = null;
   valor1 = new Date();
   valor2 = new Date();
@@ -23,7 +23,7 @@ export class FiltroSolicitudesPage implements OnInit {
     { id: '₡', valor: '₡' },
     { id: '$', valor: '$' },
   ];
-  estatuses = [
+  estados = [
     {
       id: 'P',
       valor: 'Pendientes',
@@ -119,7 +119,7 @@ export class FiltroSolicitudesPage implements OnInit {
     let filtro = {
       compania: this.compania,
       moneda: this.moneda,
-      estatus: this.estatus,
+      estado: this.estado,
       valor1: new Date(format(this.valor1, 'yyy-MM-dd'))
         .toISOString()
         .split('T')[0],

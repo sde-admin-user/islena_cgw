@@ -3,8 +3,12 @@ import { NgForm } from '@angular/forms';
 import { ModalController } from '@ionic/angular';
 import { Solicitudes } from 'src/app/models/solicitudes';
 import { AlertasService } from 'src/app/services/alertas.service';
+import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
 import { CompaniasService } from 'src/app/services/companias.service';
 import { SolicitudesService } from 'src/app/services/solicitudes.service';
+import { SucursalesService } from 'src/app/services/sucursales.service';
+import { UsuariosService } from 'src/app/services/usuarios.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-editar-solicitud',
@@ -13,38 +17,61 @@ import { SolicitudesService } from 'src/app/services/solicitudes.service';
 })
 export class EditarSolicitudPage implements OnInit {
   @Input() solicitud: Solicitudes;
-  companias: any[] = [];
+  sucursales: any[] = [];
   readonly = true;
-  estatuses = [
+  estados = [
     { id: 'A', valor: 'Aprobado' },
     { id: 'R', valor: 'Rechazado' },
     { id: 'P', valor: 'Pendiente' },
+    { id: 'C', valor: 'Cancelado' },
   ];
   monedas = [
-    { id: '¢', valor: 'Colones' },
-    { id: '$', valor: 'Dolares' },
+    { id: 'C', valor: 'Colones' },
+    { id: 'D', valor: 'Dolares' },
   ];
-  estatus = null;
+  estado = null;
+  comentario = {
+    id: null,
+    iD_USUARIO: this.usuariosService.usuario.id,
+    iD_REFERENCIA: null,
+    comentario: null,
+    proceso: 'SAL',
+    fecha: new Date(),
+  };
+  comentarios: any[] = [];
+  agregarComentario = false;
   constructor(
     public companiasService: CompaniasService,
     public solicitudesService: SolicitudesService,
     public alertasService: AlertasService,
-    public modalCtrl: ModalController
+    public modalCtrl: ModalController,
+    public sucursalesService: SucursalesService,
+    public usuariosService: UsuariosService,
+    public comentatiosProcesosService: ComentariosProcesosService
   ) {}
   ngOnInit() {
-    this.estatus = this.solicitud.estatus;
-    this.companiasService.syncGetCompaniasToPromise().then((companias) => {
-      companias.forEach((compania) => {
+    this.comentario = {
+      id: null,
+      iD_USUARIO: this.usuariosService.usuario.id,
+      iD_REFERENCIA: this.solicitud.id,
+      comentario: null,
+      proceso: 'SAL',
+      fecha: new Date(),
+    };
+    this.estado = this.solicitud.estado;
+    this.sucursalesService.syncGetSucursalesToPromise().then((sucursales) => {
+      sucursales.forEach((sucursal) => {
         let data = {
-          id: compania.nombre,
-          valor: compania.nombre,
+          id: sucursal.id,
+          valor: sucursal.nombrE_SUCURSAL,
         };
-        this.companias.push(data);
+        this.sucursales.push(data);
       });
     });
+    this.cargarComentarios();
   }
   actualziarGasto() {
-    this.solicitud.estatus = this.estatus;
+    this.solicitud.estado = this.estado;
     this.solicitudesService
       .syncPutSolicitudToPromise(this.solicitud)
       .then((resp) => {
@@ -57,5 +84,43 @@ export class EditarSolicitudPage implements OnInit {
   }
   regresar() {
     this.modalCtrl.dismiss();
+  }
+  async eliminarComentario(comentario) {
+    await this.comentatiosProcesosService.syncDeleteComentarioProcesoToPromise(
+      comentario.id
+    );
+    this.cargarComentarios();
+  }
+  async cargarComentarios() {
+    this.agregarComentario = false;
+    this.comentario = {
+      id: null,
+      iD_USUARIO: this.usuariosService.usuario.id,
+      iD_REFERENCIA: this.solicitud.id,
+      comentario: null,
+      proceso: 'SAL',
+      fecha: new Date(),
+    };
+
+    let comentarios =
+      await this.comentatiosProcesosService.syncGetComentariosProcesoByIdToPromise(
+        this.solicitud.id,
+        'SAL'
+      );
+    this.comentarios = comentarios;
+    console.log('comentarios', comentarios);
+  }
+  postComentario() {
+    console.log(this.comentario, 'this.comentario');
+    this.comentatiosProcesosService
+      .syncPostComentarioProcesoToPromise(this.comentario)
+      .then(
+        (resp) => {
+          this.cargarComentarios();
+        },
+        (error) => {
+          console.log('error', error);
+        }
+      );
   }
 }

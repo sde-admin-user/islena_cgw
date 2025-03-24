@@ -3,7 +3,7 @@ export class  Anticipos{
      public  id: number,
      public  creadO_POR: number,
      public  modificadO_POR: number,
-     public  estatus: string,
+     public  estado: string,
      public  coD_COMPANIA: string,
      public  fecha: Date,
      public fechA_INICIAL: Date,
@@ -22,6 +22,6 @@ export class  Anticipos{
      public  observaciones: string,
      public  lineas: number,
      public  ultimA_FECHA_MODIFICACION: Date
-     
+
     ){}
 }

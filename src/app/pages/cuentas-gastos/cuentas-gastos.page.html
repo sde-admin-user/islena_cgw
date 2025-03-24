@@ -41,7 +41,16 @@
         </option>
       </select>
               </ion-col>
-
+              <ion-col size="12">
+                <label for="estado" class="label">
+                  Moneda
+                </label>
+                <select name="estado" id="estado" [(ngModel)]="cuentaGasto.iD_MONEDA">
+                  <option value="" disabled selected>Seleccionar</option>
+                  <option value="C">Colones</option>
+                  <option value="D">Dolares</option>
+                </select>
+                        </ion-col>
               <ion-col size="12">
                 <label for="estado" class="label">
                   Estado
@@ -94,10 +103,13 @@
           <label for="tipo-limite" class="label"  >
             <span style="display: flex;align-items: center;justify-content: space-between;">
               Tipo de Límite
-              <ion-icon  *ngIf="limiteGeneral.iD_TIPO_LIMITE === 'G' && limitesGenerales.length == 0 || limiteGeneral.iD_TIPO_LIMITE === 'M'"  (click)="agregarLimiteGeneral =!agregarLimiteGeneral" style="font-size: 24px;cursor: pointer;font-weight: bold;" color="dark" name="add"></ion-icon>
+              <ion-icon  *ngIf="limiteGeneral.iD_TIPO_LIMITE === 'G' && limites.length == 0 || limiteGeneral.iD_TIPO_LIMITE === 'M'"
+
+              (click)="agregarLimiteGeneral =!agregarLimiteGeneral" style="font-size: 24px;cursor: pointer;font-weight: bold;"
+              color="dark" [name]="agregarLimiteGeneral ? 'close': 'add'"></ion-icon>
             </span>
           </label>
-                <select [disabled]="limitesGenerales.length > 0" (change)="tipoLimiteGastogeneral()" name="tipo-gasto" id="tipo-gasto" [(ngModel)]="limiteGeneral.iD_TIPO_LIMITE">
+                <select [disabled]="limites.length > 0" (change)="tipoLimiteGastogeneral()" name="tipo-gasto" id="tipo-gasto" [(ngModel)]="limiteGeneral.iD_TIPO_LIMITE">
                   <option value="null" disabled selected>Seleccionar</option>
                   <option value="G">Límite General</option>
                   <option value="M">Múltiples Opciones</option>
@@ -135,7 +147,7 @@
               </ion-col>
               <ion-col size="12" *ngIf="agregarLimiteGeneral"  >
 
-                <ion-button style="margin-top: 1rem;" expand="block" (click)="addLimite()">Agregar Opción</ion-button>
+                <ion-button style="margin-top: 1rem;" expand="block" (click)="addLimiteGeneral()">Agregar Opción</ion-button>
 
               </ion-col>
 
@@ -143,10 +155,15 @@
             </ion-row>
           </ion-grid>
           <ng-template [ngIf]="!agregarLimiteGeneral">
-            <ion-item [lines]="item.iD_TIPO_LIMITE == 'G' ? 'none' : limitesGenerales.length > 1 ? 'full' : 'none'" *ngFor="let item of limitesGenerales; let i = index">
-              <ion-label>{{ item.iD_TIPO_LIMITE == 'G' ? 'Límite General' : item.nombrE_LIMITE }} - {{ item.montO_LIMITE }}</ion-label>
-              <ion-button color="danger" slot="end" (click)="removeLimite(i)">Eliminar</ion-button>
-            </ion-item>
+            <ng-template ngFor let-item [ngForOf]="limites" let-i="index">
+
+
+
+              <ion-item [lines]="item.iD_TIPO_LIMITE == 'G' ? 'none' : limites.length > 1 ? 'full' : 'none'"  *ngIf="item.iD_CATEGORIA === 'G'">
+                <ion-label>{{ item.iD_TIPO_LIMITE == 'G' ? 'Límite General' : item.nombrE_LIMITE }} - {{ item.montO_LIMITE }}</ion-label>
+                <ion-button color="danger" slot="end" (click)="removeLimite(i)">Eliminar</ion-button>
+              </ion-item>
+            </ng-template>
           </ng-template>
         </div>
       </ion-accordion>
@@ -158,42 +175,52 @@
           <ion-grid >
             <ion-row>
 
+              <ion-col size="12"  >
+                <label for="tipo-limite" class="label"  >
+                  <span style="display: flex;align-items: center;justify-content: space-between;">
+                    Lista de Usuarios
+                    <ion-icon    (click)="agregarLimiteUsuario =!agregarLimiteUsuario" style="font-size: 24px;cursor: pointer;font-weight: bold;"
+                     color="dark" [name]="agregarLimiteUsuario ? 'close': 'add'"></ion-icon>
+                  </span>
+                </label>
+                <select2 *ngIf="agregarLimiteUsuario" placeholder="Seleccionar" [data]="usuarios" class="select2" [value]="limitePorUsuario.iD_USUARIO" (update)="update($event)"> </select2>
 
-<ion-col size="12">
-  <label for="nombre-limite" class="label">Lista de Usuarios</label>
-  <select2 [data]="datad" class="select2" [value]="value" (update)="update($event)"> </select2>
+              </ion-col>
 
-</ion-col>
+
 
               <!-- Múltiples Opciones (M) -->
-              <ion-col size="12"  >
+              <ion-col size="12"  *ngIf="agregarLimiteUsuario">
                 <label for="nombre-limite" class="label">Nombre del Límite</label>
-                <input type="text" id="nombre-limite"  [(ngModel)]="limiteGeneralPorUsuario.nombrE_LIMITE" name="nombre-limite" class="input" placeholder="Nombre del Límite" />
+                <input type="text" id="nombre-limite"  [(ngModel)]="limitePorUsuario.nombrE_LIMITE" name="nombre-limite" class="input" placeholder="Nombre del Límite" />
 
                 <label for="monto-limite-multiple" class="label">Monto</label>
-                <input type="number" id="monto-limite-multiple"  [(ngModel)]="limiteGeneralPorUsuario.montO_LIMITE" name="monto-limite-multiple" class="input" placeholder="Monto de la Opción" />
+                <input type="number" id="monto-limite-multiple"  [(ngModel)]="limitePorUsuario.montO_LIMITE" name="monto-limite-multiple" class="input" placeholder="Monto de la Opción" />
 
                    <!-- Límite Único (U) -->
                    <ion-col size="12"  >
                     <label for="porcentaje-tolerancia" class="label">Porcentaje Tolerancia</label>
-                    <input type="number" id="porcentaje-tolerancia" [(ngModel)]="limiteGeneralPorUsuario.porcentajE_TOLERANCIA" name="porcentaje-tolerancia" class="input" placeholder="Porcentaje Tolerancia" />
+                    <input min="0" max="100" type="number" id="porcentaje-tolerancia" [(ngModel)]="limitePorUsuario.porcentajE_TOLERANCIA" name="porcentaje-tolerancia" class="input" placeholder="Porcentaje Tolerancia" />
                   </ion-col>
 
 
 
-                <ion-button style="margin-top: 1rem;" expand="block" (click)="addLimite()">Agregar Opción</ion-button>
+                <ion-button style="margin-top: 1rem;" expand="block" (click)="addLimitePorUsuario()">Agregar Opción</ion-button>
 
-                <ion-list>
-                  <ion-item *ngFor="let limite of limitesPorUsuario; let i = index">
-                    <ion-label>{{ limite.nombrE_LIMITE }} - {{ limite.montO_LIMITE }}</ion-label>
-                    <ion-button color="danger" slot="end" (click)="removeLimite(i)">Eliminar</ion-button>
-                  </ion-item>
-                </ion-list>
+
               </ion-col>
 
 
             </ion-row>
           </ion-grid>
+          <ng-template  [ngIf]="!agregarLimiteUsuario">
+            <ng-template ngFor let-item [ngForOf]="limites" let-i="index">
+              <ion-item *ngIf="item.iD_CATEGORIA === 'I'">
+                <ion-label>{{ item.nombrE_LIMITE }} - {{ item.montO_LIMITE }}</ion-label>
+                <ion-button color="danger" slot="end" (click)="removeLimite(i)">Eliminar</ion-button>
+              </ion-item>
+            </ng-template>
+          </ng-template>
         </div>
       </ion-accordion>
     </ion-accordion-group>
@@ -201,7 +228,7 @@
 
 
   </ion-content>
-  <ion-footer mode="ios">
+  <ion-footer mode="ios" *ngIf="!agregarLimiteGeneral && !agregarLimiteUsuario">
     <ion-toolbar mode="md">
   <ion-button  (click)="guardarCuentaGasto()"  expand="block"  fill="solid" color="dark" mode="ios" class="ion-margin">
     {{cuentaGasto.id ? 'Editar' : 'Crear' }} Cuenta Gasto
@@ -297,7 +324,14 @@
 
           <td>
             <div class="column-info">
-              <img [src]="item.imagen" alt="" class="column-avatar" />
+              <img
+              class="column-avatar"
+              src="{{ companyDomainApi }}/ver/archivo/{{ rutaImagesTiposGastos }}/{{
+                item.imagen
+              }}"
+              onerror="this.onerror=null;this.src='assets/noimage.jpg';"
+              alt="{{ item.id }}"
+            />
               <div>
                 <div class="column-name">
                   {{item.descripcioN_TIPO_GASTO }}

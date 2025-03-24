@@ -1,0 +1,521 @@
+<div class="overlay"   *ngIf="isMenuOpen"  (click)="toggleMenu()"
+[ngClass]="{'active':isMenuOpen === true}"
+></div>
+
+
+<aside  class="side-menu "
+[ngClass]="{'open':isMenuOpen === true}"
+>
+  <ion-header mode="ios">
+    <ion-toolbar mode="md">
+      <ion-button
+        (click)="toggleMenu()"
+        fill="clear"
+        mode="ios"
+        slot="start"
+        color="dark"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+      <ion-title>Historial de Comentarios</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+
+  <div class="menu-content">
+    <ion-item lines="full">
+      <ion-label>Lista de Comentarios</ion-label>
+      <ion-icon (click)="agregarComentario =!agregarComentario" slot="end" name="add" color="dark" style="cursor: pointer;"></ion-icon>
+    </ion-item>
+    <p *ngIf="comentarios.length === 0 && !agregarComentario" style="padding: 10px;background-color: #f4f4f4;font-size: 14px;width: calc(100% - 40px);margin: 1rem auto;">
+      No hay datos que mostrar
+    </p>
+<ion-grid class="ion-padding" *ngIf="agregarComentario">
+  <ion-row>
+    <ion-col size="12">
+      <label for="comentario" class="label">Agregar Comentario</label>
+      <textarea name="" id="" placeholder="Comentario" [(ngModel)]="comentario.comentario"></textarea>
+    </ion-col>
+    <ion-col size="12" class="ion-text-right">
+      <ion-button (click)="postComentario()" mode="ios"  expand="full">Agregar Comentario</ion-button>
+    </ion-col>
+  </ion-row>
+</ion-grid>
+
+<ion-list [inset]="true">
+
+  <ion-item-sliding  *ngFor="let comment of comentarios">
+
+    <ion-item [button]="true" lines="true"   >
+
+      <ion-label>
+
+        <strong>{{ comment.iD_USUARIO | usuarios : 'id' }}</strong>
+        <!-- <ion-text>Never Gonna Give You Up</ion-text><br /> -->
+        <ion-note color="medium" class="ion-text-wrap">
+          {{ comment.comentario }}
+        </ion-note>
+      </ion-label>
+      <div class="metadata-end-wrapper" slot="end">
+        <ion-note color="medium">{{ comment.fecha | date }}   </ion-note>
+        <ion-icon color="medium" name="chevron-forward"></ion-icon>
+      </div>
+    </ion-item>
+
+    <ion-item-options *ngIf="comentario.iD_USUARIO === usuariosService.usuario.id">
+      <ion-item-option (click)="eliminarComentario(comment)" color="danger">Eliminar</ion-item-option>
+    </ion-item-options>
+  </ion-item-sliding>
+
+
+
+</ion-list>
+
+
+
+
+  </div>
+</aside>
+
+
+<ion-header mode="ios">
+  <ion-toolbar mode="md" class="toolbar">
+    <ion-button
+      class="return-btn"
+      (click)="regresar()"
+      fill="clear"
+      slot="start"
+    >
+    <ion-icon name="arrow-back-outline"></ion-icon>
+    </ion-button>
+
+    <ion-title class="title-style">
+      Editar Periodo Liquidación #{{ periodoLiquidacion?.id }} |
+      {{ periodoLiquidacion?.iD_SUCURSAL | sucursales: 'id' }}
+    </ion-title>
+
+
+
+  <ion-button
+  fill="clear"
+  color="dark"
+  expand="block"
+  mode="ios"
+  slot="end"
+  (click)="toggleMenu()"
+>
+<ion-icon style="margin-right: 10px;" name="chatbubble-ellipses-outline"></ion-icon>
+Comentarios
+<ion-badge style="margin-left: 10px;" color="warning" mode="ios">{{comentarios.length}}</ion-badge>
+</ion-button>
+
+
+
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+<section class="header_content">
+  <aside class="header_content--left">
+    <div class="tabs">
+      <div class="tab" [ngClass]="{'active':tabActivo === 'G'}" data-tab="detalles" (click)="activarTab('G')">
+
+        <ion-icon name="home-outline"></ion-icon>
+        Detalles Generales</div>
+      <div class="tab" [ngClass]="{'active':tabActivo === 'U'}" data-tab="usuarios"  (click)="activarTab('U')">
+        <ion-icon name="people-outline"></ion-icon>
+        Lista de Usuarios</div>
+    </div>
+
+
+    <ion-grid *ngIf="periodoLiquidacion && tabActivo === 'G'">
+      <ion-row>
+        <ion-col>
+          <ion-row>
+            <ion-col size="4">
+              <label class="label">Sucursal</label>
+              <select2
+              disabled
+                placeholder="Seleccionar"
+                [data]="sucursales"
+                class="select2"
+                [value]="periodoLiquidacion.iD_SUCURSAL"
+
+              >
+              </select2>
+            </ion-col>
+
+            <ion-col size="4">
+              <label class="label">Moneda</label>
+
+              <select
+                class="select"
+                name="moneda"
+                disabled
+                [(ngModel)]="periodoLiquidacion.moneda"
+              >
+                <option value="C">₡</option>
+                <option value="D">$</option>
+              </select>
+            </ion-col>
+            <ion-col size="4">
+              <label class="label">Cuenta Banco</label>
+              <select2
+                placeholder="Seleccionar"
+                [value]="periodoLiquidacion.iD_CUENTA_CREDITO"
+                [data]="cuentasBancos"
+                class="select2"
+                disabled
+              >
+              </select2>
+            </ion-col>
+            <ion-col size="4">
+              <label class="label">Cuenta Re-Integros</label>
+              <select2
+                placeholder="Seleccionar"
+                [value]="periodoLiquidacion.iD_CUENTA_DEBITO"
+                [data]="cuentasAnticipos"
+                class="select2"
+                disabled
+              >
+              </select2>
+            </ion-col>
+
+            <ion-col size="4">
+              <label class="label">Fecha Inicial</label>
+              <input
+                type="text"
+                name="fechA_INICIAL"
+                [readonly]="true"
+                class="input"
+                ngModel="{{periodoLiquidacion.fechA_INICIAL  | date}}"
+              />
+            </ion-col>
+            <ion-col size="4">
+              <label class="label">Fecha Final</label>
+              <input
+                type="text"
+                name="fechA_FINAL"
+                [readonly]="true"
+                class="input"
+                ngModel="{{periodoLiquidacion.fechA_FINAL  | date}}"
+              />
+            </ion-col>
+            <ion-col size="12" size-md="4">
+              <label class="label">Estado</label>
+              <select
+                disabled
+                name="estado"
+                class="select"
+                [(ngModel)]="periodoLiquidacion.estado"
+                class="select"
+              >
+                <option *ngIf="periodoLiquidacion.estado ==='P'" value="P">
+                  Pendiente
+                </option>
+                <option
+                  value="RA"
+                  *ngIf="periodoLiquidacion.estado ==='P' || periodoLiquidacion.estado ==='R' || periodoLiquidacion.estado ==='RA'"
+                >
+                  Requiere Aprobacion
+                </option>
+                <option
+                  *ngIf="periodoLiquidacion.estado ==='RA' && usuarioAprobador || periodoLiquidacion.estado ==='A'"
+                  value="A"
+                >
+                  Aprobado
+                </option>
+                <option *ngIf="periodoLiquidacion.estado ==='P'" value="AN">
+                  Anulado
+                </option>
+                <option
+                  *ngIf="periodoLiquidacion.estado  ==='RA' && usuarioAprobador"
+                  value="R"
+                >
+                  Rechazado
+                </option>
+
+                <option
+                  *ngIf="periodoLiquidacion.estado  ==='F' && usuarioAprobador"
+                  value="F"
+                >
+                  Finalizado
+                </option>
+              </select>
+            </ion-col>
+            <ion-col size="4">
+              <label class="label">Visibilidad</label>
+              <select
+              disabled=""
+                [(ngModel)]="periodoLiquidacion.niveL_VISIBILIDAD"
+                class="select"
+                name="privacidad"
+              >
+                <option value="PU">Público</option>
+                <option value="PR">Privado</option>
+              </select>
+            </ion-col>
+
+            <ion-col size="4">
+              <label class="label">Justificación </label>
+              <input
+                type="text"
+                name="detalle"
+                class="input"
+                placeholder="justificacion"
+                [(ngModel)]="periodoLiquidacion.detalle"
+              />
+            </ion-col>
+          </ion-row>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+
+
+
+    <div class="tab-content active"   *ngIf="tabActivo === 'U'">
+      <ion-item lines="full">
+        <h3>Participantes del Periodo</h3>
+
+      </ion-item>
+      <ion-segment style="border-bottom: 1px solid #f4f4f4;" name="segment" [(ngModel)]="segment" (ionChange)="changeTabs($event)">
+        <ion-segment-button value="P">
+          <ion-label>Pendientes ( {{ p }} )</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="RA">
+          <ion-label>Requieren Aprobación ( {{ ra }} ) </ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button value="A">
+          <ion-label>Aprobadas ( {{ a}} )</ion-label>
+        </ion-segment-button>
+
+
+        <ion-segment-button value="R">
+          <ion-label>Rechazadas ( {{ r }} )</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+      <ion-item lines="full"  class="custom-item">
+        <ion-grid >
+          <ion-row>
+            <ion-col size="3" class="center-celement">
+           Colaborador
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+              <ion-label >Usuario</ion-label>
+            </ion-col>
+            <ion-col size="3" class="center-celement">
+              <ion-label >Monto</ion-label>
+
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+              <ion-label >
+                Estado
+              </ion-label>
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+              <ion-label>Opciones</ion-label>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+        </ion-item>
+
+        <!-- No data message -->
+        <ion-item *ngIf="data.length === 0" lines="none">
+          <ion-label class="ion-text-center" colspan="5">No se encontraron datos</ion-label>
+        </ion-item>
+
+        <!-- Loop over rows -->
+        <ion-item lines="full" *ngFor="let item of rows" >
+        <ion-grid >
+          <ion-row>
+            <ion-col size="3">
+              <ion-label  >{{ item.iD_USUARIO | usuarios : 'id'  |  titlecase }}</ion-label>
+
+            </ion-col>
+            <ion-col size="2">
+
+              <ion-label  >{{ item.usuario   }}</ion-label>
+
+            </ion-col>
+            <ion-col size="3">
+
+              {{item.total | colones : 2 : '.' : ',' :
+              periodoLiquidacion?.moneda }}
+
+            </ion-col>
+            <ion-col size="2">
+              <ion-badge  color="{{getBadgeColor(item.estado)}}"
+                >{{ item.estado === 'P' ? 'Pendiente' : item.estado === 'A'
+                ? 'Aprobado' : item.estado === 'R' ? 'Rechazado' :
+                item.estado === 'RA' ? 'Requiere Aprobación' : ''
+                }}</ion-badge
+              >
+           </ion-col>
+            <ion-col size="2">
+
+              <ion-button fill="clear" (click)="lineaGastos(item)">
+                <ion-icon
+                  color="warning"
+                  slot="start"
+                  name="create"
+                ></ion-icon>
+                <ion-label color="warning">Editar</ion-label>
+              </ion-button>
+            </ion-col>
+
+          </ion-row>
+        </ion-grid>
+        </ion-item>
+
+        <ion-accordion-group   multiple="true" [value]="['general','categoria']"    *ngIf="gastosSinAnticipoService.gastos.length > 0 && tabActivo === 'U'">
+          <ion-accordion   value="general" >
+            <ion-item    slot="header"  >
+              <ion-label>Gastos por Usuario</ion-label>
+            </ion-item>
+            <div class="ion-padding" slot="content">
+
+              <canvas style="min-height: 400px;max-height: 400px;" #lineChartCanvas class="chart"></canvas>
+
+            </div>
+          </ion-accordion>
+          <ion-accordion value="categoria">
+            <ion-item    slot="header"  >
+              <ion-label>Gastos por Categoría</ion-label>
+            </ion-item>
+            <div class="ion-padding" slot="content">
+              <ion-row>
+
+
+                <ion-col size="6">
+
+                  <div style="max-height: 400px;min-height: 400px; overflow: auto;">
+
+                    <ng-template ngFor let-gasto [ngForOf]="tiposDeGastos" let-i= >
+                      <ion-item >
+                        <ion-icon
+                          name="square"
+                          style="color: {{ gasto.color }}"
+                        ></ion-icon>
+                        <ion-label style="margin-left: 10px"
+                          >{{ gasto.name }}</ion-label
+                        >
+                        <ion-badge
+                          >{{ gasto.monto | currency: gasto.currency }}</ion-badge
+                        >
+                      </ion-item>
+                    </ng-template>
+
+
+
+                  </div>
+                </ion-col>
+                <ion-col size="6">
+                  <canvas style="max-height: 400px;min-height: 400px;overflow: auto;height: 400px;"  #doughnutChartCanvas class="chart"></canvas>
+
+
+                </ion-col>
+                </ion-row>
+            </div>
+          </ion-accordion>
+
+        </ion-accordion-group>
+
+
+    </div>
+
+  </aside>
+  <aside class="header_content--right">
+    <ion-accordion-group [value]="currentStep"  >
+      <ion-accordion (click)="acordionDePasos(flujoStep.id)" [value]="i+1" *ngFor="let flujoStep of flujos; let i = index">
+        <ion-item
+          slot="header"
+
+          [ngClass]="{'accordion-header': currentStep === flujoStep.id && currentStepOpen}"
+          lines="none">
+          <ion-label class="header-label">
+            {{flujoStep.niveL_APROBACION}} .
+            {{flujoStep.nombrE_FLUJO}}
+
+
+          </ion-label>
+
+          <!-- Conditional lock icon -->
+          <ion-icon
+            slot="end"
+            [color]="periodoLiquidacion && periodoLiquidacion.iD_FLUJO_APROBACION !==  flujoStep.id &&
+             periodoLiquidacion.iD_FLUJO_APROBACION < flujoStep.id  ? 'danger' : 'success'"
+            [name]="periodoLiquidacion && periodoLiquidacion.iD_FLUJO_APROBACION !==  flujoStep.id
+             &&  periodoLiquidacion.iD_FLUJO_APROBACION < flujoStep.id  ? 'lock-closed-outline' : 'lock-open-outline'"
+            class="lock-icon">
+          </ion-icon>
+        </ion-item>
+
+
+        <div class="ion-padding" slot="content">
+          <ion-grid>
+            <ion-row>
+
+              <!-- Nombre del Flujo (Text Display) -->
+              <ion-col size="12">
+                <label for="nombreFlujo" class="label">Nombre del Paso</label>
+                <div class="text-display">{{flujoStep.nombrE_FLUJO}}</div>
+              </ion-col>
+
+              <!-- Descripción (Text Display) -->
+              <ion-col size="12">
+                <label for="descripcion" class="label">Descripción</label>
+                <div class="text-display">{{flujoStep.descripcion}}</div>
+              </ion-col>
+
+              <!-- Requisito o Condición (Text Display) -->
+              <ion-col size="12">
+                <label for="comentariosNotas" class="label">Requisito o Condición</label>
+                <div class="text-display">{{flujoStep.condicion}}</div>
+              </ion-col>
+
+
+              <ion-col size="12" *ngIf="flujoStep.requierE_APROBADORES === 'S'">
+  <ion-list-header>
+    <ion-label>Lista de Aprobadores</ion-label>
+  </ion-list-header>
+                  <ion-item *ngFor="let usuario of listaUsuarios">
+                    <ion-avatar slot="start">
+                      <img [src]="'assets/user.png'" />
+                    </ion-avatar>
+                    <ion-label>{{ usuario.iD_USUARIO | usuarios : 'id'  |  titlecase  }}</ion-label>
+                  </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </div>
+      </ion-accordion>
+
+
+
+    </ion-accordion-group>
+
+  </aside>
+</section>
+
+</ion-content>
+<ion-footer *ngIf="periodoLiquidacion">
+  <ion-toolbar>
+
+<div class="buttons">
+  <ion-title>Total {{ periodoLiquidacion.monto | colones: 2: '.' : ',' : periodoLiquidacion.moneda }}</ion-title>
+  <ion-button mode="ios" fill="solid" color="light">
+    Cancelar
+   </ion-button>
+   <ion-button  (click)="liquidaciones()"  mode="ios" fill="solid" color="success">
+    {{ periodoLiquidacion.estado === 'F' ? 'Ver Detalles' : !finalStep ? 'Siguiente Paso' : 'Paso Final'}}
+   </ion-button>
+</div>
+  </ion-toolbar>
+</ion-footer>
+<ion-fab-button (click)="generarPdf()" style="position: absolute;right: 31.5%;z-index: 2000;top:35px;" color="any" *ngIf="periodoLiquidacion?.estado  === 'F'">
+  <ion-avatar style="height: 40px;">
+    <img style="object-fit: contain;height: 40px;" src="assets/pdf.png" alt="">
+  </ion-avatar>
+  </ion-fab-button>

@@ -13,8 +13,10 @@ import { FiltroGastosSinAnticipoPage } from '../filtro-gastos-sin-anticipo/filtr
 import { format } from 'date-fns';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { LiquidacionSinAnticipoService } from 'src/app/services/liquidacion-sin-anticipo.service';
-import { LiquidarGsaPage } from '../liquidar-gsa/liquidar-gsa.page';
+
 import { TableOptionsComponent } from 'src/app/components/table-options/table-options.component';
+import { PeriodosLiquidacionesService } from 'src/app/services/periodos-liquidaciones.service';
+import { ExcelService } from 'src/app/services/excel.service';
 interface filtros {
   nombre: any;
   filtro: any;
@@ -34,11 +36,8 @@ export class GastosSinAnticipoPage {
   temp = [];
   pageSize = 6;
   currentPage = 1;
-  filtro: filtros = { nombre: 'Nombre', filtro: 'nombre' };
-  filtros: any = [
-    { nombre: 'Nombre', filtro: 'nombre' },
-    { nombre: 'Descripcion', filtro: 'descripcion' },
-  ];
+  filtro: filtros = { nombre: 'Justificación', filtro: 'detalle' };
+  filtros: any = [{ nombre: 'Justificación  ', filtro: 'detalle' }];
   gastos = [];
   liquidaciones = [];
   constructor(
@@ -50,7 +49,9 @@ export class GastosSinAnticipoPage {
     public companiasService: CompaniasService,
     public usuariosService: UsuariosService,
     public liquidacionesSinAnticipoService: LiquidacionSinAnticipoService,
-    public popoverController: PopoverController
+    public popoverController: PopoverController,
+    public periodosLiquidacionesService: PeriodosLiquidacionesService,
+    public excelservice: ExcelService
   ) {
     this.checkScreenSize();
   }
@@ -100,46 +101,31 @@ export class GastosSinAnticipoPage {
   }
 
   async cargarDatos() {
-    this.gastosSinAnticipoService.liquidacionAnticipo = null;
-    await this.alertasService.presentaLoading('Cargando datos...');
-    this.liquidacionesSinAnticipoService
-      .syncGetLiquidacionSinAnticiposToPromise()
-      .then(
-        async (resp) => {
-          await this.alertasService.loadingDissmiss();
-          this.liquidaciones = resp;
-          this.temp = [...resp];
-          this.gastosSinAnticipoService
-            .syncGetGastosSinAnticipoToPromise()
-            .then(async (res) => {
-              await this.alertasService.loadingDissmiss();
-              this.gastos = res;
-              //if(this.gastos.length == 0) return this.alertasService.message('Control de Viáticos','No hay gastos sin anticipo para liquidar')
-            });
-          this.data = resp;
-        },
-        async (error) => {
-          await this.alertasService.loadingDissmiss();
-        }
-      );
-  }
-  editarElemento(row) {
-    let i = this.data.findIndex((e) => e.id == row.id);
-    if (i >= 0) {
-      this.gastosSinAnticipoService.liquidacionAnticipo = this.data[i];
-      let compania = this.companiasService.companias.find(
-        (e) => e.nombre == this.data[i].compania
-      );
-      this.gastosSinAnticipoService.compania = compania;
-      this.gastosSinAnticipoService.moneda =
-        this.gastosSinAnticipoService.liquidacionAnticipo.moneda;
-      this.gastosSinAnticipoService
-        .syncGetGastosSinAnticipoLineasToPromise(this.data[i].id)
-        .then((resp: any) => {
-          this.gastosSinAnticipoService.gastos = resp;
-          this.router.navigate(['/inicio/liquidacion-gastos-sin-anticipo']);
-        });
+    try {
+      this.gastosSinAnticipoService.liquidacionAnticipo = null;
+      await this.alertasService.presentaLoading('Cargando datos...');
+
+      const resp =
+        await this.periodosLiquidacionesService.syncGetPeriodoLiquidacionesBySucursalToPromise(
+          1
+        );
+      console.log('Liquidaciones:', resp);
+
+      this.liquidaciones = resp || []; // Asegura que no sea null
+      this.data = resp || [];
+      this.temp = [...this.data];
+
+      await this.alertasService.loadingDissmiss();
+    } catch (error) {
+      console.error('Error al cargar datos:', error);
+      await this.alertasService.loadingDissmiss();
     }
+  }
+
+  editarElemento(row) {
+    this.router.navigate([
+      '/inicio/editar-periodo-liquidacion-gastos-sin-anticipo/' + row.id,
+    ]);
   }
   borrarElemento(row) {
     let i = this.data.findIndex((e) => e.id == row.id);
@@ -162,21 +148,9 @@ export class GastosSinAnticipoPage {
   }
 
   async liquidarGSA() {
-    const modal = await this.modalCtrl.create({
-      component: LiquidarGsaPage,
-      cssClass: 'ui-modal',
-      mode: 'ios',
-      componentProps: {
-        gastos: this.gastos,
-      },
-    });
-
-    modal.present();
-    const { data } = await modal.onWillDismiss();
-    if (data != undefined) {
-      this.gastosSinAnticipoService.compania = null;
-      this.gastosSinAnticipoService.filtro = data;
-    }
+    this.router.navigateByUrl(
+      '/inicio/periodo-liquidacion-gastos-sin-anticipo'
+    );
   }
 
   get ordersToDisplay(): any[] {
@@ -250,7 +224,7 @@ export class GastosSinAnticipoPage {
                 this.gastosSinAnticipoService.filtro = {
                   compania: null,
                   moneda: null,
-                  estatus: null,
+                  estado: null,
                   valor1: new Date(format(new Date(), 'yyy-MM-dd'))
                     .toISOString()
                     .split('T')[0],
@@ -271,7 +245,14 @@ export class GastosSinAnticipoPage {
     });
   }
 
-  descargarDatos() {}
+  descargarDatos() {
+    this.excelservice.exportToExcel(
+      this.data.filter((e) => e.seleccionado == true).length > 0
+        ? this.data.filter((e) => e.seleccionado == true)
+        : this.data,
+      'Periodos Liquidaciones'
+    );
+  }
   liquidarGastos() {
     this.alertasService.message(
       'Control de Viáticos',

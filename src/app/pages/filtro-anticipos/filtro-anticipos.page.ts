@@ -15,14 +15,14 @@ import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 export class FiltroAnticiposPage implements OnInit {
   formatoFecha = new Date(format(new Date(), 'yyy/MM/dd')).toISOString();
   companias: any[] = [];
-  moneda = '₡';
+  moneda = 'C';
   estado = 'null';
-  compania = null;
+  compania = 0;
   valor1 = null;
   valor2 = null;
   monedas = [
-    { id: '₡', valor: '₡' },
-    { id: '$', valor: '$' },
+    { id: '₡', valor: 'C' },
+    { id: '$', valor: 'D' },
   ];
   estatuses = [
     {
@@ -134,7 +134,7 @@ export class FiltroAnticiposPage implements OnInit {
     let filtro = {
       compania: this.compania,
       moneda: this.moneda,
-      estatus: this.estado,
+      estado: this.estado,
       valor1: this.valor1
         ? new Date(format(this.valor1, 'yyy-MM-dd')).toISOString().split('T')[0]
         : null,

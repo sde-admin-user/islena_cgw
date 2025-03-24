@@ -1,5 +1,271 @@
 <app-main-header></app-main-header>
-<ion-content>
+<ion-menu side="end" menuId="tipos-gasto-menu" contentId="tipos-gasto-content">
+
+    <ion-header mode="ios">
+      <ion-toolbar mode="md">
+        <ion-button (click)="toggleMenu()"   fill="clear"  mode="ios" slot="start">
+          <ion-icon color="dark" name="close-outline"></ion-icon>
+        </ion-button>
+        <ion-title>{{gasto.id ? 'Editar' : 'Crear' }} Tipo Gasto</ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content  >
+
+      <ion-accordion-group [value]="accordion" >
+
+        <ion-accordion value="first">
+          <ion-item slot="header" class="accordion-header"  lines="none">
+            <ion-label>1. Tipo Gasto</ion-label>
+          </ion-item>
+          <div class="ion-padding" slot="content">
+            <ion-grid >
+              <ion-row>
+
+                <ion-col size="12">
+                  <label for="estado" class="label">
+                    Estado
+                  </label>
+                  <select name="estado" id="estado" [(ngModel)]="gasto.estado">
+                    <option value="" disabled selected>Seleccionar</option>
+                    <option value="A">Activo</option>
+                    <option value="I">Inactivo</option>
+                  </select>
+                          </ion-col>
+                <ion-col size="12">
+                  <label for="gasto" class="label">Nombre</label>
+                  <input type="text" id="nombre" name="nombre" class="input" required placeholder="Nombre" [(ngModel)]="gasto.nombrE_GASTO">
+
+                </ion-col>
+
+                <ion-col size="12">
+                  <label for="codigo" class="label">Código tipo de Gasto</label>
+                  <input type="text" id="codigo" class="input" name="codigo_gasto" [(ngModel)]="gasto.codigO_GASTO"  required placeholder="Código tipo de Gasto">
+
+                </ion-col>
+
+            <ion-col size="12">
+              <label for="tipo-gasto" class="label">
+                Incluye Límite
+              </label>
+              <select name="tipo-gasto" id="tipo-gasto" [(ngModel)]="gasto.incluyE_LIMITE">
+                <option value="null" disabled selected>Seleccionar</option>
+                <option [value]="true">Sí</option>
+                <option [value]="false">No</option>
+              </select>
+            </ion-col>
+                <ion-col size="12">
+                  <label for="descripcion" class="label">Descripción</label>
+                  <textarea id="descripcion" name="descripcion" class="textarea" rows="4"  [(ngModel)]="gasto.descripcion" placeholder="descripcion"></textarea>
+                </ion-col>
+
+                <ion-col size="12" *ngIf="imagenAnterior">
+   <div class="image-container">
+    <img
+
+    src="{{ companyDomainApi }}/ver/archivo/{{ rutaImagesTiposGastos }}/{{
+      imagenAnterior
+    }}"
+    onerror="this.onerror=null;this.src='assets/noimage.jpg';"
+    alt="{{ gasto.id }}"
+  />
+
+<ion-fab-button size="small" color="danger" (click)="deleteAlert()" expand="block" mode="ios">
+<ion-icon name="trash"></ion-icon>
+</ion-fab-button>
+   </div>
+                </ion-col>
+     <ion-col size="12" *ngIf="!gasto.imagen || this.selectedFile">
+      <div class="upload-container">
+        <div class="drop-zone" (click)="fileInput.click()" (drop)="onDrop($event)" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)">
+          <input type="file" id="file-upload" #fileInput (change)="onFileSelected($event)" hidden>
+          <div class="drop-zone-content">
+            <i class="upload-icon"></i>
+            <p *ngIf="selectedFileName">
+
+              Archivo<br /> <span class="file-select">{{selectedFileName}}</span>
+
+                      </p>
+                      <p *ngIf="!selectedFileName">
+
+              Arrastra y suelta<br />o <span class="file-select">Seleccionar archivo</span>
+                      </p>
+          </div>
+        </div>
+        </div>
+     </ion-col>
+
+
+
+              </ion-row>
+            </ion-grid>
+          </div>
+        </ion-accordion>
+        <ion-accordion value="second">
+          <ion-item slot="header"   lines="none" class="accordion-header" >
+            <ion-label>2. Proveedores</ion-label>
+          </ion-item>
+          <div class="ion-padding" slot="content">
+
+            <ion-grid>
+              <ion-row *ngIf="!editarProveedor">
+                <ion-col size="12">
+                  <label for="tipo-limite" class="label"  >
+                    <span style="display: flex;align-items: center;justify-content: space-between;">
+                      Lista de Proveedores
+                      <ion-icon
+
+                      (click)="agregarProveedor =!agregarProveedor" style="font-size: 24px;cursor: pointer;font-weight: bold;"
+                      color="dark" [name]="agregarProveedor ? 'close': 'add'"></ion-icon>
+                    </span>
+                  </label>
+                </ion-col>
+
+              </ion-row>
+              <ion-row *ngIf="editarProveedor">
+                <ion-col size="12">
+                  <label for="tipo-limite" class="label"  >
+                    <span style="display: flex;align-items: center;justify-content: space-between;">
+                      Editar Proveedor
+                      <ion-icon
+
+                      (click)="editarProveedor =!editarProveedor" style="font-size: 24px;cursor: pointer;font-weight: bold;"
+                      color="dark" [name]="'close'"></ion-icon>
+                    </span>
+                  </label>
+                </ion-col>
+
+              </ion-row>
+              <ion-row *ngIf="agregarProveedor">
+                <ion-col size="12"  >
+                  <label for="estado" class="label">
+                    Estado
+                  </label>
+                  <select name="estado" id="estado" [(ngModel)]="proveedor.estado">
+                    <option value="" disabled selected>Seleccionar</option>
+                    <option value="A">Activo</option>
+                    <option value="I">Inactivo</option>
+                  </select>
+                          </ion-col>
+                <ion-col size="12"  >
+                  <label for="nombreProveedor" class="label">Nombre Proveedor</label>
+                  <input type="text" id="nombreProveedor" class="input" name="nombreProveedor"
+                    [(ngModel)]="proveedor.nombrE_PROVEEDOR" required placeholder="Nombre Proveedor">
+                </ion-col>
+
+
+                <ion-col size="12"  >
+                  <label for="cedulaJuridica" class="label">Cédula Jurídica</label>
+                  <input type="text" id="cedulaJuridica" class="input" name="cedulaJuridica"
+                    [(ngModel)]="proveedor.cedulA_JURIDICA" required placeholder="Cédula Jurídica">
+                </ion-col>
+
+                <ion-col size="12"  >
+                  <label for="correo" class="label">Correo</label>
+                  <input type="email" id="correo" class="input" name="correo"
+                    [(ngModel)]="proveedor.correo" required placeholder="Correo">
+                </ion-col>
+
+                <ion-col size="12"  >
+                  <label for="telefono" class="label">Teléfono</label>
+                  <input type="text" id="telefono" class="input" name="telefono"
+                    [(ngModel)]="proveedor.telefono" required placeholder="Teléfono">
+                </ion-col>
+
+                <ion-col size="12"  >
+                  <label for="descripcion" class="label">Descripción</label>
+
+                  <textarea  name="descripcion" class="textarea" rows="4"  [(ngModel)]="proveedor.descripcion" placeholder="Descripción" required></textarea>
+                </ion-col>
+
+
+                <ion-col size="12">
+
+                  <ion-button style="margin-top: 1rem;" expand="block" (click)="agregarNuevoProveedor()">Agregar Opción</ion-button>
+
+                </ion-col>
+
+              </ion-row>
+              <ion-row *ngIf="editarProveedor">
+                <ion-col size="12"  >
+                  <label for="estado" class="label">
+                    Estado
+                  </label>
+                  <select name="estado" id="estado" [(ngModel)]="proveedorEditar.estado">
+                    <option value="" disabled selected>Seleccionar</option>
+                    <option value="A">Activo</option>
+                    <option value="I">Inactivo</option>
+                  </select>
+                          </ion-col>
+                <ion-col size="12"  >
+                  <label for="nombreProveedor" class="label">Nombre Proveedor</label>
+                  <input type="text" id="nombreProveedor" class="input" name="nombreProveedor"
+                    [(ngModel)]="proveedorEditar.nombrE_PROVEEDOR" required placeholder="Nombre Proveedor">
+                </ion-col>
+
+
+                <ion-col size="12"  >
+                  <label for="cedulaJuridica" class="label">Cédula Jurídica</label>
+                  <input type="text" id="cedulaJuridica" class="input" name="cedulaJuridica"
+                    [(ngModel)]="proveedorEditar.cedulA_JURIDICA" required placeholder="Cédula Jurídica">
+                </ion-col>
+
+                <ion-col size="12"  >
+                  <label for="correo" class="label">Correo</label>
+                  <input type="email" id="correo" class="input" name="correo"
+                    [(ngModel)]="proveedorEditar.correo" required placeholder="Correo">
+                </ion-col>
+
+                <ion-col size="12"  >
+                  <label for="telefono" class="label">Teléfono</label>
+                  <input type="text" id="telefono" class="input" name="telefono"
+                    [(ngModel)]="proveedorEditar.telefono" required placeholder="Teléfono">
+                </ion-col>
+
+                <ion-col size="12"  >
+                  <label for="descripcion" class="label">Descripción</label>
+
+                  <textarea  name="descripcion" class="textarea" rows="4"  [(ngModel)]="proveedorEditar.descripcion" placeholder="Descripción" required></textarea>
+                </ion-col>
+
+
+                <ion-col size="12">
+
+                  <ion-button style="margin-top: 1rem;" expand="block" (click)="editarProveedorDeLista()">Editar Proveedor</ion-button>
+
+                </ion-col>
+
+              </ion-row>
+            <ng-template [ngIf]="!agregarProveedor && !editarProveedor">
+              <ng-template ngFor let-item [ngForOf]="proveedores" let-i="index">
+
+
+
+                <ion-item [lines]="proveedores.length > 1 ? 'full' : 'none'" >
+                  <ion-label>{{ item.nombrE_PROVEEDOR  }}</ion-label>
+                  <ion-button color="primary" slot="end" (click)="actualizarProveedor(i)">Editar</ion-button>
+                  <ion-button color="danger" slot="end" (click)="removeProveedor(i)">Eliminar</ion-button>
+                </ion-item>
+              </ng-template>
+            </ng-template>
+
+            </ion-grid>
+          </div>
+        </ion-accordion>
+
+      </ion-accordion-group>
+
+
+
+    </ion-content>
+    <ion-footer mode="ios" *ngIf="!agregarProveedor && !editarProveedor"  >
+      <ion-toolbar mode="md">
+    <ion-button   (click)="guardarTipoGasto()"   expand="block"  fill="solid" color="dark" mode="ios" class="ion-margin">
+      {{gasto.id ? 'Editar' : 'Crear' }} Tipo Gasto
+    </ion-button>
+      </ion-toolbar>
+    </ion-footer>
+</ion-menu>
+<ion-content id="tipos-gasto-content">
   <div class="container">
     <div class="header">
       <h1>{{ data.length }} Gastos</h1>
@@ -35,7 +301,7 @@
         </button>
       </div>
       <div class="right">
-        <button class="create-columns"  (click)="crearTipoGasto()"  *ngIf="usuariosService.moduloAcceso.c">
+        <button class="create-columns"  (click)="toggleMenu()"  *ngIf="usuariosService.moduloAcceso.c">
           <i>
             <img
               src="assets/google_icons/add_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
@@ -99,7 +365,15 @@
             <td>{{item.codigO_GASTO}}</td>
             <td>
               <div class="column-info">
-                <img [src]="item.imagen" alt="" class="column-avatar" />
+ 
+                <img
+                class="column-avatar"
+                src="{{ companyDomainApi }}/ver/archivo/{{ rutaImagesTiposGastos }}{{
+                  item.imagen
+                }}"
+                onerror="this.onerror=null;this.src='assets/noimage.jpg';"
+                alt="{{ item.id }}"
+              />
                 <div>
                   <div class="column-name">{{item.nombrE_GASTO}}</div>
                   <!-- <div class="column-time">Hoy a las 4:30 PM</div> -->

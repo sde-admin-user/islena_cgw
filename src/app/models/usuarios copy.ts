@@ -9,7 +9,7 @@ export class Usuarios {
         public clave: string,
         public correo: string,
         public telefono: string,
-        public estatus: boolean,
+        public estado: boolean,
         public apellido: string,
         public fecha: Date,
         public seleccionado: boolean

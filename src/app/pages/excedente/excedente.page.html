@@ -6,7 +6,7 @@
       fill="clear"
       slot="start"
     >
-    <ion-icon name="arrow-back-outline"></ion-icon>
+      <ion-icon name="arrow-back-outline"></ion-icon>
     </ion-button>
     <ion-title>Gestion Excedentes</ion-title>
   </ion-toolbar>
@@ -65,7 +65,7 @@
         <select
           name="select"
           id=""
-          [disabled]=" excedente.estatus == 'A' ? true : false"
+          [disabled]=" excedente.estado == 'A' ? true : false"
           [(ngModel)]="estado"
         >
           <option [value]="item.id" *ngFor="let item of estatus">
@@ -93,7 +93,7 @@
       color="dark"
       mode="ios"
       class="ion-margin"
-      *ngIf="excedente.estatus == 'RA' || excedente.estatus == 'P' || excedente.estatus == 'R'"
+      *ngIf="excedente.estado == 'RA' || excedente.estado == 'P' || excedente.estado == 'R'"
       (click)="actualizarExcedente()"
     >
       Actualizar Solicitud

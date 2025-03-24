@@ -37,10 +37,11 @@ interface data {
 export class CuentasBancosPage   {
   banco:any = {
     id: null,
-    compania:'ISLENA',
+    iD_COMPANIA:1,
     iD_SUCURSAL:null,
+    iD_MONEDA:'C',
     iD_BANCO:null,
-    tipO_CUENTA:null,
+    iD_TIPO_CUENTA:null,
     nombrE_CUENTA:'',
     numerO_CUENTA:'',
     descripcion:'',
@@ -100,17 +101,18 @@ isSmallScreen: boolean | any;
 
 
       async cargarBancos(){
-        let bancos = await this.bancosService.syncGetCompaniaBancosByIdToPromise('ISLENA');
+        let bancos = await this.bancosService.syncGetCompaniaBancosByIdToPromise(1);
         this.bancos = bancos;
         console.log('bancos',bancos)
           }
   resetearDatos(){
     this.banco = {
       id: null,
-      compania:'ISLENA',
+      iD_COMPANIA:1,
       iD_SUCURSAL:null,
       iD_BANCO:null,
-      tipO_CUENTA:null,
+      iD_MONEDA:'C',
+      iD_TIPO_CUENTA:null,
       nombrE_CUENTA:'',
       numerO_CUENTA:'',
       descripcion:'',
@@ -221,7 +223,7 @@ isSmallScreen: boolean | any;
       this.editaUsuario(usuario, []);
     }
     rolesArray.forEach(async (role, index) => {
-      roles.push(role.iD_ONE_MATRIZ_ACCESO);
+      roles.push(role.iD_MATRIZ_ACCESO);
       if (index == rolesArray.length - 1) {
         this.editaUsuario(usuario, roles);
       }

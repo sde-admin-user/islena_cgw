@@ -1,0 +1,252 @@
+<ion-header mode="ios">
+  <ion-toolbar mode="md" class="toolbar">
+    <ion-button
+      class="return-btn"
+   (click)="cancelar()"
+      fill="clear"
+      slot="start"
+    >
+      <ion-icon name="arrow-back-outline"></ion-icon>
+    </ion-button>
+
+    <ion-title class="title-style"> Editar Tarjeta </ion-title>
+
+    <ion-button
+      fill="clear"
+      color="dark"
+      expand="block"
+      mode="ios"
+      slot="end"
+   (click)="toggleMenu()"
+    >
+      <ion-icon style="margin-right: 10px" name="search"></ion-icon>
+      Tipos Gastos
+      <ion-badge style="margin-left: 10px;" color="warning" mode="ios">
+        {{ getSelectedGastosCount() }}
+      </ion-badge>
+
+
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+
+<div class="overlay"    (click)="toggleMenu()"
+[ngClass]="{'active':isMenuOpen === true}"
+></div>
+
+<aside  class="side-menu "
+[ngClass]="{'open':isMenuOpen === true}"
+>
+  <ion-header mode="ios">
+    <ion-toolbar mode="md">
+      <ion-button
+        (click)="toggleMenu()"
+        fill="clear"
+        mode="ios"
+        slot="start"
+        color="dark"
+      >
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+      <ion-title>Tipos de Gastos</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+
+  <div class="menu-content">
+
+    <ion-item *ngFor="let tipo of tiposGastos">
+
+      <ion-avatar slot="start">
+        <img
+        class="column-avatar"
+        src="{{ companyDomainApi }}/ver/archivo/{{ rutaImagesTiposGastos }}{{
+          tipo.imagen
+        }}"
+        onerror="this.onerror=null;this.src='assets/noimage.jpg';"
+        alt="{{ tipo.id }}"
+      />
+      </ion-avatar>
+      <ion-label>
+        {{tipo.nombrE_GASTO}}
+      </ion-label>
+      <ion-checkbox [(ngModel)]="tipo.seleccionado"></ion-checkbox>
+    </ion-item>
+
+
+
+
+
+
+  </div>
+</aside>
+<ion-content >
+
+
+  <div class="container">
+      <!-- Sección de Información de la Tarjeta -->
+      <div class="form-section">
+
+
+        <ion-grid >
+          <ion-row>
+            <ion-col size="12">
+              <h3>Información de la Tarjeta</h3>
+            </ion-col>
+
+            <ion-col size="12" size-md="6">
+              <label for="card-name" class="label">Nombre de la Tarjeta:</label>
+              <input type="text" id="card-name" class="input" placeholder="Ej: Visa Oro" [(ngModel)]="tarjeta.nombrE_TARJETA">
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <label for="card-number" class="label">Número de Tarjeta:</label>
+              <input type="text" id="card-number" class="input"    class="input" placeholder="XXXX XXXX XXXX XXXX" [(ngModel)]="tarjeta.numerO_TARJETA">
+            </ion-col>
+            <ion-col size="12" size-md="6">
+
+              <form [formGroup]="expiryForm">
+                <label for="card-expiry" class="label">Fecha de Vencimiento:</label>
+                <input type="text" id="expiryDate"
+                       formControlName="expiryDate"
+                       placeholder="MM/YY"
+                       maxlength="5"
+                       [(ngModel)]="tarjeta.fechA_VENCIMIENTO"
+                       (input)="formatExpiryDate($event)">
+
+                <!-- <div *ngIf="expiryForm.controls['expiryDate'].invalid && expiryForm.controls['expiryDate'].touched">
+                  <small class="error">Invalid format. Use MM/YY.</small>
+                </div> -->
+              </form>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <label for="card-bank" class="label">Banco Emisor:</label>
+              <select2
+              placeholder="Seleccionar"
+              [data]="bancos"
+              name="banco"
+              class="select2"
+              [value]="tarjeta.iD_BANCO"
+              (update)="updateBanco($event)"
+            >
+            </select2>
+
+
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <label for="card-holder" class="label">Titular de la Tarjeta:</label>
+
+              <select2
+              placeholder="Seleccionar"
+              [data]="usuarios"
+              name="usuario"
+              class="select2"
+              [value]="tarjeta.iD_USUARIO"
+              (update)="updateUsuario($event)"
+            >
+            </select2>
+
+
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <label for="card-type" class="label">Tipo de Tarjeta:</label>
+              <select id="card-type" class="select" [(ngModel)]="tarjeta.iD_TIPO_TARJETA">
+                  <option value="C">Crédito</option>
+                  <option value="D">Débito</option>
+                  <option value="P">Prepago</option>
+              </select>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <label for="card-limit" class="label">Límite de Crédito:</label>
+              <input type="number" id="card-limit" class="input"  placeholder="Cantidad en €" [(ngModel)]="tarjeta.limitE_DE_CREDITO">
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <label for="card-type" class="label">Estado de Tarjeta:</label>
+              <select id="card-type" class="select" [(ngModel)]="tarjeta.estado">
+                  <option value="A">Activo</option>
+                  <option value="I">Inactivo</option>
+              </select>
+            </ion-col>
+            <ion-col size="12">
+              <label for="" class="label">Descripción</label>
+              <textarea name="" id="" class="textarea" placeholder="Descripción" [(ngModel)]="tarjeta.descripcion"></textarea>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+
+
+
+
+
+
+      </div>
+
+      <!-- Sección de Horario -->
+      <div class="schedule-section">
+
+
+          <div class="day-schedule">
+
+
+            <ion-grid >
+              <ion-row>
+                <ion-col size="12">
+                  <h3>Horario de Disponibilidad</h3>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+<ion-item *ngFor="let dia of dias; let i = index;">
+  <ion-grid >
+    <ion-row>
+
+      <ion-col size="4">
+   <div class="flexbox">
+    <ion-checkbox [name]="'estado-' + i" [(ngModel)]="dia.estado"></ion-checkbox>
+
+    {{ dia.dia }}
+   </div>
+      </ion-col>
+      <ion-col size="4">
+        <select [(ngModel)]="dia.horA_INICIO" [name]="'hora-inicio-' + i">
+          <option value="">Hora Inicio</option>
+          <option [value]="hora.id" *ngFor="let hora of horasDia">
+            {{ hora.hora}}
+          </option>
+        </select>
+      </ion-col>
+      <ion-col size="4">
+        <select [(ngModel)]="dia.horA_FIN" [name]="'hora-fin-' + i">
+          <option value="">Hora Fin</option>
+          <option [value]="hora.id" *ngFor="let hora of horasDia">
+            {{ hora.hora}}
+          </option>
+        </select>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  </ion-item>
+
+          </div>
+      </div>
+
+
+  </div>
+
+
+</ion-content>
+<ion-footer>
+  <ion-toolbar>
+    <div class="buttons">
+
+      <ion-button (click)="cancelar()" mode="ios" fill="solid" color="light"> Cancelar </ion-button>
+      <ion-button
+(click)="guardarTarjeta()"
+        mode="ios"
+        fill="solid"
+        color="success"
+      >
+        Editar Tarjeta
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

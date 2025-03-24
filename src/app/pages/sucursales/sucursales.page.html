@@ -1,15 +1,17 @@
 <app-main-header></app-main-header>
 <ion-menu side="end" menuId="sucursales-menu" contentId="sucursales-content">
-  <ion-header>
-    <ion-toolbar>
+  <ion-header mode="ios">
+    <ion-toolbar mode="md">
       <ion-button (click)="abrirMenu()"   fill="clear"  mode="ios" slot="start">
         <ion-icon color="dark" name="close-outline"></ion-icon>
       </ion-button>
       <ion-title>{{sucursal.id ? 'Editar' : 'Crear' }} Sucursal</ion-title>
     </ion-toolbar>
   </ion-header>
-  <ion-content class="ion-padding">
-    <ion-grid >
+  <ion-content  >
+
+
+    <ion-grid  class="ion-padding"  >
       <ion-row>
         <ion-col size="12">
           <label for="sucursal-name" class="label">Sucursal</label>
@@ -18,7 +20,7 @@
 
         <ion-col size="12">
           <label for="sucursal-code" class="label">Código de Sucursal</label>
-          <input type="text" id="sucursal-code" name="codigoSucursal" class="input" placeholder="Código de la sucursal" [(ngModel)]="sucursal.codigO_SUCURSAL">
+          <input [disabled]="sucursal.id == 1" type="text" id="sucursal-code" name="codigoSucursal" class="input" placeholder="Código de la sucursal" [(ngModel)]="sucursal.codigO_SUCURSAL">
         </ion-col>
 
         <ion-col size="12">
@@ -37,9 +39,11 @@
         </ion-col>
       </ion-row>
 
+
     </ion-grid>
+
   </ion-content>
-  <ion-footer mode="ios">
+  <ion-footer mode="ios" *ngIf="!gestionarDepartamento">
     <ion-toolbar mode="md">
   <ion-button  (click)="guardarSucursal()"  expand="block"  fill="solid" color="dark" mode="ios" class="ion-margin">
     {{sucursal.id ? 'Editar' : 'Crear' }} Sucursal
@@ -155,7 +159,7 @@
           </td>
 
           <td>
-            <div class="action-btns">
+            <div class="action-btns"  >
               <button
                 class="btn-icon"
                 (click)="editarElemento(item)"
@@ -173,7 +177,7 @@
                 class="btn-icon"
                 title="Eliminar Usuario"
                 (click)="borrarElemento(item)"
-                *ngIf="usuariosService.moduloAcceso.d"
+                *ngIf="usuariosService.moduloAcceso.d && item.id > 1"
               >
                 <i>
                   <img

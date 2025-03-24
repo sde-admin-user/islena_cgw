@@ -7,7 +7,7 @@ import { TiposGastos } from '../models/tiposGastos';
   providedIn: 'root'
 })
 export class TiposGastosService {
-  tiposGastos:TiposGastos[]=[]
+  tiposGastos:any[]=[]
   constructor(
 public http: HttpClient
 

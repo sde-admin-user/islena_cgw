@@ -33,6 +33,7 @@ bancoDaViviendaDolares = '1-01-02-002-008';
   generarMovDir(monto, concepto) {
     let movDir: ONE_MOVDIR = {
       id: this.adelantosService.adelantoViatico.numerO_TRANSACCION,
+      iD_SUCURSAL:this.adelantosService.adelantoViatico.iD_SUCURSAL,
       tipO_GASTO: 'N/D',
       tipo: 'N/D',
       suB_TIPO: 'N/D',
@@ -52,7 +53,7 @@ bancoDaViviendaDolares = '1-01-02-002-008';
     const day = date.getDate();
     return new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
   }
-  async generarAsiento(compania:string,asiento:string,asientO_CIERRE:string,paquete:string,tipO_ASIENTO:string,contabilidad:string,origen:string,clasE_ASIENTO:string,bancos:boolean,moneda:string, monto:number, credito:boolean,debito:boolean, notas:string) {
+  async generarAsiento(compania:any,asiento:string,asientO_CIERRE:string,paquete:string,tipO_ASIENTO:string,contabilidad:string,origen:string,clasE_ASIENTO:string,bancos:boolean,moneda:string, monto:number, credito:boolean,debito:boolean, notas:string) {
 
     let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(compania,'TVEN');
     let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(compania,'TCOM');
@@ -75,7 +76,7 @@ bancoDaViviendaDolares = '1-01-02-002-008';
 
     let asientoDiario: ONE_Asiento_Diario = {
       id: null,
-      coD_COMPANIA: compania,
+      iD_SUCURSAL: compania,
       asiento: asiento,
       asientO_CIERRE,
       paquete: paquete,
@@ -120,12 +121,12 @@ bancoDaViviendaDolares = '1-01-02-002-008';
     monto: number,
     credito: boolean,
     debito: boolean,
-    cuenta?: string
+    cuenta: string
   ) {
     // let usuario = await this.usuariosService.syncGetUsuariosExactusID();
 
     let cuentaLocal = moneda == '₡' || moneda == '¢' ? true : false;
-    let cuentasBancos = await this.companiasService.syncGetCompaniaCuentaBancos(compania);
+    let cuentasBancos = await this.companiasService.syncGetCompaniaCuentaBancos(1);
     let cuentaAnticipo = cuentasBancos.find(e => e.moneda == 'NA');
     let cuentaBancosLocal = cuentasBancos.find(e => e.moneda == 'L');
     let cuentaBancosDolares = cuentasBancos.find(e => e.moneda == 'D');
@@ -133,10 +134,10 @@ bancoDaViviendaDolares = '1-01-02-002-008';
 
     console.log('generarDiario', compania, asiento, consecutivo, referencia, bancos, moneda, monto);
 
-    let cuentaBanco = moneda == '$' ? this.bancoDaViviendaDolares : this.bancosDaViviendaColones;
 
-    let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(compania, 'TVEN');
-    let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(compania, 'TCOM');
+
+    let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(1, 'TVEN');
+    let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(1, 'TCOM');
 
     let montoColones = 0;
     let montoDolares = 0;
@@ -158,18 +159,18 @@ bancoDaViviendaDolares = '1-01-02-002-008';
     let cuentaContable = cuenta ? cuenta : (bancos ? cuentsBancostilizar?.cuenta : cuentaAnticipo?.cuenta);
 
     // If neither 'cuenta' nor the other options are available, set a default value to avoid issues
-    cuentaContable = cuentaContable || 'DEFAULT_CUENTA'; // Add a sensible default value for account
+ 
 
     let diario: ONE_Diario = {
       id: null,
-      coD_COMPANIA: compania,
+      iD_SUCURSAL: compania,
       asiento: asiento,
       consecutivo: consecutivo,
       nit: null,
       usuario: this.usuariosService.usuario.usuario,
       descripcion: null,
       centrO_COSTO: centroCosto,
-      cuentA_CONTABLE: cuentaContable, // Ensured that cuenta is always valid
+      cuentA_CONTABLE: cuenta, // Ensured that cuenta is always valid
       fuente: fuente,
       referencia: referencia,
       debitO_LOCAL: debito ? montoColones : null,
@@ -195,77 +196,5 @@ bancoDaViviendaDolares = '1-01-02-002-008';
     return diario;
   }
 
-  async generarDiario33(fuente ,compania, asiento, consecutivo,centroCosto, referencia, bancos: boolean, moneda: string, monto: number, credito: boolean, debito: boolean, cuenta?: string) {
-   // let usuario = await this.usuariosService.syncGetUsuariosExactusID();
 
-    let cuentaLocal = moneda == '₡' || moneda == '¢' ? true : false;
-    let cuentasBancos = await this.companiasService.syncGetCompaniaCuentaBancos(compania);
-    let cuentaAnticipo = cuentasBancos.find(e => e.moneda == 'NA');
-    let cuentaBancosLocal = cuentasBancos.find(e => e.moneda == 'L');
-    let cuentaBancosDolares = cuentasBancos.find(e => e.moneda == 'D');
-    let cuentsBancostilizar = cuentaLocal ? cuentaBancosLocal : cuentaBancosDolares;
-    console.log('generarDiario', compania, asiento, consecutivo, referencia, bancos, moneda, monto)
-    //let cuentaAnticipo = compania == 'CRCB' ? this.cuentaGastosCrcb: this.cuentaGastosCvetCookCoris;
-    let cuentaBanco = moneda == '$' ? this.bancoDaViviendaDolares : this.bancosDaViviendaColones;
-
-    let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(compania, 'TVEN');
-    let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(compania, 'TCOM');
-
-    let montoColones = 0;
-    let montoDolares = 0;
-    // if (moneda == '$') {
-    //   montoColones = +Math.round(monto * tipoCambioVenta.monto)
-    //   montoDolares = +Math.round(monto);
-    // } else {
-    //   montoDolares = +Math.round(monto / tipoCambioCompra.monto);
-    //   montoColones = +Math.round(monto);
-    // }
-
-    if (moneda == '$') {
-      montoColones = +monto * tipoCambioVenta.monto
-      montoDolares = +monto;
-    } else {
-      montoDolares = +monto / tipoCambioCompra.monto;
-      montoColones = +monto;
-    }
-
-    console.log('tipoCambioVenta.monto', tipoCambioVenta.monto)
-    console.log('tipoCambioCompra.monto', tipoCambioCompra.monto)
-    console.log('montoColones', montoColones)
-    console.log('montoDolares', montoDolares)
-
-    let diario: ONE_Diario = {
-      id: null,
-      coD_COMPANIA: compania,
-      asiento: asiento,
-      consecutivo: consecutivo,
-      nit: null,
-      usuario: this.usuariosService.usuario.usuario,
-      descripcion: null,
-      centrO_COSTO: centroCosto,
-      // preguntar esta reventando cuenta contable > let cuentaAnticipo = cuentasBancos.find(e => e.moneda == 'NA');  https://sde1.sderp.site/api-coris-control-viaticos/api/get/compania/cuenta/bancos?id=CRCB
-      cuentA_CONTABLE: cuenta ? cuenta : bancos ? cuentsBancostilizar.cuenta : cuentaAnticipo.cuenta,
-      fuente: fuente,
-      referencia: referencia,
-      debitO_LOCAL: debito ? montoColones : null,
-      debitO_DOLAR: debito ? montoDolares : null,
-      creditO_LOCAL: credito ? montoColones: null,
-      creditO_DOLAR: credito ? montoDolares : null,
-      debitO_UNIDADES: 0,
-      creditO_UNIDADES: 0,
-      tipO_CAMBIO: 0,
-      rowPointer: null,
-      basE_LOCAL: 0,
-      basE_DOLAR: 0,
-      proyecto: null,
-      fase: null,
-      noteExistingFlag: 0,
-      recordDate: new Date(),
-      createdBy: this.usuariosService.usuario.usuario,
-      updatedBy: this.usuariosService.usuario.usuario,
-      createdDate: new Date(),
-      documentO_GLOBAL: null
-    }
-    return diario;
-  }
 }

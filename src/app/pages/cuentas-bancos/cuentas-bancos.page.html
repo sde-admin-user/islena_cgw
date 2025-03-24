@@ -1,93 +1,131 @@
 <app-main-header></app-main-header>
-<ion-menu side="end" menuId="cuentas-gastos-menu" contentId="cuentas-gastos-content">
+<ion-menu
+  side="end"
+  menuId="cuentas-gastos-menu"
+  contentId="cuentas-gastos-content"
+>
   <ion-header>
     <ion-toolbar>
-      <ion-button (click)="abrirMenu()"   fill="clear"  mode="ios" slot="start">
+      <ion-button (click)="abrirMenu()" fill="clear" mode="ios" slot="start">
         <ion-icon color="dark" name="close-outline"></ion-icon>
       </ion-button>
       <ion-title>{{banco.id ? 'Editar' : 'Crear' }} Cuenta Banco</ion-title>
     </ion-toolbar>
   </ion-header>
   <ion-content class="ion-padding">
-    <ion-grid >
+    <ion-grid>
       <ion-row>
         <ion-col size="12">
-          <label for="Sucursal" class="label">
-            Sucursal
-          </label>
+          <label for="Sucursal" class="label"> Sucursal </label>
           <select name="sucursal" id="sucursal" [(ngModel)]="banco.iD_SUCURSAL">
             <option value="null" disabled selected>Seleccionar</option>
             <option [value]="sucursal.id" *ngFor="let sucursal of sucursales">
               {{ sucursal.nombrE_SUCURSAL}}
             </option>
           </select>
-
-                  </ion-col>
-        <ion-col size="12">
-<label for="tipo-gasto" class="label">
-  Bancos
-</label>
-<select name="tipo-gasto" id="tipo-gasto" [(ngModel)]="banco.iD_BANCO">
-  <option value="null" disabled selected>Seleccionar</option>
-  <option [value]="banco.id" *ngFor="let banco of bancos">
-    {{ banco.nombrE_BANCO}}
-  </option>
-</select>
         </ion-col>
         <ion-col size="12">
-          <label for="tipo-gasto" class="label">
-            Tipo Cuenta
-          </label>
-          <select name="tipo-gasto" id="tipo-gasto" [(ngModel)]="banco.tipO_CUENTA">
+          <label for="tipo-gasto" class="label"> Bancos </label>
+          <select
+            name="tipo-gasto"
+            id="tipo-gasto"
+            [(ngModel)]="banco.iD_BANCO"
+          >
             <option value="null" disabled selected>Seleccionar</option>
-            <option value="C">Crédito</option>
-            <option value="D">Débito</option>
+            <option [value]="banco.id" *ngFor="let banco of bancos">
+              {{ banco.nombrE_BANCO}}
+            </option>
           </select>
         </ion-col>
         <ion-col size="12">
-          <label for="estado" class="label">
-            Estado
-          </label>
+          <label for="tipo-gasto" class="label"> Tipo Cuenta </label>
+          <select
+            name="tipo-gasto"
+            id="tipo-gasto"
+            [(ngModel)]="banco.iD_TIPO_CUENTA"
+          >
+            <option value="null" disabled selected>Seleccionar</option>
+            <option value="B">Banco</option>
+            <option value="A">Anticipo</option>
+          </select>
+        </ion-col>
+        <ion-col size="12">
+          <label for="estado" class="label"> Moneda </label>
+          <select name="estado" id="estado" [(ngModel)]="banco.iD_MONEDA">
+            <option value="" disabled selected>Seleccionar</option>
+            <option value="C">Colones</option>
+            <option value="D">Dolares</option>
+          </select>
+        </ion-col>
+        <ion-col size="12">
+          <label for="estado" class="label"> Estado </label>
           <select name="estado" id="estado" [(ngModel)]="banco.estado">
             <option value="" disabled selected>Seleccionar</option>
             <option value="A">Activo</option>
             <option value="I">Inactivo</option>
           </select>
-                  </ion-col>
-                  <ion-col size="12">
-                    <label for="tipo-gasto" class="label">
-                      Predeterminado
-                    </label>
-                    <select name="tipo-gasto" id="tipo-gasto" [(ngModel)]="banco.predeterminado">
-                      <option value="null" disabled selected>Seleccionar</option>
-                      <option value="S">Sí</option>
-                      <option value="N">No</option>
-                    </select>
-                  </ion-col>
+        </ion-col>
         <ion-col size="12">
-          <label for="nombre-cuenta" class="label">Nombre de  la Cuenta</label>
-          <input type="text" id="nombre-cuenta" name="nombre-cuenta" class="input" placeholder="Nombre de la Cuenta" [(ngModel)]="banco.nombrE_CUENTA">
+          <label for="tipo-gasto" class="label"> Predeterminado </label>
+          <select
+            name="tipo-gasto"
+            id="tipo-gasto"
+            [(ngModel)]="banco.predeterminado"
+          >
+            <option value="null" disabled selected>Seleccionar</option>
+            <option value="S">Sí</option>
+            <option value="N">No</option>
+          </select>
+        </ion-col>
+        <ion-col size="12">
+          <label for="nombre-cuenta" class="label">Nombre de la Cuenta</label>
+          <input
+            type="text"
+            id="nombre-cuenta"
+            name="nombre-cuenta"
+            class="input"
+            placeholder="Nombre de la Cuenta"
+            [(ngModel)]="banco.nombrE_CUENTA"
+          />
         </ion-col>
 
         <ion-col size="12">
           <label for="numero-cuenta" class="label">Número de Cuenta</label>
-          <input type="text" id="numero-cuenta" name="numero-cuenta" class="input" placeholder="Número de Cuenta" [(ngModel)]="banco.numerO_CUENTA">
+          <input
+            type="text"
+            id="numero-cuenta"
+            name="numero-cuenta"
+            class="input"
+            placeholder="Número de Cuenta"
+            [(ngModel)]="banco.numerO_CUENTA"
+          />
         </ion-col>
-
 
         <ion-col size="12">
           <label for="descripcion" class="label">Descripción</label>
-          <textarea id="descripcion" name="descripcion" class="textarea" placeholder="Descripción de la cuenta" [(ngModel)]="banco.descripcion"></textarea>
+          <textarea
+            id="descripcion"
+            name="descripcion"
+            class="textarea"
+            placeholder="Descripción de la cuenta"
+            [(ngModel)]="banco.descripcion"
+          ></textarea>
         </ion-col>
       </ion-row>
-
     </ion-grid>
   </ion-content>
   <ion-footer mode="ios">
     <ion-toolbar mode="md">
-  <ion-button  (click)="guardarCuentaBanco()"  expand="block"  fill="solid" color="dark" mode="ios" class="ion-margin">
-    {{banco.id ? 'Editar' : 'Crear' }} Cuenta Banco
-  </ion-button>
+      <ion-button
+        (click)="guardarCuentaBanco()"
+        expand="block"
+        fill="solid"
+        color="dark"
+        mode="ios"
+        class="ion-margin"
+      >
+        {{banco.id ? 'Editar' : 'Crear' }} Cuenta Banco
+      </ion-button>
     </ion-toolbar>
   </ion-footer>
 </ion-menu>
@@ -101,7 +139,10 @@
         <select>
           <option>Todas las Cuentas Bancos</option>
         </select>
-        <button (click)="tableOptions($event)"  *ngIf="usuariosService.moduloAcceso.r">
+        <button
+          (click)="tableOptions($event)"
+          *ngIf="usuariosService.moduloAcceso.r"
+        >
           <i>
             <img
               src="assets/google_icons/page_info_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
@@ -110,7 +151,10 @@
           </i>
           <ion-label *ngIf="!isSmallScreen"> Filtros </ion-label>
         </button>
-        <button (click)="descargarDatos()" *ngIf="usuariosService.moduloAcceso.r">
+        <button
+          (click)="descargarDatos()"
+          *ngIf="usuariosService.moduloAcceso.r"
+        >
           <i>
             <img
               src="assets/google_icons/download_24dp_FFF_FILL0_wght400_GRAD0_opsz24.svg"
@@ -121,14 +165,18 @@
         </button>
       </div>
       <div class="right">
-        <button class="create-columns" (click)="abrirMenu()"  *ngIf="usuariosService.moduloAcceso.c">
+        <button
+          class="create-columns"
+          (click)="abrirMenu()"
+          *ngIf="usuariosService.moduloAcceso.c"
+        >
           <i>
             <img
               src="assets/google_icons/add_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
               alt=""
             />
           </i>
-         Cuenta Banco
+          Cuenta Banco
         </button>
       </div>
     </div>
@@ -159,10 +207,9 @@
           <th *ngIf="!isSmallScreen">
             <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
           </th>
-          <th *ngIf="!isSmallScreen">BANCO</th>
+          <th *ngIf="!isSmallScreen">NOMBRE CUENTA</th>
           <th>SUCURSAL</th>
           <th>CUENTA</th>
-
 
           <th *ngIf="!isSmallScreen">ESTADO</th>
           <th *ngIf="!isSmallScreen">OPCIONES</th>
@@ -179,21 +226,18 @@
 
           <td>
             <div class="column-info">
-              <img src="assets/user.png" alt="" class="column-avatar" />
               <div>
-                <div class="column-name">
-                  {{item.nombrE_BANCO}}
-                </div>
+                <div class="column-name">{{item.nombrE_CUENTA}}</div>
                 <!-- <div class="column-time">Hoy a las 4:30 PM</div> -->
               </div>
             </div>
           </td>
-          <td>{{item.iD_SUCURSAL}}</td>
+          <td>{{item.iD_SUCURSAL | sucursales : 'id' }}</td>
           <td>{{item.numerO_CUENTA}}</td>
           <td *ngIf="!isSmallScreen">
             <span
               class="status-badge"
-              [ngClass]="{ 'completed': item.estado === 'A','canceled': item.estatus === 'I'}"
+              [ngClass]="{ 'completed': item.estado === 'A','canceled': item.estado === 'I'}"
             >
               {{ item.estado === 'A' ? 'Activo' : 'Inactivo' }}
             </span>

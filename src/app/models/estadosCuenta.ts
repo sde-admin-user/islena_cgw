@@ -3,7 +3,7 @@ export class  EstadosCuenta {
     public id : number,
     public anticipo: boolean,
     public referencia : string,
-    public usuario: string,
+    public iD_USUARIO: number,
     public fecha:string,
     public fechA_INICIAL: string,
     public fechA_FINAL: string,
@@ -11,6 +11,6 @@ export class  EstadosCuenta {
     public restante:number,
     public utilizado:number,
     public observaciones:string
-     
+
     ){}
 }

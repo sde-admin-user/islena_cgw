@@ -2,7 +2,7 @@ export class MatrizAcceso {
     constructor(
         public id:string,
         public nombre: string,
-        public estatus: boolean,
+        public estado: boolean,
         public c: boolean,
         public r: boolean,
         public u: boolean,
@@ -20,7 +20,7 @@ export class MatrizAccesoModulos {
 export class UsuariosMatrizAcceso{
     constructor(
         public id:number,
-        public iD_ONE_MATRIZ_ACCESO: string,
+        public iD_MATRIZ_ACCESO: string,
         public iD_USUARIO: number
     ){}
 }

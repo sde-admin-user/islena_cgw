@@ -6,7 +6,7 @@
       fill="clear"
       slot="start"
     >
-    <ion-icon name="arrow-back-outline"></ion-icon>
+      <ion-icon name="arrow-back-outline"></ion-icon>
     </ion-button>
     <ion-title>Gestion Sobrantes</ion-title>
   </ion-toolbar>
@@ -65,7 +65,7 @@
         <select
           name="select"
           id=""
-          [disabled]=" sobrante.estatus == 'A' ? true : false"
+          [disabled]=" sobrante.estado == 'A' ? true : false"
           [(ngModel)]="estado"
         >
           <option [value]="item.id" *ngFor="let item of estatus">
@@ -93,7 +93,7 @@
       color="dark"
       mode="ios"
       class="ion-margin"
-      *ngIf="sobrante.estatus == 'RA' || sobrante.estatus == 'P' || sobrante.estatus == 'R'"
+      *ngIf="sobrante.estado == 'RA' || sobrante.estado == 'P' || sobrante.estado == 'R'"
       (click)="actualizarSobrante()"
     >
       Actualizar Solicitud

@@ -136,24 +136,6 @@ const routes: Routes = [
     path: 'notificaciones',
     loadChildren: () => import('./pages/notificaciones/notificaciones.module').then( m => m.NotificacionesPageModule)
   },
-  {
-    path: 'liquidar-gsa',
-    loadChildren: () => import('./pages/liquidar-gsa/liquidar-gsa.module').then( m => m.LiquidarGsaPageModule)
-  },
-  {
-    path: 'editar-tipo-gasto',
-    loadChildren: () => import('./pages/editar-tipo-gasto/editar-tipo-gasto.module').then( m => m.EditarTipoGastoPageModule)
-  },
-  {
-    path: 'tipo-gasto',
-    loadChildren: () => import('./pages/tipo-gasto/tipo-gasto.module').then( m => m.TipoGastoPageModule)
-  },
- 
-
-
-
-
-
 
 
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component } from '@angular/core';
 import { ModalController, PopoverController } from '@ionic/angular';
 import { AlertasService } from '../../services/alertas.service';
 import { GastosService } from '../../services/gastos.service';
@@ -20,13 +20,14 @@ import {
 import { ProcesoContableService } from 'src/app/services/proceso-contable.service';
 import { Notificaciones } from 'src/app/models/notificaciones';
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
-import { DatatableComponent } from '@swimlane/ngx-datatable';
 import { CompaniasService } from 'src/app/services/companias.service';
 import { CierreContableService } from 'src/app/services/cierre-contable.service';
-import { NgForm } from '@angular/forms';
-import { CentrO_COSTO } from 'src/app/models/centroCostos';
 import { SolicitudesService } from 'src/app/services/solicitudes.service';
 import { SucursalesService } from 'src/app/services/sucursales.service';
+import { BancosService } from 'src/app/services/bancos.service';
+import { FlujoAnticiposService } from '../../services/flujo-anticipos.service';
+import { CuentasBancosService } from 'src/app/services/cuentas-bancos.service';
+import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
 interface filtros {
   nombre: any;
   filtro: any;
@@ -38,29 +39,28 @@ interface filtros {
 })
 export class RegistroAnticiposPage {
   usuarios: any[] = [];
-  centros: CentrO_COSTO[] = [];
-  data = [];
   editing = {};
   rows = [];
   columns = [];
   temp = [];
-  @ViewChild(DatatableComponent) table: DatatableComponent;
-  ColumnMode = 'force';
   adelantoViatico: adelantoViaticos = {
     id: null,
     cREADO_POR: null,
     mODIFICADO_POR: null,
-    estatus: 'P',
-    coD_COMPANIA: 'ISLENA',
+    estado: 'P',
+    iD_SUCURSAL: null,
+    iD_CUENTA_CREDITO: null,
+    iD_CUENTA_DEBITO: null,
+    iD_FLUJO_APROBACION: 1,
     fecha: new Date(),
     fechA_INICIAL: new Date(),
     fechA_FINAL: new Date(),
-    asiento: null,
+    asientO_APERTURA: null,
     asientO_CIERRE: null,
     detalle: null,
     fechA_TRANSACCION: new Date(),
     numerO_TRANSACCION: null,
-    moneda: '₡',
+    moneda: 'C',
     monto: 0,
     utilizado: 0,
     restante: 0,
@@ -69,19 +69,24 @@ export class RegistroAnticiposPage {
     lineas: 0,
     ultimA_FECHA_MODIFICACION: new Date(),
   };
-  Cod_Compania = null;
   formatoFecha = new Date(format(new Date(), 'yyy/MM/dd')).toISOString();
-  montoMaximo = 0;
-  montoTotal = 0;
-  montoRestante = 0;
-  isOpen: boolean = false;
-  textoBuscar = '';
-  companias: any[] = [];
   usuariosAnticipo: UsuarioExactus[] = [];
   multi: any = 'multi';
-  centroCosto: CentrO_COSTO = null;
+
   filtro: filtros = { nombre: 'Nombre', filtro: 'nombre' };
-  sucursales:any[] =[];
+
+  sucursales: any[] = [];
+
+  flujos: any[] = [];
+
+  aprobadores = [];
+  listaUsuarios = [];
+  usuarioAprobador = false;
+  cuentasBancos: any[] = [];
+  cuentasAnticipos: any[] = [];
+  centroCosto = null;
+  currentStepOpen = true;
+  currentStep = 1;
   constructor(
     public modalCtrl: ModalController,
     public alertasService: AlertasService,
@@ -97,10 +102,24 @@ export class RegistroAnticiposPage {
     public companiasService: CompaniasService,
     public cierreContableService: CierreContableService,
     public solicitudesService: SolicitudesService,
-    public sucursalesService:SucursalesService
-  ) {
-    this.cargarUsuarios(this.usuarios);
+    public sucursalesService: SucursalesService,
+    public bancosService: BancosService,
+    public fjujoAprobacionesService: FlujoAnticiposService,
+    public cuentasBancosService: CuentasBancosService,
+    public centroCostosService: UsuarioCentrosCostosService
+  ) {}
+
+  async cargarFlujos() {
+    let flujos: any =
+      await this.fjujoAprobacionesService.syncGetFlujoAprobacionesSucursalesProcesoToPromise(
+        this.adelantoViatico.iD_SUCURSAL,
+        'GA'
+      );
+    this.flujos = flujos.sort(
+      (a, b) => a.niveL_APROBACION - b.niveL_APROBACION
+    );
   }
+  updateSelection($event) {}
   updateValue($event) {
     // this.editing[rowIndex + '-' + cell] = false;
     // this.rows[rowIndex][cell] = event.target.value;
@@ -111,6 +130,53 @@ export class RegistroAnticiposPage {
     }, 1500);
   }
 
+  async cargarBancos() {
+    let cuentasBancos: any =
+      await this.cuentasBancosService.syncGetCuentasBancosToPromise();
+    let sucursal = this.sucursales.find(
+      (s) => s.value == this.adelantoViatico.iD_SUCURSAL
+    );
+    let centroCosto =
+      await this.centroCostosService.syncGetCentrosDeCostoToPromise(
+        'S',
+        this.adelantoViatico.iD_SUCURSAL
+      );
+    if (centroCosto.length > 0) {
+      this.centroCosto = centroCosto[0].centrO_COSTO;
+    }
+    this.cuentasBancos = cuentasBancos
+      .filter(
+        (item) =>
+          (item.iD_TIPO_CUENTA === 'B' &&
+            item.iD_SUCURSAL == this.adelantoViatico.iD_SUCURSAL &&
+            item.iD_MONEDA == this.adelantoViatico.moneda) ||
+          (item.iD_TIPO_CUENTA === 'B' &&
+            sucursal.code == '000' &&
+            item.iD_MONEDA == this.adelantoViatico.moneda)
+      ) // Filter first to keep only valid items
+      .map((item) => ({
+        value: item.id,
+        label: item.nombrE_CUENTA,
+        account: item.numerO_CUENTA,
+      }));
+
+    this.cuentasAnticipos = cuentasBancos
+      .filter(
+        (item) =>
+          (item.iD_TIPO_CUENTA === 'A' &&
+            item.iD_SUCURSAL == this.adelantoViatico.iD_SUCURSAL &&
+            item.iD_MONEDA == this.adelantoViatico.moneda) ||
+          (item.iD_TIPO_CUENTA === 'A' &&
+            sucursal.code == '000' &&
+            item.iD_MONEDA == this.adelantoViatico.moneda)
+      ) // Filter first to keep only valid items
+      .map((item) => ({
+        value: item.id,
+        label: item.nombrE_CUENTA,
+        account: item.numerO_CUENTA,
+      }));
+  }
+
   actualizarTotales() {
     this.adelantoViatico.monto = 0;
     this.usuarios.forEach((u) => {
@@ -118,59 +184,19 @@ export class RegistroAnticiposPage {
     });
   }
 
-  updateFilter(event) {
-    const val = event.target.value.toLowerCase();
-
-    // filter our data
-    const temp = this.temp.filter(function (d) {
-      //d.nombre, d.descripcion, etc..
-      return d.nombre.toLowerCase().indexOf(val) !== -1 || !val;
-    });
-
-    // update the rows
-    this.rows = temp;
-    // Whenever the filter changes, always go back to the first page
-    this.table.offset = 0;
-  }
   ionViewWillEnter() {
-    this.companiasService.syncGetCompaniasToPromise().then((companias) => {
-      companias.forEach((cliente, index) => {
-        let compania = {
-          id: cliente.nombre,
-          valor: cliente.nombre,
-        };
-        this.companias.push(compania);
-        if (index == companias.length - 1) {
-          this.cargarDatos();
-
-          if (this.adelantoViaticosService.solicitudes.length > 0) {
-            this.adelantoViatico.coD_COMPANIA =
-              this.adelantoViaticosService.solicitudes[0].cia;
-            this.cargarUsuarios(this.adelantoViaticosService.solicitudes);
-          }
-        }
-      });
-    });
-  }
-  async compania(form: NgForm) {
-    // this.adelantoViatico.coD_COMPANIA = $event.detail.value;
-    this.Cod_Compania = form.value.coD_COMPANIA;
-
-    return;
-    this.centros = [];
-    this.centros = await this.companiasService.syncGetCentroCostosToPromise(
-      form.value.coD_COMPANIA
+    this.cargarDatos();
+    console.log(
+      'this.adelantoViaticosService.solicitudes',
+      this.adelantoViaticosService.solicitudes
     );
-    this.centros.forEach((cliente, index) => {
-      let centro = {
-        id: cliente.centrO_COSTO1,
-        valor: cliente.descripcion,
-      };
-      this.data.push(centro);
-      if (index == this.centros.length - 1) {
-      }
-    });
+    if (this.adelantoViaticosService.solicitudes.length > 0) {
+      this.adelantoViatico.iD_SUCURSAL =
+        this.adelantoViaticosService.solicitudes[0].cia;
+      this.cargarUsuarios(this.adelantoViaticosService.solicitudes);
+    }
   }
+
   obtenerFechaCorte() {
     let currentDate = this.adelantoViatico.fechA_INICIAL;
     let date = currentDate.getDay();
@@ -186,7 +212,7 @@ export class RegistroAnticiposPage {
       component: ListaUsuariosPage,
       cssClass: 'ui-modal',
       componentProps: {
-        Cod_Compania: this.Cod_Compania,
+        sucursal: this.adelantoViatico.iD_SUCURSAL,
       },
     });
 
@@ -199,16 +225,23 @@ export class RegistroAnticiposPage {
 
   async cargarUsuarios(usuarios: any[]) {
     let usuariosDB = await this.usuariosService.syncGetUsuariosToPromise();
+    this.listaUsuarios = usuariosDB;
     this.rows = [];
-
+    console.log('usuariosDB', usuariosDB);
     usuarios.forEach((usuario, index) => {
-      let i = this.usuarios.findIndex((e) => e.usuario == usuario.usuario);
+      let i = this.usuarios.findIndex(
+        (e) => e.usuario == usuario.usuario || e.id == usuario.iD_USUARIO
+      );
       if (i < 0) {
         usuario.monto = usuario.monto ? usuario.monto : 0;
-        let ui = usuariosDB.findIndex((e) => e.usuario == usuario.usuario);
+        let ui = usuariosDB.findIndex(
+          (e) => e.usuario == usuario.usuario || e.id == usuario.iD_USUARIO
+        );
         if (ui >= 0) {
+          console.log('usuario', usuario, usuariosDB[ui]);
           usuario.nombre =
             usuariosDB[ui].nombre + ' ' + usuariosDB[ui].apellido;
+          usuario.usuario = usuariosDB[ui].usuario;
           this.usuarios.push(usuario);
         }
       }
@@ -257,22 +290,25 @@ export class RegistroAnticiposPage {
   }
   borrarDatos() {
     this.formatoFecha = new Date(format(new Date(), 'yyy/MM/dd')).toISOString();
-    this.montoMaximo = 0;
+
     this.adelantoViatico = {
       id: null,
       cREADO_POR: null,
       mODIFICADO_POR: null,
-      estatus: 'P',
-      coD_COMPANIA:'ISLENA',
+      estado: 'P',
+      iD_SUCURSAL: null,
+      iD_CUENTA_CREDITO: null,
+      iD_CUENTA_DEBITO: null,
+      iD_FLUJO_APROBACION: 1,
       fecha: new Date(),
       fechA_INICIAL: new Date(),
       fechA_FINAL: new Date(),
-      asiento: null,
+      asientO_APERTURA: null,
       asientO_CIERRE: null,
       detalle: null,
       fechA_TRANSACCION: new Date(),
       numerO_TRANSACCION: null,
-      moneda: '₡',
+      moneda: 'C',
       monto: 0,
       utilizado: 0,
       restante: 0,
@@ -282,15 +318,48 @@ export class RegistroAnticiposPage {
       ultimA_FECHA_MODIFICACION: new Date(),
     };
     this.usuarios = [];
-    this.adelantoViatico.coD_COMPANIA = null;
+    this.adelantoViatico.iD_SUCURSAL = null;
     this.adelantoViaticosService.solicitudes = [];
     this.cargarDatos();
   }
-  async cargarSucursales(){
+  async cargarSucursales() {
     let sucursales = await this.sucursalesService.syncGetSucursalesToPromise();
-    this.sucursales = sucursales;
-    console.log('sucursales',sucursales)
-      }
+    let idSucursal = this.usuariosService.usuario.iD_SUCURSAL;
+    this.adelantoViatico.iD_SUCURSAL = idSucursal;
+
+    if (idSucursal == 1) {
+      this.sucursales = sucursales.map((item) => ({
+        value: item.id,
+        label: item.nombrE_SUCURSAL,
+        code: item.codigO_SUCURSAL,
+      }));
+    } else {
+      this.sucursales = sucursales
+        .filter((s) => s.id == idSucursal)
+        .map((item) => ({
+          value: item.id,
+          label: item.nombrE_SUCURSAL,
+          code: item.codigO_SUCURSAL,
+        }));
+    }
+    this.cargarUsuarios(this.usuarios);
+    this.cargarFlujos();
+    this.cargarBancos();
+  }
+
+  updateSucursal($event) {
+    this.adelantoViatico.iD_SUCURSAL = $event.value;
+    this.cargarBancos();
+    this.cargarFlujos();
+  }
+
+  updateCuentaBanco($event) {
+    this.adelantoViatico.iD_CUENTA_CREDITO = $event.value;
+  }
+  updateCuentaAnticipo($event) {
+    this.adelantoViatico.iD_CUENTA_DEBITO = $event.value;
+  }
+
   async fecha(identificador: string) {
     let nuevaFecha = null;
     switch (identificador) {
@@ -358,21 +427,7 @@ export class RegistroAnticiposPage {
       this.adelantoViatico.monto += Number(usuario.monto);
     });
   }
-  randomID() {
-    //define a variable consisting alphabets in small and capital letter
-    var characters = 'ABCDEFGHIJKLMNOPQRSTUVWXTZabcdefghiklmnopqrstuvwxyz';
-    var lenString = 10;
-    var randomstring = '';
 
-    //loop to select a new character in each iteration
-    for (var i = 0; i < lenString; i++) {
-      var rnum = Math.floor(Math.random() * characters.length);
-      randomstring += characters.substring(rnum, rnum + 1);
-      if (i == lenString - 1) {
-        return randomstring;
-      }
-    }
-  }
   incrementString(paquete: string, str: string): string {
     let prefix = paquete; // get the first two letters
 
@@ -399,221 +454,318 @@ export class RegistroAnticiposPage {
   }
 
   async generarPost() {
-    if (this.rows.length == 0)
-      return this.alertasService.message(
-        'Control de Viáticos',
-        'Debes de agregar al menos un usuario'
-      );
-    if (this.adelantoViatico.monto == 0 || !this.adelantoViatico.monto)
-      return this.alertasService.message(
-        'Control de Viáticos',
-        'Debes de agregar un monto'
-      );
-    let consecutivoNum = 0;
-    // let usuario = await this.usuariosService.syncGetUsuariosExactusID();
-    let centroCosto = '00-00-00';
-    // let data = form.value;
-    // this.adelantoViatico.detalle = data.detalle;
-    // this.adelantoViatico.numerO_TRANSACCION = data.numerO_TRANSACCION;
-    // this.adelantoViatico.coD_COMPANIA = data.coD_COMPANIA;
-    if (!this.adelantoViatico.detalle)
-      return this.alertasService.message(
-        'Control de Viáticos',
-        'Debes de agregar una justificacion'
+    const {
+      monto,
+      detalle,
+      iD_SUCURSAL,
+      fechA_INICIAL,
+      fechA_FINAL,
+      numerO_TRANSACCION,
+    } = this.adelantoViatico;
+
+    // Validation checks
+    const validationErrors = [
+      {
+        condition: this.flujos.length == 0,
+        message: 'Se debe de crear un flujo de proceso antes de continuar!',
+      },
+      {
+        condition: !this.adelantoViatico.iD_CUENTA_CREDITO,
+        message: 'La cuenta banco es requerida para continuar!.',
+      },
+      {
+        condition: !this.adelantoViatico.iD_CUENTA_DEBITO,
+        message: 'La cuenta adelanto es requerida para continuar!.',
+      },
+
+      {
+        condition: !this.centroCosto,
+        message: 'El centro de costo es requerido!',
+      },
+      { condition: !detalle, message: 'Debes de agregar una justificacion' },
+      {
+        condition: !fechA_INICIAL,
+        message: 'Debes de seleccionar una fecha inicial',
+      },
+      {
+        condition: !fechA_FINAL,
+        message: 'Debes de seleccionar una fecha final',
+      },
+      {
+        condition: !numerO_TRANSACCION,
+        message: 'El número de transacción es obligatorio!..',
+      },
+      {
+        condition: this.rows.length === 0,
+        message: 'Debes de agregar al menos un usuario',
+      },
+      { condition: monto == 0 || !monto, message: 'Debes de agregar un monto' },
+    ];
+
+    for (const error of validationErrors) {
+      if (error.condition) {
+        return this.showAlert('Control de Viáticos', error.message);
+      }
+    }
+
+    try {
+      // Start the process
+      this.alertasService.presentaLoading('Guardando Datos...');
+
+      // Generate asiento number
+      const paquete = 'CB';
+      const consecutivo =
+        await this.adelantoViaticosService.syncGetUltimoConsecutivo(
+          iD_SUCURSAL,
+          paquete
+        );
+      const numAsiento = this.incrementString(
+        paquete,
+        consecutivo ? consecutivo.asiento : null
       );
 
-    // if(!data.coD_COMPANIA) return this.alertasService.message('Control de Viáticos','Debes de seleccionar una compañia');
-    if (!this.adelantoViatico.fechA_INICIAL)
-      return this.alertasService.message(
+      // Prepare data for saving
+      this.prepareDataForSaving(numAsiento);
+
+      // Update all requests
+      await this.updateSolicitudes(numAsiento);
+
+      // Post the adelanto
+      let anticipo: any = await this.createAdelantoViatico();
+
+      this.completarPost(anticipo.id, paquete, numAsiento);
+    } catch (error) {
+      this.alertasService.loadingDissmiss();
+      this.alertasService.message(
         'Control de Viáticos',
-        'Debes de seleccionar una fecha inicial'
+        'Lo sentimos algo salio mal...'
       );
-    if (!this.adelantoViatico.fechA_FINAL)
-      return this.alertasService.message(
-        'Control de Viáticos',
-        'Debes de seleccionar una fecha final'
-      );
-    //if(!data.numerO_TRANSACCION) return this.alertasService.message('Control de Viáticos','Debes de agregar un numero de transaccion');
+    }
+  }
 
-    let paquete = 'CB';
-    let consecutivo =
-      await this.adelantoViaticosService.syncGetUltimoConsecutivo(
-        this.adelantoViatico.coD_COMPANIA,
-        paquete
-      );
-    let numAsiento = this.incrementString(
-      paquete,
-      consecutivo ? consecutivo.asiento : null
-    );
-    let tipO_ASIENTO = 'CB';
-    let contabilidad = 'C';
-    let origen = 'CB';
-    let clasE_ASIENTO = 'C';
+  // Helper to show an alert
+  private showAlert(title: string, message: string) {
+    this.alertasService.message(title, message);
+  }
 
-    if (
-      !this.adelantoViatico.detalle ||
-      !this.adelantoViatico.coD_COMPANIA ||
-      !this.adelantoViatico.numerO_TRANSACCION
-    )
-      return this.alertasService.message(
-        'Control de Viáticos',
-        'Todos los campos son obligatorios!..'
-      );
-
-    let usuariosSinMontoAsignado = 0;
-
+  // Prepares adelantoViatico data for saving
+  private prepareDataForSaving(numAsiento: string) {
     this.adelantoViatico.cREADO_POR = this.usuariosService.usuario.id;
     this.adelantoViatico.mODIFICADO_POR = this.usuariosService.usuario.id;
     this.adelantoViatico.lineas = this.usuarios.length;
     this.adelantoViatico.restante = this.adelantoViatico.monto;
-    this.adelantoViaticosService.solicitudesActualizar.forEach((solicitud) => {
-      solicitud.estatus = 'F';
-      solicitud.asiento = numAsiento;
-      this.solicitudesService.syncPutSolicitudToPromise(solicitud);
-    });
-    this.alertasService.presentaLoading('Guardando Datos...');
-
-    this.adelantoViatico.asiento = numAsiento;
-    this.adelantoViaticosService
-      .syncPostAdelantoViaticosToPromise(this.adelantoViatico)
-      .then(
-        async (resp: adelantoViaticos) => {
-          let movDir: ONE_MOVDIR = {
-            id: this.adelantoViatico.numerO_TRANSACCION,
-            tipO_GASTO: 'N/D',
-            tipo: 'N/D',
-            suB_TIPO: 'N/D',
-            fecha: this.adelantoViatico.fechA_TRANSACCION,
-            monto: this.adelantoViatico.monto,
-            tipO_ASIENTO: 'CB',
-            paquete: 'CB',
-            concepto: `Pago de
-    viáticos +
-    ${format(this.adelantoViatico.fechA_INICIAL, 'MM/dd/yyyy')} +
-    ${format(this.adelantoViatico.fechA_FINAL, 'MM/dd/yyyy')}`,
-            nuM_ASIENTO: this.adelantoViatico.asiento,
-          };
-
-          await this.procesoContableService.syncPostMovDirToPromise(movDir);
-
-          let asientoDiario: ONE_Asiento_Diario =
-            await this.cierreContableService.generarAsiento(
-              this.adelantoViatico.coD_COMPANIA,
-              numAsiento,
-              null,
-              paquete,
-              tipO_ASIENTO,
-              contabilidad,
-              origen,
-              clasE_ASIENTO,
-              true,
-              this.adelantoViatico.moneda,
-              this.adelantoViatico.monto,
-              true,
-              false,
-              `Anticipos  viáticos ${format(
-                this.adelantoViatico.fechA_INICIAL,
-                'MM/dd/yyyy'
-              )}  / ${format(this.adelantoViatico.fechA_FINAL, 'MM/dd/yyyy')}`
-            );
-
-          await this.procesoContableService.syncPostAsientoDiarioToPromise(
-            asientoDiario
-          );
-
-          this.usuarios.forEach(async (usuario, index) => {
-            consecutivoNum++;
-            if (usuario.monto == 0) {
-              usuariosSinMontoAsignado += 1;
-            }
-            // paquete:string,tipO_ASIENTO:string,contabilidad:string,origen:string,clasE_ASIENTO:string
-
-            let banco: ONE_Diario =
-              await this.cierreContableService.generarDiario(
-                'CB',
-                this.adelantoViatico.coD_COMPANIA,
-                numAsiento,
-                consecutivoNum,
-                centroCosto,
-                `Usuario : ${usuario.nombre}  - Cedula ${usuario.usuario} - Bancos Viaticos - Agosto. 2023-08-15 / 2023-08-20`,
-                true,
-                this.adelantoViatico.moneda,
-                usuario.monto,
-                true,
-                false
-              );
-            consecutivoNum++;
-            let anticipo: ONE_Diario =
-              await this.cierreContableService.generarDiario(
-                'CB',
-                this.adelantoViatico.coD_COMPANIA,
-                numAsiento,
-                consecutivoNum,
-                centroCosto,
-                `Usuario : ${usuario.nombre}- Cedula ${usuario.usuario} - Anticipo Viaticos - Agosto. 2023-08-15 / 2023-08-20`,
-                false,
-                this.adelantoViatico.moneda,
-                usuario.monto,
-                false,
-                true
-              );
-
-            await this.procesoContableService.syncPostDiarioToPromise([
-              banco,
-              anticipo,
-            ]);
-
-            const linea: LineaAnticipo = {
-              id: null,
-              iD_ANTICIPO: resp.id,
-              correO_ENVIADO: 0,
-              estatus: 'P',
-              usuario: usuario.usuario,
-              monto: usuario.monto,
-              utilizado: 0,
-              restante: usuario.monto,
-              excedente: 0,
-            };
-            await this.lineasAnticipoService.syncPostLineaAnticipoToPromise(
-              linea
-            );
-            this.notificarUsuario(
-              usuario.usuario,
-              this.adelantoViatico.numerO_TRANSACCION
-            );
-            if (index == this.usuarios.length - 1) {
-              this.rows = [];
-              this.temp = [];
-              this.alertasService.loadingDissmiss();
-              this.alertasService.message(
-                'Control de Viáticos',
-                'El Anticipo se creo con exito!.'
-              );
-              this.borrarDatos();
-            }
-          });
-
-          //  finaliza aqui
-        },
-        (error) => {
-          this.alertasService.loadingDissmiss();
-          this.alertasService.message(
-            'Control de Viáticos',
-            'Lo sentimos algo salio mal...'
-          );
-        }
-      );
+    this.adelantoViatico.asientO_APERTURA = numAsiento;
   }
 
-  notificarUsuario(usuario: string, referencia) {
+  // Update all solicitudes
+  private async updateSolicitudes(numAsiento: string) {
+    const updatePromises =
+      this.adelantoViaticosService.solicitudesActualizar.map((solicitud) => {
+        solicitud.estado = 'F';
+        solicitud.asiento = numAsiento;
+        return this.solicitudesService.syncPutSolicitudToPromise(solicitud);
+      });
+
+    // Wait for all updates to finish
+    await Promise.all(updatePromises);
+  }
+
+  // Create adelanto viatico
+  private async createAdelantoViatico() {
+    if (this.flujos.length > 1) {
+      this.adelantoViatico.iD_FLUJO_APROBACION =
+        this.flujos[1].niveL_APROBACION;
+    }
+    // Await the response from the service call and return it
+    const resp =
+      await this.adelantoViaticosService.syncPostAdelantoViaticosToPromise(
+        this.adelantoViatico
+      );
+
+    // Return the response to the caller
+    return resp; // This will return the created adelanto viatico object or the service response
+  }
+
+  async postMovDir() {
+    let movDir: ONE_MOVDIR = {
+      id: null,
+      iD_SUCURSAL: this.adelantoViatico.iD_SUCURSAL,
+      tipO_GASTO: 'N/D',
+      tipo: 'N/D',
+      suB_TIPO: 'N/D',
+      fecha: this.adelantoViatico.fechA_TRANSACCION,
+      monto: this.adelantoViatico.monto,
+      tipO_ASIENTO: 'CB',
+      paquete: 'CB',
+      concepto: `Pago de viáticos +
+        ${format(this.adelantoViatico.fechA_INICIAL, 'MM/dd/yyyy')} +
+        ${format(this.adelantoViatico.fechA_FINAL, 'MM/dd/yyyy')}`,
+      nuM_ASIENTO: this.adelantoViatico.asientO_APERTURA,
+    };
+
+    // Make sure the async operation completes before continuing
+    await this.procesoContableService.syncPostMovDirToPromise(movDir);
+  }
+
+  async postAsientoDiario(paquete: string, numAsiento: string) {
+    let origen = 'CB';
+    let clasE_ASIENTO = 'C';
+    let tipO_ASIENTO = 'CB';
+    let contabilidad = 'C';
+
+    // Generate the asiento diario object asynchronously
+    let asientoDiario: ONE_Asiento_Diario =
+      await this.cierreContableService.generarAsiento(
+        this.adelantoViatico.iD_SUCURSAL,
+        numAsiento,
+        null,
+        paquete,
+        tipO_ASIENTO,
+        contabilidad,
+        origen,
+        clasE_ASIENTO,
+        true,
+        this.adelantoViatico.moneda,
+        this.adelantoViatico.monto,
+        true,
+        false,
+        `Anticipos  viáticos ${format(
+          this.adelantoViatico.fechA_INICIAL,
+          'MM/dd/yyyy'
+        )}  / ${format(this.adelantoViatico.fechA_FINAL, 'MM/dd/yyyy')}`
+      );
+
+    // Post the generated asiento diario object asynchronously
+    await this.procesoContableService.syncPostAsientoDiarioToPromise(
+      asientoDiario
+    );
+  }
+
+  async postDiario(idAnticipo: number, numAsiento: string) {
+    let cuentaBanco = this.cuentasBancos.find(
+      (c) => c.value == this.adelantoViatico.iD_CUENTA_CREDITO
+    );
+    let cuentaAnticipo = this.cuentasAnticipos.find(
+      (c) => c.value == this.adelantoViatico.iD_CUENTA_DEBITO
+    );
+    let consecutivoNum = 0;
+    let centroCosto = this.centroCosto;
+    let usuariosSinMontoAsignado = 0;
+
+    // Collect all promises in an array
+    const promises = this.usuarios.map(async (usuario, index) => {
+      consecutivoNum++;
+      if (usuario.monto == 0) {
+        usuariosSinMontoAsignado += 1;
+      }
+
+      // Generate the "banco" diario entry
+      let banco: ONE_Diario = await this.cierreContableService.generarDiario(
+        'CB',
+        this.adelantoViatico.iD_SUCURSAL,
+        numAsiento,
+        consecutivoNum,
+        centroCosto,
+        `Usuario: ${usuario.nombre} - Cedula ${usuario.usuario} - Bancos Viaticos - Agosto. 2023-08-15 / 2023-08-20`,
+        true,
+        this.adelantoViatico.moneda,
+        usuario.monto,
+        true,
+        false,
+        cuentaBanco.account
+      );
+
+      consecutivoNum++;
+
+      // Generate the "anticipo" diario entry
+      let diario: ONE_Diario = await this.cierreContableService.generarDiario(
+        'CB',
+        this.adelantoViatico.iD_SUCURSAL,
+        numAsiento,
+        consecutivoNum,
+        centroCosto,
+        `Usuario: ${usuario.nombre}- Cedula ${usuario.usuario} - Anticipo Viaticos - Agosto. 2023-08-15 / 2023-08-20`,
+        false,
+        this.adelantoViatico.moneda,
+        usuario.monto,
+        false,
+        true,
+        cuentaAnticipo.account
+      );
+
+      // Post the diario entries
+      await this.procesoContableService.syncPostDiarioToPromise([
+        banco,
+        diario,
+      ]);
+
+      // Prepare the "linea" entry
+      const linea: LineaAnticipo = {
+        id: null,
+        iD_ANTICIPO: idAnticipo,
+        correO_ENVIADO: 0,
+        estado: 'P',
+        usuario: usuario.usuario,
+        monto: usuario.monto,
+        utilizado: 0,
+        restante: usuario.monto,
+        excedente: 0,
+      };
+
+      // Post the linea anticipo
+      await this.lineasAnticipoService.syncPostLineaAnticipoToPromise(linea);
+
+      // Notify the user
+      this.notificarUsuario(usuario.usuario, numAsiento);
+      return index; // For tracking the last user
+    });
+
+    // Wait for all promises to resolve
+    const results = await Promise.all(promises);
+
+    // After all promises are done, process the last user (for the alert message)
+    const lastUserIndex = results[results.length - 1];
+    if (lastUserIndex === this.usuarios.length - 1) {
+      this.rows = [];
+      this.temp = [];
+      // this.alertasService.loadingDissmiss();
+      //  this.alertasService.message('Control de Viáticos', 'El Anticipo se creó con éxito!');
+    }
+  }
+
+  async completarPost(idAnticipo, paquete, numAsiento) {
+    // Call postMovDir and wait for it to complete
+    await this.postMovDir();
+
+    // Call postAsientoDiario and wait for it to complete
+    await this.postAsientoDiario(paquete, numAsiento);
+
+    // Call postDiario and wait for it to complete
+    await this.postDiario(idAnticipo, numAsiento);
+
+    // After all asynchronous calls complete, perform additional actions
+
+    this.rows = [];
+    this.temp = [];
+    this.router.navigateByUrl('/inicio/detalle-anticipo/' + idAnticipo);
+    this.alertasService.loadingDissmiss();
+    this.alertasService.message(
+      'Control de Viáticos',
+      'El Anticipo se creo con exito!.'
+    );
+    this.borrarDatos();
+  }
+
+  notificarUsuario(idUsuario, referencia) {
+    let usuario = this.usuarios.find((u) => u.usuario == idUsuario);
     let notificacion: Notificaciones = {
       id: 0,
-      remitente: this.usuariosService.usuario.usuario,
-      usuario: usuario,
+      remitente: this.usuariosService.usuario.id,
+      iD_USUARIO: usuario.id,
       canal: 'co',
       tipo: 'RA', // Registro Anticipo
       referencia: referencia,
-      estatus: 'P',
+      estado: 'P',
       fecha: new Date(),
       fechaLimite: new Date(),
       titulo: `Registro Anticipo ${referencia}`,

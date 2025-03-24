@@ -9,7 +9,10 @@
         <select>
           <option>Todas los Usuarios</option>
         </select>
-        <button (click)="tableOptions($event)"  *ngIf="usuariosService.moduloAcceso.r">
+        <button
+          (click)="tableOptions($event)"
+          *ngIf="usuariosService.moduloAcceso.r"
+        >
           <i>
             <img
               src="assets/google_icons/page_info_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
@@ -18,7 +21,10 @@
           </i>
           <ion-label *ngIf="!isSmallScreen"> Filtros </ion-label>
         </button>
-        <button (click)="descargarDatos()" *ngIf="usuariosService.moduloAcceso.r">
+        <button
+          (click)="descargarDatos()"
+          *ngIf="usuariosService.moduloAcceso.r"
+        >
           <i>
             <img
               src="assets/google_icons/download_24dp_FFF_FILL0_wght400_GRAD0_opsz24.svg"
@@ -29,7 +35,11 @@
         </button>
       </div>
       <div class="right">
-        <button class="create-columns" (click)="crearUsuario()"  *ngIf="usuariosService.moduloAcceso.c">
+        <button
+          class="create-columns"
+          (click)="crearUsuario()"
+          *ngIf="usuariosService.moduloAcceso.c"
+        >
           <i>
             <img
               src="assets/google_icons/add_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
@@ -100,9 +110,9 @@
           <td *ngIf="!isSmallScreen">
             <span
               class="status-badge"
-              [ngClass]="{ 'completed': item.estatus,'canceled': !item.estatus}"
+              [ngClass]="{ 'completed': item.estado,'canceled': !item.estado}"
             >
-              {{ item.estatus ? 'Activo' : 'Inactivo' }}
+              {{ item.estado ? 'Activo' : 'Inactivo' }}
             </span>
           </td>
 

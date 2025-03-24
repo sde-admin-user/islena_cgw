@@ -17,6 +17,11 @@ import { NotificacionesService } from 'src/app/services/notificaciones.service';
 import { LineaGasto } from 'src/app/models/gastos';
 import { VisorArchivosPage } from '../visor-archivos/visor-archivos.page';
 import { CentroCostosPage } from '../centro-costos/centro-costos.page';
+import { AdjuntosProcesosService } from 'src/app/services/adjuntos-procesos.service';
+import { environment } from 'src/environments/environment';
+import { CuentasGastosService } from 'src/app/services/cuentas-gastos.service';
+import { cuentasGastos } from '../../models/cuentsaGastos';
+import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
 
 @Component({
   selector: 'app-editar-gasto',
@@ -32,7 +37,7 @@ export class EditarGastoPage {
   motivoRechazo = null;
   isOpen: boolean = false;
   true = true;
-  estatus = [
+  estados = [
     {
       id: 'I',
       valor: 'Pendiente',
@@ -57,6 +62,20 @@ export class EditarGastoPage {
   @Input() tipo: TiposGastos;
   file = null;
   estado = null;
+  adjuntos: any[] = [];
+  companyDomainApi = environment.companyDomainApi;
+  rutaImagesTiposGastos = environment.rutaImagesTiposGastos;
+  tabActual = 'G'; // G / C
+  comentarios: any[] = [];
+  agregarComentario = false;
+ comentario = {
+    id: null,
+    iD_USUARIO: this.usuariosService.usuario.id,
+    iD_REFERENCIA: null,
+    comentario: null,
+    proceso: 'GAL',
+    fecha: new Date(),
+  };
   constructor(
     public modalCtrl: ModalController,
     public changeDetector: ChangeDetectorRef,
@@ -68,24 +87,62 @@ export class EditarGastoPage {
     public alertCtrl: AlertController,
     public notificacionesService: NotificacionesService,
     public cd: ChangeDetectorRef,
-    public gastosAnticiposService: GastosAnticiposService
+    public gastosAnticiposService: GastosAnticiposService,
+    public adjuntosProcesosService: AdjuntosProcesosService,
+    public cuentasGastosService: CuentasGastosService,
+    public comentatiosProcesosService:ComentariosProcesosService
   ) {}
 
-  ionViewWillEnter() {
-    this.estado = this.nuevoGasto.estatus;
-    if (this.nuevoGasto.estatus == 'RA') {
-      this.estatus.splice(0, 1);
+  async cargarAdjuntos() {
+    let adjuntos =
+      await this.adjuntosProcesosService.syncGetAdjuntosByIdProcesoToPromise(
+        this.nuevoGasto.id,
+        'GAL'
+      );
+    console.log('adjuntos', adjuntos);
+    this.adjuntos = adjuntos;
+  }
+
+  async ionViewWillEnter() {
+    this.estado = this.nuevoGasto.estado;
+    if (this.nuevoGasto.estado == 'RA') {
+      this.estados.splice(0, 1);
     }
+    let cuentasGastos: any[] =
+      await this.cuentasGastosService.syncGetCuentasGastosToPromise();
+    this.cuentasGastosService.cuentasGastos = cuentasGastos;
     this.montoAnterior = this.nuevoGasto.monto;
-    let i = this.tiposGastosService.tiposGastos.findIndex(
-      (e) => e.tipo == this.nuevoGasto.iD_TIPO_GASTO
+    console.log('cuentasGastos', cuentasGastos);
+    let i = cuentasGastos.findIndex(
+      (e) => e.cuentA_ID == this.nuevoGasto.iD_CUENTA_GASTO
     );
-    if (i >= 0) this.tipoGasto = this.tiposGastosService.tiposGastos[i];
+    if (i >= 0) this.tipoGasto = cuentasGastos[i];
+    this.cargarAdjuntos();
+    this.cargarComentarios();
     console.log(this.tipoGasto);
     console.log(this.nuevoGasto);
     console.log(this.tipoGasto, 'this.tipoGasto');
     console.log(this.nuevoGasto, 'this.nuevoGasto');
     this.cd.detectChanges();
+  }
+  async cargarComentarios() {
+    this.agregarComentario = false;
+    this.comentario = {
+      id: null,
+      iD_USUARIO: this.usuariosService.usuario.id,
+      iD_REFERENCIA: this.nuevoGasto.id,
+      comentario: null,
+      proceso: 'GAL',
+      fecha: new Date(),
+    };
+
+    let comentarios =
+      await this.comentatiosProcesosService.syncGetComentariosProcesoByIdToPromise(
+        this.nuevoGasto.id,
+        'GAL'
+      );
+    this.comentarios = comentarios;
+    console.log('comentarios', comentarios);
   }
   async ActualizarCentroCosto() {
     console.log(this.nuevoGasto, 'gastooo');
@@ -142,28 +199,28 @@ export class EditarGastoPage {
 
   estadoGasto(ngForm: NgForm) {
     console.log(ngForm, 'formulario');
-    if (ngForm.value.estatus == 'R') this.notificacion(ngForm);
+    if (ngForm.value.estado == 'R') this.notificacion(ngForm);
   }
 
   actualizarGasto() {
-    this.nuevoGasto.estatus = this.estado;
+    this.nuevoGasto.estado = this.estado;
     this.alertasService.presentaLoading('Guardando cambios...');
-    // this.nuevoGasto.estatus = ngForm.value.estatus;
+    // this.nuevoGasto.estado = ngForm.value.estado;
     // console.log(ngForm.value, 'valor')
-    console.log(this.nuevoGasto.estatus, 'this.nuevoGasto.estatus');
-    // this.nuevoGasto.estatus
+    console.log(this.nuevoGasto.estado, 'this.nuevoGasto.estado');
+    // this.nuevoGasto.estado
     this.gastosConAnticipoService.syncPutGastoConAnticipo(this.nuevoGasto).then(
       async (resp) => {
         this.alertasService.loadingDissmiss();
 
-        if (this.nuevoGasto.estatus == 'R') {
+        if (this.nuevoGasto.estado == 'R') {
           this.notificarUsuario();
-          this.linea.estatus = 'R';
+          this.linea.estado = 'R';
         } else if (
-          this.nuevoGasto.estatus == 'RA' ||
-          this.nuevoGasto.estatus == 'P'
+          this.nuevoGasto.estado == 'RA' ||
+          this.nuevoGasto.estado == 'P'
         ) {
-          this.linea.estatus = this.nuevoGasto.estatus;
+          this.linea.estado = this.nuevoGasto.estado;
         }
         await this.gastosAnticiposService.syncPuLineatGastoToPromise(
           this.linea
@@ -222,8 +279,8 @@ export class EditarGastoPage {
     console.log('data', this.motivoRechazo);
     if (!this.motivoRechazo) {
       console.log('data2', data);
-      ngForm.value.estatus = 'P';
-      this.nuevoGasto.estatus = 'P';
+      ngForm.value.estado = 'P';
+      this.nuevoGasto.estado = 'P';
       this.cd.detectChanges();
     }
   }
@@ -231,12 +288,12 @@ export class EditarGastoPage {
   notificarUsuario() {
     let notificacion: Notificaciones = {
       id: 0,
-      remitente: this.usuariosService.usuario.usuario,
-      usuario: this.nuevoGasto.usuario,
+      remitente: this.usuariosService.usuario.id,
+      iD_USUARIO: this.nuevoGasto.iD_USUARIO,
       canal: 'co',
       tipo: 'RA', // Registro Anticipo
       referencia: String(this.nuevoGasto.id),
-      estatus: 'P',
+      estado: 'P',
       fecha: new Date(),
       fechaLimite: new Date(),
       titulo: `Se ha rechazado  el gasto # ${this.nuevoGasto.id}`,
@@ -271,4 +328,59 @@ export class EditarGastoPage {
       }
     }
   }
+
+  downloadFile(fileName: string): void {
+    let url =
+      environment.companyDomainApi +
+      '/ver/archivo/' +
+      'CGW/Adjuntos/' +
+      fileName;
+    // Use the fetch API to get the file from the URL
+    fetch(url)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.blob(); // Convert the response to a Blob
+      })
+      .then((blob) => {
+        // Create an anchor element to trigger the download
+        const link = document.createElement('a');
+        const objectURL = URL.createObjectURL(blob); // Create a URL for the Blob
+        link.href = objectURL;
+        link.download = fileName; // Set the filename for the download
+        link.click(); // Programmatically click the link to trigger the download
+        URL.revokeObjectURL(objectURL); // Clean up the object URL
+      })
+      .catch((error) => {
+        console.error('There was an error downloading the file:', error);
+      });
+  }
+
+
+  openTab(tab){
+    this.tabActual =  tab;
+  }
+
+  async eliminarComentario(comentario) {
+    await this.comentatiosProcesosService.syncDeleteComentarioProcesoToPromise(
+      comentario.id
+    );
+    this.cargarComentarios();
+  }
+
+  postComentario() {
+    console.log(this.comentario, 'this.comentario');
+    this.comentatiosProcesosService
+      .syncPostComentarioProcesoToPromise(this.comentario)
+      .then(
+        (resp) => {
+          this.cargarComentarios();
+        },
+        (error) => {
+          console.log('error', error);
+        }
+      );
+  }
+
 }

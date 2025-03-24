@@ -22,7 +22,7 @@ export class NotificacionesPage implements OnInit {
   }
 
   DecargarNotificacion(notificacion: Notificaciones) {
-    notificacion.estatus = 'F';
+    notificacion.estado = 'F';
     this.notificacionesService
       .syncPutNotificacionToPromise(notificacion)
       .then((notificacion) => {

@@ -18,11 +18,11 @@ export class LiquidacionSinAnticipoService {
     console.log(URL);
     return URL;
   }
-   
+
   private getLiquidacionSinAnticipo(id) {
     let URL = this.getIRPURL(environment.getLiquidacionSinAnticipo, ``);
     URL = URL + id;
-    console.log(URL, 'url');
+
     const options = {
       headers: {
         'Content-Type': 'application/json',
@@ -35,7 +35,7 @@ export class LiquidacionSinAnticipoService {
   private getLiquidacionSinAnticipos() {
     let URL = this.getIRPURL(environment.getLiquidacionSinAnticipos, ``);
     URL = URL;
-    console.log(URL, 'url');
+
     const options = {
       headers: {
         'Content-Type': 'application/json',

@@ -3,7 +3,7 @@ ion-toolbar{
 }
 .return-btn ion-icon {
   color: #121212;
-  font-size: 22px;
+  font-size: 26px;
 }
 .title-style {
   font-size: 1.2em; /* Adjust the size as needed */
@@ -66,3 +66,11 @@ th, td{
   margin-left: 20px;
 }
 
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+
+}

@@ -3,6 +3,9 @@ export class GastoConAnticipo {
      public  id: number,
      public ID_LINEA_ANTICIPO: number,
      public  iD_TIPO_GASTO: string,
+     public  iD_USUARIO: number,
+     public iD_CUENTA_GASTO:number,
+     public iD_PROVEEDOT:number,
      public  fecha: Date,
      public tarjeta: boolean,
      public  escedente: boolean,
@@ -17,7 +20,7 @@ export class GastoConAnticipo {
      public monto: number,
      public porcentajeiva: number,
      public  montoiva: number,
-     public estatus: string,
+     public estado: string,
      public observaciones: string
     ){}
   }

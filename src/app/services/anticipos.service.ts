@@ -51,10 +51,10 @@ export class AnticiposService {
     return this.http.put(URL, JSON.stringify(anticipo), options);
   }
 
-  private  anticipoCompaniaMonedaEstadoRangoFecha(compania,moneda,estado,valor1,valor2){
+  private  anticipoCompaniaMonedaEstadoRangoFecha(sucursal,moneda,estado,valor1,valor2){
     let URL = this.getIRPURL( environment.anticipoCompaniaMonedaEstadoRangoFecha, `` );
 
-      URL = URL + compania + `&moneda=${moneda}`+ `&estado=${estado}`+ `&valor1=${valor1}`+ `&valor2=${valor2}`
+      URL = URL + sucursal + `&moneda=${moneda}`+ `&estado=${estado}`+ `&valor1=${valor1}`+ `&valor2=${valor2}`
       console.log(URL,'url')
     const options = {
       headers: {
@@ -63,9 +63,9 @@ export class AnticiposService {
           'Access-Control-Allow-Origin': '*'
       }
     };
- 
+
     return this.http.get<Anticipos[]>(URL);
- 
+
   }
 
   syncAnticipoCompaniaMonedaEstadoRangoFechaToPromise(compania,moneda,estado,valor1,valor2){
@@ -112,7 +112,7 @@ export class AnticiposService {
     return this.http.get<anticiposLineasView[]>(URL);
   }
 
-   
+
   getUsuarioGastosAnticipoTipo(usuario: string, anticipo: number, tipo: number) {
     const URL = this.getIRPURL(environment.getGastosConAnticipoTipo, `${anticipo}&tipo=${tipo}`);
     return this.http.get<GastoConAnticipo[]>(URL);
@@ -132,7 +132,7 @@ export class AnticiposService {
 
   }
 
-  syncGetVistaAnticipoLineas(id:string,referencia:string){
+  syncGetVistaAnticipoLineas(id:any,referencia:string){
     return this.getVistaAnticipoLineasAnticipo(id,referencia).toPromise()
   }
   syncGetUsuarioAnticipoBYId(id: any) {

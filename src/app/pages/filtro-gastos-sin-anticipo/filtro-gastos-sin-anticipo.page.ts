@@ -119,7 +119,7 @@ export class FiltroGastosSinAnticipoPage implements OnInit {
     let filtro = {
       compania: data.compania,
       moneda: data.moneda,
-      estatus: data.estatus,
+      estado: data.estado,
       valor1: new Date(format(this.valor1, 'yyy-MM-dd'))
         .toISOString()
         .split('T')[0],

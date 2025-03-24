@@ -2,7 +2,7 @@ export class OneUsuariosModulosMatrizAccesoView {
     constructor(
         public id:string,
         public iD_USUARIO:number,
-        public estatus: boolean,
+        public estado: boolean,
         public aprobador: boolean,
         public c: boolean,
         public r: boolean,

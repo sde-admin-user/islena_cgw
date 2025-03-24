@@ -48,9 +48,9 @@ isSmallScreen: boolean | any;
 
   cuentaGasto = {
     id: null,
-    compania:'ISLENA',
     iD_SUCURSAL:null,
     iD_TIPO_GASTO:'',
+    iD_MONEDA:'C',
     nombrE_CUENTA:'',
     numerO_CUENTA:'',
     descripcion:'',
@@ -79,12 +79,12 @@ limiteGeneral = {
   creadO_POR:'sdeuser',
   editadO_POR:null
 }
-limiteGeneralPorUsuario = {
+limitePorUsuario = {
   id:null,
-  iD_CATEGORIA:'G',// GENERAL G Y INDIVIDUAL I
-  iD_TIPO_LIMITE:'G', // GENERAL G  // MULTIPLE M
-  iD_USUARIO:null,
   iD_CUENTA_GASTO:this.cuentaGasto.id,
+  iD_CATEGORIA:'I',// GENERAL G Y INDIVIDUAL I
+  iD_TIPO_LIMITE:'M', // GENERAL G  // MULTIPLE M
+  iD_USUARIO:null,
   nombrE_LIMITE:null,
   montO_LIMITE:0,
   porcentajE_TOLERANCIA:0,
@@ -93,10 +93,14 @@ limiteGeneralPorUsuario = {
   creadO_POR:'sdeuser',
   editadO_POR:null
 }
-limitesGenerales:any[] = [];
+limites:any[] = [];
 eliminarLimitesGastosGenerales:any[]=[];
 limitesPorUsuario:any[]=[];
 agregarLimiteGeneral = false;
+agregarLimiteUsuario = false;
+usuarios:any[]=[];
+rutaImagesTiposGastos = environment.rutaImagesTiposGastos;
+companyDomainApi = environment.companyDomainApi;
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -119,7 +123,7 @@ agregarLimiteGeneral = false;
   checkScreenSize() {
     this.isSmallScreen = window.innerWidth < 768;
   }
-  agregarLimitesGenerales(){
+  agregarlimites(){
     let limiteGeneral = {
       id:null,
       iD_CATEGORIA:'G',// GENERAL G Y INDIVIDUAL I
@@ -134,19 +138,85 @@ agregarLimiteGeneral = false;
       editadO_POR:null
     }
   }
-  addLimite() {
+  addLimiteGeneral() {
     let limite = {...this.limiteGeneral};
 this.agregarLimiteGeneral = false;
   if(this.limiteGeneral.iD_CUENTA_GASTO){
-    this.limitesGenerales = [];
+    this.limites = [];
 this.postLimite(limite);
   }else {
-    this.limitesGenerales.push(limite);
+    this.limites.push(limite);
+    if(this.limiteGeneral.iD_TIPO_LIMITE == 'M'){
+      this.limiteGeneral = {
+        id:null,
+        iD_CUENTA_GASTO:this.cuentaGasto.id,
+        iD_CATEGORIA:'G',// GENERAL G Y INDIVIDUAL I
+        iD_TIPO_LIMITE:'M', // GENERAL G  // MULTIPLE M
+        iD_USUARIO:null,
+        nombrE_LIMITE:null,
+        montO_LIMITE:0,
+        porcentajE_TOLERANCIA:0,
+        fechA_CREACION:new Date(),
+        fechA_EDICION:null,
+        creadO_POR:'sdeuser',
+        editadO_POR:null
+      }
+        }else {
+          this.limiteGeneral = {
+            id:null,
+            iD_CUENTA_GASTO:this.cuentaGasto.id,
+            iD_CATEGORIA:'G',// GENERAL G Y INDIVIDUAL I
+            iD_TIPO_LIMITE:'G', // GENERAL G  // MULTIPLE M
+            iD_USUARIO:null,
+            nombrE_LIMITE:null,
+            montO_LIMITE:0,
+            porcentajE_TOLERANCIA:0,
+            fechA_CREACION:new Date(),
+            fechA_EDICION:null,
+            creadO_POR:'sdeuser',
+            editadO_POR:null
+          }
+        }
   }
+
 
   }
 
+  addLimitePorUsuario() {
+    let limite = {...this.limitePorUsuario};
+this.agregarLimiteUsuario = false;
+console.log(limite,'limite')
+  if(this.limitePorUsuario.iD_CUENTA_GASTO){
+    this.limites = [];
+this.postLimite(limite);
+  }else {
+    this.limites.push(limite);
+  }
+  this.limitePorUsuario = {
+    id:null,
+    iD_CUENTA_GASTO:this.cuentaGasto.id,
+    iD_CATEGORIA:'I',// GENERAL G Y INDIVIDUAL I
+    iD_TIPO_LIMITE:'M', // GENERAL G  // MULTIPLE M
+    iD_USUARIO:null,
+    nombrE_LIMITE:null,
+    montO_LIMITE:0,
+    porcentajE_TOLERANCIA:0,
+    fechA_CREACION:new Date(),
+    fechA_EDICION:null,
+    creadO_POR:'sdeuser',
+    editadO_POR:null
+  }
+
+  }
+  async cargarUsuarios(){
+    let usuarios = await this.usuariosService.syncGetUsuariosToPromise();
+    this.usuarios =  usuarios.map((item) => ({
+      value:item.id,
+      label:item.nombre
+    }))
+  }
  async  postLimite(limite){
+  console.log('post limite',limite);
    this.limitesCuentasGastosService.syncPostLimiteCuentaGastoToPromise(limite).then( resp =>{
     console.log('limite guardado', resp);
     this.cargarLimites();
@@ -155,7 +225,7 @@ this.postLimite(limite);
 
   removeLimite(index: number) {
 
-    this.borarLimite(this.limitesGenerales[index], index);
+    this.borarLimite(this.limites[index], index);
   }
   resetearDatos(){
     this.limiteGasto = false;
@@ -166,8 +236,8 @@ this.postLimite(limite);
   //  this.limites = [];  // Store multiple limit options
     this.cuentaGasto = {
       id: null,
-      compania:'ISLENA',
       iD_SUCURSAL:null,
+      iD_MONEDA:'C',
       iD_TIPO_GASTO:'',
       nombrE_CUENTA:'',
       numerO_CUENTA:'',
@@ -227,12 +297,12 @@ console.log('tiposGastos',tiposGastos)
           creadO_POR:'sdeuser',
           editadO_POR:null
         }
-        this.limitesGenerales.forEach( (item, index) =>{
+        this.limites.forEach( (item, index) =>{
           if(item.id){
             this.eliminarLimitesGastosGenerales.push(item);
           }
-          if(this.limitesGenerales.length -1 ==  index){
-            this.limitesGenerales = [];
+          if(this.limites.length -1 ==  index){
+            this.limites = [];
             console.log('eliminarLimitesGastosGenerales',this.eliminarLimitesGastosGenerales)
           }
         })
@@ -285,6 +355,7 @@ console.log('tiposGastos',tiposGastos)
         this.data = res;
         this.cargarTiposGastos();
         this.cargarSucursales();
+        this.cargarUsuarios();
       },
       async (error) => {
         await this.alertasService.loadingDissmiss();
@@ -331,9 +402,9 @@ console.log('tiposGastos',tiposGastos)
     this.resetearDatos();
     this.cuentaGasto = {
       id: row.cuentA_ID,
-      compania:row.compania,
       iD_SUCURSAL:row.iD_SUCURSAL,
       iD_TIPO_GASTO:row.gasto,
+      iD_MONEDA:row.iD_MONEDA,
       nombrE_CUENTA:row.nombrE_CUENTA,
       numerO_CUENTA:row.numerO_CUENTA,
       descripcion:row.descripcion,
@@ -344,18 +415,49 @@ console.log('tiposGastos',tiposGastos)
       editadO_POR: row.editadO_POR,
         predeterminado:row.predeterminado,
     }
+    this.limitePorUsuario = {
+      id:null,
+      iD_CUENTA_GASTO:this.cuentaGasto.id,
+      iD_CATEGORIA:'I',// GENERAL G Y INDIVIDUAL I
+      iD_TIPO_LIMITE:'M', // GENERAL G  // MULTIPLE M
+      iD_USUARIO:null,
+      nombrE_LIMITE:null,
+      montO_LIMITE:0,
+      porcentajE_TOLERANCIA:0,
+      fechA_CREACION:new Date(),
+      fechA_EDICION:null,
+      creadO_POR:'sdeuser',
+      editadO_POR:null
+    }
     this.tipoGasto();
 await this.cargarLimites();
 
 
      this.toggleMenu();
   }
-
+async cargarLimitesPorUsuario(){
+  let limitesPorUsuario =  await this.limitesCuentasGastosService.syncGetLimiteCuentasGastosByIdGastoToPromise(this.cuentaGasto.id);
+  this.limitesPorUsuario = limitesPorUsuario;
+  this.limitePorUsuario = {
+    id:null,
+    iD_CUENTA_GASTO:this.cuentaGasto.id,
+    iD_CATEGORIA:'I',// GENERAL G Y INDIVIDUAL I
+    iD_TIPO_LIMITE:'M', // GENERAL G  // MULTIPLE M
+    iD_USUARIO:null,
+    nombrE_LIMITE:null,
+    montO_LIMITE:0,
+    porcentajE_TOLERANCIA:0,
+    fechA_CREACION:new Date(),
+    fechA_EDICION:null,
+    creadO_POR:'sdeuser',
+    editadO_POR:null
+  }
+}
 
  async  cargarLimites(){
-    let limitesGenerales =  await this.limitesCuentasGastosService.syncGetLimiteCuentasGastosByIdGastoToPromise(this.cuentaGasto.id);
-this.limitesGenerales = limitesGenerales;
-if(limitesGenerales.length == 1 && limitesGenerales[0].iD_CATEGORIA == 'G' && limitesGenerales[0].iD_TIPO_LIMITE == 'G'){
+    let limites =  await this.limitesCuentasGastosService.syncGetLimiteCuentasGastosByIdGastoToPromise(this.cuentaGasto.id);
+this.limites = limites;
+if(limites.length == 1 && limites[0].iD_CATEGORIA == 'G' && limites[0].iD_TIPO_LIMITE == 'G'){
   this.limiteGeneral = {
     id:null,
     iD_CUENTA_GASTO:this.cuentaGasto.id,
@@ -386,7 +488,7 @@ if(limitesGenerales.length == 1 && limitesGenerales[0].iD_CATEGORIA == 'G' && li
     editadO_POR:null
   }
 }
-//this.limiteGeneral = this.limitesGenerales[0];
+//this.limiteGeneral = this.limites[0];
   }
   // Delete user element
   borrarElemento(row) {
@@ -431,10 +533,14 @@ if(limitesGenerales.length == 1 && limitesGenerales[0].iD_CATEGORIA == 'G' && li
           text: 'continuar',
           role: 'confirm',
           handler: async () => {
+            if(!limite.id){
+              this.limites.splice(index, 1);
+              return
+            }
             this.alertasService.presentaLoading('Borrando datos..');
             this.limitesCuentasGastosService.syncDeleteLimiteCuentaGastoToPromise(limite.id).then(
              async  (resp) => {
-              this.limitesGenerales.splice(index, 1);
+              this.limites.splice(index, 1);
                 await this.alertasService.loadingDissmiss();
               },
               async (error) => {
@@ -572,7 +678,18 @@ if(limitesGenerales.length == 1 && limitesGenerales[0].iD_CATEGORIA == 'G' && li
       await this.alertasService.presentaLoading('Guardando cambios...');
 
       // Perform the API call
-      const resp = await this.cuentasGastosSErvice.syncPostCuentaGastoToPromise(this.cuentaGasto);
+      const resp:any = await this.cuentasGastosSErvice.syncPostCuentaGastoToPromise(this.cuentaGasto);
+      let id =  resp.id;
+      for(let i =0;  i< this.limites.length; i++){
+if(!this.limites[i].id && id){
+  this.limites[i].iD_CUENTA_GASTO = id;
+  this.limitesCuentasGastosService.syncPostLimiteCuentaGastoToPromise(this.limites[i]).then( resp =>{
+    console.log('limite guardado', resp);
+   })
+
+
+}
+      }
 
       // Hide the loading indicator after the API call
       await this.alertasService.loadingDissmiss();
@@ -591,4 +708,9 @@ if(limitesGenerales.length == 1 && limitesGenerales[0].iD_CATEGORIA == 'G' && li
     }
   }
 
+
+  update($event){
+    let value = $event.value;
+    this.limitePorUsuario.iD_USUARIO = value;
+  }
 }

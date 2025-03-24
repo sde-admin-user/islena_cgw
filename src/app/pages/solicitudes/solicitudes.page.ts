@@ -134,23 +134,25 @@ export class SolicitudesPage implements OnInit {
   async crearAnticipo() {
     let usuariosExportar = [];
     let usuarios = await this.usuariosService.syncGetUsuariosToPromise();
-    let solicitudes = this.data.filter((e) => e.estatus == 'A');
+    console.log('usuarios', usuarios);
+    let solicitudes = this.data.filter((e) => e.estado == 'A');
+    console.log('solicitudes', solicitudes);
     this.adelantoViaticosService.solicitudes = [];
     if (solicitudes.length == 0)
       return this.alertasService.message(
         'Control de Viáticos',
         'Verifique que existan solicitudes aprobadas para esta compania.'
       );
-    solicitudes.forEach((solicitud, index) => {
+    solicitudes.forEach((solicitud: any, index) => {
       let usuarioIndex = usuarios.findIndex(
-        (e) => e.usuario == solicitud.usuario
+        (e) => e.id == solicitud.iD_USUARIO
       );
       if (usuarioIndex >= 0) {
         let usuario = {
-          usuario: solicitud.usuario,
+          iD_USUARIO: solicitud.iD_USUARIO,
           nombre: usuarios[usuarioIndex].nombre,
           clave: usuarios[usuarioIndex].clave,
-          cia: solicitud.coD_COMPANIA,
+          cia: solicitud.iD_SUCURSAL,
           seleccionado: true,
           monto: solicitud.montO_APROBADO,
         };
@@ -238,12 +240,12 @@ export class SolicitudesPage implements OnInit {
       if (i >= 0) {
         let notificacion: Notificaciones = {
           id: 0,
-          remitente: this.usuariosService.usuario.usuario,
-          usuario: aprobador.usuario,
+          remitente: this.usuariosService.usuario.id,
+          iD_USUARIO: aprobador.id,
           canal: 'web',
           tipo: 'N', // Registro Anticipo
           referencia: 'Aprobacion de Anticipos',
-          estatus: 'P',
+          estado: 'P',
           fecha: new Date(),
           fechaLimite: new Date(),
           titulo: `Se require de su aprobacion para la solicitud de anticipos`,
@@ -355,7 +357,7 @@ export class SolicitudesPage implements OnInit {
         .syncSolicitudesCompaniaMonedaEstadoRangoFechaToPromise(
           data.compania,
           data.moneda,
-          data.estatus,
+          data.estado,
           data.valor1,
           data.valor2
         )

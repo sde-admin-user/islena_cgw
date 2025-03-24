@@ -55,10 +55,10 @@ export class ExcedentePage implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.estado = this.excedente.estatus;
+    this.estado = this.excedente.estado;
     console.log(this.excedente, 'sobrante');
-    if (this.excedente.estatus == 'RA') {
-      this.estatus.splice(0, 1);
+    if (this.excedente.estado == 'RA') {
+      this.estado.splice(0, 1);
     }
   }
 
@@ -81,7 +81,7 @@ export class ExcedentePage implements OnInit {
     this.modalCtrl.dismiss();
   }
   actualizarExcedente() {
-    this.excedente.estatus = this.estado;
+    this.excedente.estado = this.estado;
     this.alertasService.presentaLoading('actualizando excedente');
     this.excedentesService.syncPutExcedenteToPromise(this.excedente).then(
       (resp) => {

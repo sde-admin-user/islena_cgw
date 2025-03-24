@@ -7,6 +7,7 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class SucursalesService {
+  sucursales:any[]=[];
   constructor(
 public http: HttpClient
 

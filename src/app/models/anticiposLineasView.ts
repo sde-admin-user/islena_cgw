@@ -13,7 +13,7 @@ export class  anticiposLineasView {
     public utilizado: number,
     public restante: number,
     public excedente :number,
-    public estatus:string
-     
+    public estado:string
+
     ){}
 }

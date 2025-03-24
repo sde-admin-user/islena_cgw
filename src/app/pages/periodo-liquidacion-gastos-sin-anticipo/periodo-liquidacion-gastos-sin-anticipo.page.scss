@@ -1,0 +1,310 @@
+ion-button.save-changes-button {
+  margin-right: 20px;
+}
+.return-btn ion-icon {
+  color: #121212;
+  font-size: 26px;
+}
+button.save-button {
+  font-size: 16px; /* Adjust font size as needed */
+  padding: 12px 20px; /* Adjust padding for size */
+  color: #121212; /* Set text color to white */
+  background-color: #ffc409; /* Warning color (orange) */
+  border-radius: 8px; /* Rounded corners */
+  --border-color: #ff9800; /* Border color for outline */
+  margin-right: 20px;
+}
+.toolbar {
+  padding-bottom: 0.5em;
+}
+ion-list:first-child {
+  border-bottom: 1px solid #e0e0e0;
+}
+.no-data {
+  height: 40px;
+}
+table {
+  width: 100%;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: none;
+}
+
+table {
+  border-collapse: collapse;
+  margin-top: 26px;
+  margin-bottom: 26px;
+}
+th,
+td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+  ion-checkbox {
+    margin-left: 8px;
+    margin-top: 8px;
+  }
+}
+/* Define a class for the last column */
+.last-column {
+  width: 300px;
+}
+/* Adjust the width of the last column in the table */
+table.custom-table td.last-column {
+  width: 300px;
+  max-width: 300px; /* Optional, to ensure a fixed width */
+}
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  ion-label {
+    margin-right: 15px;
+  }
+}
+.tfoot {
+  display: flex;
+  align-items: center;
+}
+.left {
+  margin-right: 20px;
+}
+.right {
+  margin-left: 20px;
+}
+
+//
+
+// table
+.custom-table {
+  margin-top: 1.5rem;
+}
+table {
+  // box-shadow: 0 10px 20px 0 rgba(0,0,0,0.25);
+  border-collapse: collapse;
+  width: 95%;
+  margin: 0 auto;
+}
+.header-th {
+  border-bottom: none;
+}
+.heade-grid {
+  margin-bottom: 15px;
+}
+th {
+  font-weight: 500;
+}
+th,
+td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+  ion-checkbox {
+    margin-left: 8px;
+    margin-top: 8px;
+  }
+}
+.search-box {
+  ion-item {
+    width: 400px;
+    margin-right: 20px;
+  }
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+.last-column {
+  width: 300px;
+}
+table.custom-table td.last-column {
+  width: 300px;
+  max-width: 300px;
+}
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  ion-label {
+    margin-right: 15px;
+  }
+}
+.tfoot {
+  display: flex;
+  align-items: center;
+}
+.left {
+  margin-right: 20px;
+}
+.right {
+  margin-left: 20px;
+}
+.fab-buttons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+.ion-button {
+  height: 35px;
+}
+tfoot {
+  td,
+  tr {
+    border-bottom: 0;
+  }
+}
+
+h3 {
+  font-size: 1.125rem; /* 18px converted to rem for better scaling */
+  font-weight: 600;
+  margin: 0 0 0.5rem 1rem; /* Shorthand margin property */
+  line-height: 1.4; /* Added for better readability */
+  color: #333; /* Added for better contrast */
+}
+
+.header_content {
+  display: flex;
+
+  padding: 0px;
+  height: 100%;
+  .header_content--left {
+    width: 70%;
+    overflow-y: auto;
+    //  padding: 1rem;
+  }
+  .header_content--right {
+    width: 30%;
+    border-left: 1px solid var(--ion-color-light);
+    height: 100%;
+    overflow-y: auto;
+  }
+}
+.accordion-header,
+ion-accordion:not(:last-child) {
+  border-bottom: 1px solid
+    var(
+      --ion-item-border-color,
+      var(
+        --ion-border-color,
+        var(
+          --ion-color-step-150,
+          var(--ion-background-color-step-150, rgba(0, 0, 0, 0.13))
+        )
+      )
+    );
+}
+.text-display {
+  font-size: 16px; /* Adjust size if needed */
+  color: var(--ion-color-dark);
+  padding: 8px;
+  border: 1px solid #ccc;
+  background-color: #f9f9f9; /* Optional background */
+  border-radius: 4px;
+}
+/* Style the label text */
+.header-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ion-color-dark);
+  margin-right: 10px; /* Space between text and icon */
+}
+
+/* Style for the lock icon */
+.lock-icon {
+  font-size: 24px; /* Adjust the icon size */
+  color: var(--ion-color-primary); /* Use your app's primary color */
+  margin-left: 10px; /* Space between label and icon */
+  transition: transform 0.2s ease, color 0.2s ease; /* Add transition for icon effects */
+}
+
+/* Optional: Apply effect on hover */
+.lock-icon:hover {
+  color: var(--ion-color-secondary);
+  transform: scale(1.1); /* Icon will enlarge slightly on hover */
+}
+
+ion-list-header ion-label {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.custom-list {
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-label,
+.data-label {
+  display: inline-block;
+  width: 20%; /* Adjust as needed for equal column width */
+  font-weight: bold;
+  font-size: 14px;
+  text-align: left;
+}
+
+.data-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.data-label {
+  width: 20%; /* Ensure consistent width for columns */
+}
+
+ion-input {
+  width: 120px; /* Adjust width of the input */
+  margin-left: auto;
+}
+
+ion-checkbox {
+  margin-right: 10px;
+}
+
+ion-button {
+  margin-left: 10px;
+}
+
+ion-label {
+  font-size: 14px;
+}
+
+.custom-item {
+  height: auto;
+}
+.center-celement {
+  display: flex;
+  align-items: center;
+}
+.ion-text-start {
+  text-align: left;
+}
+
+.ion-text-end {
+  text-align: right;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 1rem;
+  gap: 10px;
+}
+
+.alert {
+  color: #d9534f; /* Rojo de advertencia */
+  font-weight: bold;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Espacio entre el icono y el texto */
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

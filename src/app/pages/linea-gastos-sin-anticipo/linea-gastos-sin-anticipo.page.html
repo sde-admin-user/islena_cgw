@@ -5,33 +5,44 @@
         <ion-icon name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title
-      >Liquidacion Gastos
-    
-    </ion-title>
+    <ion-title>Liquidación Gastos </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
- 
+  <div class="tabs">
+    <div class="tab active" onclick="openTab(event, 'tab1')">
+      <ion-icon name="list-outline"></ion-icon> Todos los gastos
+  </div>
+  <div class="tab" onclick="openTab(event, 'tab2')">
+      <ion-icon name="card-outline"></ion-icon> Tarjeta
+  </div>
+  <div class="tab" onclick="openTab(event, 'tab3')">
+      <ion-icon name="cash-outline"></ion-icon> Efectivo
+  </div>
+  <div class="tab" onclick="openTab(event, 'tab4')">
+      <ion-icon name="phone-portrait-outline"></ion-icon> SINPE
+  </div>
+
+</div>
   <ion-list>
     <ion-list-header>
       <ion-label>Gastos Registrados</ion-label>
     </ion-list-header>
-    <ion-item *ngFor="let row of rows" (click)="editarElemento(row)" button mode="md">
+    <ion-item
+      *ngFor="let row of rows"
+      (click)="editarElemento(row)"
+      button
+      mode="md"
+    >
       <ion-button fill="clear" slot="start">
         <ion-icon
-          [color]="row.estatus == 'A' ? 'success' : 'warning'"
+          [color]="row.estado == 'A' ? 'success' : 'warning'"
           name="flag"
         ></ion-icon>
       </ion-button>
       <ion-label>{{ row.descripcion }}</ion-label>
-      <ion-label  slot="end">{{ row.monto | colones }}</ion-label>
+      <ion-label slot="end">{{ row.monto | colones }}</ion-label>
     </ion-item>
   </ion-list>
-
-
-
-
-
 </ion-content>

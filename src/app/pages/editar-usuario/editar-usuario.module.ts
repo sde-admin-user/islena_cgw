@@ -9,6 +9,7 @@ import { EditarUsuarioPageRoutingModule } from './editar-usuario-routing.module'
 import { EditarUsuarioPage } from './editar-usuario.page';
 import { ComponentModule } from 'src/app/components/component.module';
 import { PipesModule } from 'src/app/pipes/pipes.module';
+import { Select2Module } from 'ng-select2-component';
 
 @NgModule({
   imports: [
@@ -17,7 +18,8 @@ import { PipesModule } from 'src/app/pipes/pipes.module';
     IonicModule,
     EditarUsuarioPageRoutingModule,
     ComponentModule,
-    PipesModule
+    PipesModule,
+    Select2Module
   ],
   declarations: [EditarUsuarioPage]
 })

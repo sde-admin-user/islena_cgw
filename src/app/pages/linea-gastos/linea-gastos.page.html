@@ -5,101 +5,125 @@
         <ion-icon name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title
-      >Liquidacion Gastos
-    
-    </ion-title>
+    <ion-title>Liquidación Gastos</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <ion-list>
- 
-
-    <ion-item lines="full" mode="md">
-      <ion-label>Monto Dispensado</ion-label>
-      <ion-label slot="end"> {{linea.monto | colones}}</ion-label>
-    </ion-item>
-    <ion-item lines="full" *ngIf="linea.utilizado > 0" mode="md">
-      <ion-label>Monto Utilizado</ion-label>
-      <ion-label slot="end">{{linea.utilizado | colones}}</ion-label>
-    </ion-item>
-    <ion-item lines="full" mode="md">
-      <ion-label>Monto Restante</ion-label>
-      <ion-label slot="end">{{linea.restante | colones}}</ion-label>
-    </ion-item>
-  </ion-list>
- 
-  <ion-list>
-    <ion-list-header>
-      <ion-label>Gastos Registrados</ion-label>
-    </ion-list-header>
-    <ion-item *ngFor="let row of rows" (click)="editarElemento(row)" button mode="md">
-      <ion-button fill="clear" slot="start">
-        <ion-icon
-          [color]="row.estatus == 'A' ? 'success' : 'warning'"
-          name="flag"
-        ></ion-icon>
-      </ion-button>
-      <ion-label>{{ row.descripcion }}</ion-label>
-      <ion-label  slot="end">{{ row.monto | colones }}</ion-label>
-    </ion-item>
-  </ion-list>
-
-
-
-  <ion-list *ngIf="sobrante || excedente">
-    <ion-list-header>
-      <ion-label>Saldos Finales</ion-label>
-    </ion-list-header>
-
-    <ion-item *ngIf="sobrante" (click)="consultarSobrante()" button mode="md">
-      <ion-button fill="clear" slot="start">
-        <ion-icon
-          [color]="sobrante.estatus == 'A' ? 'success' : 'warning'"
-          name="flag"
-        ></ion-icon>
-      </ion-button>
-
-      <ion-label>Solicitud Sobrante</ion-label>
-      <ion-label slot="end">{{linea.restante | colones}}</ion-label>
-    </ion-item>
-    <ion-item *ngIf="excedente" (click)="consultarExcedente()" button mode="md">
-      <ion-button
-        fill="clear"
-        [color]="excedente.estatus == 'A' ? 'success' : 'warning'"
-        slot="start"
+<ion-content class="ion-padding custom-content">
+  <div class="summary-section">
+    <ion-list class="summary-list">
+      <ion-item lines="full" mode="md" class="summary-item">
+        <ion-label>Monto Dispensado</ion-label>
+        <ion-label slot="end" class="amount-label"
+          >{{linea.monto | colones}}</ion-label
+        >
+      </ion-item>
+      <ion-item
+        lines="full"
+        *ngIf="linea.utilizado > 0"
+        mode="md"
+        class="summary-item"
       >
-        <ion-icon
-          [color]="excedente.estatus == 'A' ? 'success' : 'warning'"
-          name="flag"
-        ></ion-icon>
-      </ion-button>
+        <ion-label>Monto Utilizado</ion-label>
+        <ion-label slot="end" class="amount-label"
+          >{{linea.utilizado | colones}}</ion-label
+        >
+      </ion-item>
+      <ion-item lines="full" mode="md" class="summary-item">
+        <ion-label>Monto Restante</ion-label>
+        <ion-label slot="end" class="amount-label"
+          >{{linea.restante | colones}}</ion-label
+        >
+      </ion-item>
+    </ion-list>
+  </div>
 
-      <ion-label>Solicitud Excedente</ion-label>
-      <ion-label slot="end">{{linea.excedente | colones}}</ion-label>
-    </ion-item>
-  </ion-list>
+  <div class="expenses-section">
+    <ion-list class="expenses-list">
+      <ion-list-header class="custom-header">
+        <ion-label>Gastos Registrados</ion-label>
+      </ion-list-header>
+      <ion-item
+        *ngFor="let row of rows"
+        (click)="editarElemento(row)"
+        button
+        mode="md"
+        class="expense-item"
+      >
+        <div class="flag-container" slot="start">
+          <ion-icon
+            [color]="row.estado == 'A' ? 'success' : 'warning'"
+            name="flag"
+            class="flag-icon"
+          ></ion-icon>
+        </div>
+        <ion-label>{{ row.descripcion }}</ion-label>
+        <ion-label slot="end" class="amount-label"
+          >{{ row.monto | colones }}</ion-label
+        >
+      </ion-item>
+    </ion-list>
+  </div>
 
-
-
+  <div class="balances-section" *ngIf="sobrante || excedente">
+    <ion-list class="balances-list">
+      <ion-list-header class="custom-header">
+        <ion-label>Saldos Finales</ion-label>
+      </ion-list-header>
+      <ion-item
+        *ngIf="sobrante"
+        (click)="consultarSobrante()"
+        button
+        mode="md"
+        class="balance-item"
+      >
+        <div class="flag-container" slot="start">
+          <ion-icon
+            [color]="sobrante.estado == 'A' ? 'success' : 'warning'"
+            name="flag"
+            class="flag-icon"
+          ></ion-icon>
+        </div>
+        <ion-label>Solicitud Sobrante</ion-label>
+        <ion-label slot="end" class="amount-label"
+          >{{linea.restante | colones}}</ion-label
+        >
+      </ion-item>
+      <ion-item
+        *ngIf="excedente"
+        (click)="consultarExcedente()"
+        button
+        mode="md"
+        class="balance-item"
+      >
+        <div class="flag-container" slot="start">
+          <ion-icon
+            [color]="excedente.estado == 'A' ? 'success' : 'warning'"
+            name="flag"
+            class="flag-icon"
+          ></ion-icon>
+        </div>
+        <ion-label>Solicitud Excedente</ion-label>
+        <ion-label slot="end" class="amount-label"
+          >{{linea.excedente | colones}}</ion-label
+        >
+      </ion-item>
+    </ion-list>
+  </div>
 </ion-content>
+
 <ion-footer
   class="ion-no-border"
-  *ngIf="sobrante && sobrante.estatus =='A' && linea.estatus !='A' 
-  || linea.restante == 0 && linea.utilizado == linea.monto  &&  sobrante && sobrante.estatus !='A' && !excedente
-   ||  linea.restante == 0 && linea.utilizado == linea.monto  &&  !sobrante && this.linea.estatus !='A' && !excedente
-   || excedente && excedente.estatus =='A' && linea.estatus !='A' 
-   
-   "
+  *ngIf="sobrante && sobrante.estado =='A' && linea.estado !='A' || linea.restante == 0 && linea.utilizado == linea.monto && sobrante && sobrante.estado !='A' && !excedente || linea.restante == 0 && linea.utilizado == linea.monto && !sobrante && this.linea.estado !='A' && !excedente || excedente && excedente.estado =='A' && linea.estado !='A'"
 >
   <ion-toolbar class="ion-no-border">
     <ion-button
       (click)="actualizarLineaAnticipo()"
-       color="dark"
-       mode="ios"
-       class="ion-margin"
-       expand="block"
-    >Completar Linea Anticipo</ion-button>
+      color="dark"
+      mode="ios"
+      class="ion-margin"
+      expand="block"
+      >Completar Linea Anticipo</ion-button
+    >
   </ion-toolbar>
 </ion-footer>

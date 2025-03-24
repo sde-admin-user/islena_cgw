@@ -36,13 +36,13 @@ export class LineaGasto {
       public observaciones: string,
       public adjunto: string,
       public monto: number,
-      public estatus:string
+      public estado:string
     ){}
 
-    
+
   }
 
-  
+
 export class LineaGastoView {
   constructor(
     public id:number,
@@ -54,7 +54,7 @@ export class LineaGastoView {
     public referencia: string,
     public proveedor: string,
     public monto: number,
-    public estatus:string,
+    public estado:string,
     public usuario: string,
     public utilizado:number,
     public restante:number,
@@ -65,5 +65,5 @@ export class LineaGastoView {
     public excedente:number
   ){}
 
-  
+
 }

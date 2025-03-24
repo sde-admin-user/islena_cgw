@@ -7,7 +7,7 @@ import { cuentasGastos } from '../models/cuentsaGastos';
   providedIn: 'root'
 })
 export class CuentasGastosService {
-
+  cuentasGastos:any[] = [];
   constructor(
     public http:HttpClient
   ) { }

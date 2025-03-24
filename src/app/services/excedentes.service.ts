@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { Excedentes } from '../models/excedentes';
- 
+
 @Injectable({
   providedIn: 'root'
 })
@@ -10,12 +10,12 @@ export class ExcedentesService {
 
   constructor(
     public http: HttpClient
-    
+
       ) { }
-    
+
       private getIRPURL( api: string, id: string ){
         let test: string = '';
-    
+
         if ( !environment.prdMode ) {
           test = environment.TestURL;
         }
@@ -23,31 +23,31 @@ export class ExcedentesService {
         console.log(URL);
         return URL;
       }
-    
-     
+
+
       private getExcedenteUsuario(id:string, asiento:string){
         let URL = this.getIRPURL(environment.getUsuarioExcedentes,'');
         URL = URL+id+`&asiento=${asiento}`;
             console.log('URL', URL)
         return this.http.get<Excedentes[]>(URL);
-    
+
       }
       private getExcedentesUsuario(id:string){
         let URL = this.getIRPURL(environment.getUsuarioExcedente,id);
             console.log('URL', URL)
         return this.http.get<Excedentes[]>(URL);
-    
+
       }
-     
+
       private getExcedentesUsuarioRangoFecha(id:string,valor1:string,valor2:string, id_anticipo:string){
         let URL = this.getIRPURL(environment.getUsuarioExcedente,'');
         URL = URL+id + `&valor1=${valor1}`+ `&valor2=${valor2}`+ `&id_anticipo=${id_anticipo}`
             console.log('URL', URL)
         return this.http.get<Excedentes[]>(URL);
-    
+
       }
-    
-    
+
+
       postExcedente( excedente: Excedentes){
         const URL = this.getIRPURL( environment.postExcedente, `` );
         const options = {
@@ -85,14 +85,14 @@ export class ExcedentesService {
             }
         return this.http.delete(URL,options);
       }
- 
+
       syncGetExcedentesUsuarioToPromise(id:string){
         return this.getExcedentesUsuario(id).toPromise();
       }
-      syncGetExcedenteUsuarioToPromise(id:string, referencia:string){
+      syncGetExcedenteUsuarioToPromise(id:any, referencia:string){
         return this.getExcedenteUsuario(id,referencia).toPromise();
       }
-      syncGetExcedentesUsuarioRangoFechaToPromise(id:string,valor1:string,valor2:string, id_anticipo:string){
+      syncGetExcedentesUsuarioRangoFechaToPromise(id:any,valor1:string,valor2:string, id_anticipo:string){
        return this.getExcedentesUsuarioRangoFecha(id,valor1,valor2, id_anticipo).toPromise();
       }
       syncPostExcedenteToPromise( excedente: Excedentes ){

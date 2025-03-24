@@ -9,7 +9,7 @@ import { CrearUsuarioPageRoutingModule } from './crear-usuario-routing.module';
 import { CrearUsuarioPage } from './crear-usuario.page';
 import { ComponentModule } from 'src/app/components/component.module';
 import { PipesModule } from 'src/app/pipes/pipes.module';
- 
+import { Select2Module  } from 'ng-select2-component';
 @NgModule({
   imports: [
     CommonModule,
@@ -18,8 +18,9 @@ import { PipesModule } from 'src/app/pipes/pipes.module';
     CrearUsuarioPageRoutingModule,
     ComponentModule,
     PipesModule,
-   
-    
+    Select2Module
+
+
   ],
   declarations: [CrearUsuarioPage]
 })

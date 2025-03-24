@@ -13,7 +13,7 @@ private http:HttpClient
 
   ) { }
 
-  private getIRPURL( api: string, id: string ){
+  private getIRPURL( api: string, id: any ){
     let test: string = '';
 
     if ( !environment.prdMode ) {
@@ -23,9 +23,14 @@ private http:HttpClient
     console.log(URL);
     return URL;
   }
-  private getUsuarioCentroCosto(id:any){
-    let URL = this.getIRPURL(environment.getUsuarioCentroCosto,'');
-    URL = URL+id
+  private getCentrosDeCosto(tipo:string, id:number){
+    let URL = this.getIRPURL(`get/centros/de/costo?tipo=${tipo}&id=`,id);
+        console.log('URL', URL)
+    return this.http.get<UsuarioCentroCosto[]>(URL);
+
+  }
+  private getCentrosDeCostos(){
+    let URL = this.getIRPURL(`get/centros/de/costos`,'');
         console.log('URL', URL)
     return this.http.get<UsuarioCentroCosto[]>(URL);
 
@@ -69,8 +74,8 @@ private http:HttpClient
         }
     return this.http.delete(URL,options);
   }
-  
- 
+
+
   syncPostUsuarioCentroCostoToPromise(centro:UsuarioCentroCosto){
     return this.postUsuarioCentroCosto(centro).toPromise();
   }
@@ -78,9 +83,14 @@ syncPutUsuarioCentroCostoToPromise(centro:UsuarioCentroCosto){
   return this.putUsuarioCentroCosto(centro).toPromise();
 }
 
-syncGetUsuarioCentroCostoToPromise(referencia:any){
-  return this.getUsuarioCentroCosto(referencia).toPromise();
+syncGetCentrosDeCostoToPromise(tipo:string,id:number){
+  return this.getCentrosDeCosto(tipo,id).toPromise();
 }
+
+syncGetCentrosDeCostosToPromise(){
+  return this.getCentrosDeCostos().toPromise();
+}
+
 
   syncDeleteUsuarioCentroCostoToPromise(id:any){
 

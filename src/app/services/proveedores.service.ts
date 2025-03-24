@@ -6,6 +6,7 @@ import { environment } from '../../environments/environment';
   providedIn: 'root',
 })
 export class ProveedoresService {
+  proveedores: any[]=[];
   constructor(public http: HttpClient) {}
 
   private getAPI(api: string) {
@@ -23,7 +24,14 @@ export class ProveedoresService {
     const URL = this.getAPI('get/proveedores?idGasto=' + idGasto);
     return this.http.get<any[]>(URL);
   }
-
+  private getProveedores() {
+    const URL = this.getAPI('get/proveedores');
+    return this.http.get<any[]>(URL);
+  }
+  private getProveedoresSoftland() {
+    const URL = this.getAPI('get/proveedores/softland');
+    return this.http.get<any[]>(URL);
+  }
   private postProveedor(proveedor: any) {
     const URL = this.getAPI('post/proveedor');
     const options = {
@@ -48,7 +56,7 @@ export class ProveedoresService {
     };
     console.log(URL);
     console.log(proveedor);
-    return this.http.put(URL, sucproveedorursal, options);
+    return this.http.put(URL, proveedor, options);
   }
 
   private deleteProveedorl(id: number) {
@@ -67,6 +75,13 @@ export class ProveedoresService {
   syncGetProveedoresByIdGastoToPromise(idGasto: number) {
     return this.getProveedoresByIdGasto(idGasto).toPromise();
   }
+  syncGetProveedoresToPromise() {
+    return this.getProveedores().toPromise();
+  }
+  syncGetProveedoresSoftlandToPromise() {
+    return this.getProveedoresSoftland().toPromise();
+  }
+
 
   syncPostProveedorToPromise(proveedor: any) {
     return this.postProveedor(proveedor).toPromise();

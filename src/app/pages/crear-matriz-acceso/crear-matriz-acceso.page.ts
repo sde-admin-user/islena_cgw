@@ -19,7 +19,7 @@ export class CrearMatrizAccesoPage {
   acceso: MatrizAcceso = {
     id: null,
     nombre: null,
-    estatus: true,
+    estado: true,
     c: false,
     r: true,
     u: false,

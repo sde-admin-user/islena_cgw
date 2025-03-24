@@ -9,7 +9,10 @@
         <select>
           <option>Todas los Anticipos</option>
         </select>
-        <button (click)="tableOptions($event)"  *ngIf="usuariosService.moduloAcceso.r">
+        <button
+          (click)="tableOptions($event)"
+          *ngIf="usuariosService.moduloAcceso.r"
+        >
           <i>
             <img
               src="assets/google_icons/page_info_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
@@ -18,7 +21,10 @@
           </i>
           <ion-label *ngIf="!isSmallScreen"> Filtros </ion-label>
         </button>
-        <button (click)="descargarDatos()" *ngIf="usuariosService.moduloAcceso.r">
+        <button
+          (click)="descargarDatos()"
+          *ngIf="usuariosService.moduloAcceso.r"
+        >
           <i>
             <img
               src="assets/google_icons/download_24dp_FFF_FILL0_wght400_GRAD0_opsz24.svg"
@@ -29,7 +35,11 @@
         </button>
       </div>
       <div class="right">
-        <button class="create-columns" (click)="adelantoViaticos()"  *ngIf="usuariosService.moduloAcceso.c">
+        <button
+          class="create-columns"
+          (click)="adelantoViaticos()"
+          *ngIf="usuariosService.moduloAcceso.c"
+        >
           <i>
             <img
               src="assets/google_icons/add_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
@@ -89,11 +99,8 @@
           <td>{{item.coD_COMPANIA}}</td>
           <td>
             <div class="column-info">
-
               <div>
-                <div class="column-name">
-                  {{item.detalle}}
-                </div>
+                <div class="column-name">{{item.detalle}}</div>
                 <!-- <div class="column-time">Hoy a las 4:30 PM</div> -->
               </div>
             </div>
@@ -101,19 +108,20 @@
           <td *ngIf="!isSmallScreen">
             <span
               class="status-badge"
-              [ngClass]="{ 'pending':  item.estatus == 'P' ||  item.estatus == 'RA','completed':  item.estatus == 'A' ||  item.estatus == 'F','canceled':  item.estatus == 'R'}"
+              [ngClass]="{ 'pending':  item.estado == 'P' ||  item.estado == 'RA','completed':  item.estado == 'A' ||  item.estado == 'F','canceled':  item.estado == 'R'}"
             >
-            {{item.estatus == 'F' ? 'Finalizado' : item.estatus == 'RA' ? 'Requiere Aprobacion' : item.estatus == 'R'? 'Rechazado' :  item.estatus == 'A'? 'Aprobado' :   'Pendiente' }}
+              {{item.estado == 'F' ? 'Finalizado' : item.estado == 'RA' ?
+              'Requiere Aprobacion' : item.estado == 'R'? 'Rechazado' :
+              item.estado == 'A'? 'Aprobado' : 'Pendiente' }}
             </span>
           </td>
 
           <td>{{ item.fechA_INICIAL | date :'shortDate' }}</td>
-          <td>{{ item.fechA_FINAL  | date :'shortDate' }}</td>
+          <td>{{ item.fechA_FINAL | date :'shortDate' }}</td>
 
-          <td>{{ item.lineas  }}</td>
-          <td>{{ item.moneda  }}</td>
+          <td>{{ item.lineas }}</td>
+          <td>{{ item.moneda }}</td>
           <td>{{ item.monto | colones : 2 : '.' : ',' : item.moneda }}</td>
-
 
           <td>
             <div class="action-btns">

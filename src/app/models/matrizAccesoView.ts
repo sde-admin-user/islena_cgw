@@ -8,7 +8,7 @@ export class MatrizAccesoView {
         public nombrE_DEPARTAMENTO: string,
         public iD_ONE_MATRIZ_ACCESO: string,
         public nombre: string,
-        public estatus: boolean,
+        public estado: boolean,
         public aprobador: boolean,
         public c: boolean,
         public r: boolean,

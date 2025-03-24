@@ -1,5 +1,3 @@
-
-
 <ion-header mode="ios">
   <ion-toolbar mode="md" class="toolbar">
     <ion-button
@@ -8,37 +6,41 @@
       fill="clear"
       slot="start"
     >
-    <ion-icon name="arrow-back-outline"></ion-icon>
+      <ion-icon name="arrow-back-outline"></ion-icon>
     </ion-button>
 
     <ion-title class="title-style">
-      Liquidacion Anticipo # {{adelantosService.adelantoViatico.numerO_TRANSACCION}} | {{ adelantosService.adelantoViatico.coD_COMPANIA}}
+      Liquidacion Anticipo #
+      {{adelantosService.adelantoViatico.numerO_TRANSACCION}} | {{
+      adelantosService.adelantoViatico.coD_COMPANIA}}
     </ion-title>
-
   </ion-toolbar>
 </ion-header>
 
 <ion-header mode="ios">
-  <ion-toolbar  mode="md" style="padding:0 10px;" >
-    <ion-title style="font-weight: 500;">Desgloce Anticipo</ion-title>
- <ion-item slot="end" style="width: 190px;" lines="none">
-  <ion-label style="margin-right: 20px" ><strong>Fuente</strong></ion-label>
-  <ion-select mode="ios" (ionChange)="fuenteChange($event)"   value="CG"  placeholder="">
-    <ion-select-option value="CB">CB</ion-select-option>
-    <ion-select-option value="CG">CG</ion-select-option>
-  </ion-select>
- </ion-item>
- <ion-label slot="end"  style="margin-right: 20px">Todos</ion-label>
- <ion-checkbox slot="end"  (ionChange)="todos($event)" style="margin-right: 40px"></ion-checkbox>
+  <ion-toolbar mode="md" style="padding: 0 10px">
+    <ion-title style="font-weight: 500">Desgloce Contable</ion-title>
+    <ion-item slot="end" style="width: 190px" lines="none">
+      <ion-label style="margin-right: 20px"><strong>Fuente</strong></ion-label>
+      <ion-select
+        mode="ios"
+        (ionChange)="fuenteChange($event)"
+        value="CG"
+        placeholder=""
+      >
+        <ion-select-option value="CB">CB</ion-select-option>
+        <ion-select-option value="CG">CG</ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-label slot="end" style="margin-right: 20px">Todos</ion-label>
+    <ion-checkbox
+      slot="end"
+      (ionChange)="todos($event)"
+      style="margin-right: 40px"
+    ></ion-checkbox>
   </ion-toolbar>
-
 </ion-header>
 <ion-content class="ion-padding">
-
-
-
-
-
   <table class="customers">
     <thead>
       <tr>
@@ -55,76 +57,66 @@
     <tbody>
       <!-- Aquí puedes usar *ngFor para iterar sobre los datos y llenar las filas -->
       <tr *ngFor="let diario of paginatedData">
+        <td>{{diario.centrO_COSTO }}</td>
+        <td>{{diario.cuentA_CONTABLE }}</td>
+        <td>{{diario.fuente }}</td>
+        <td>{{diario.referencia | lowercase }}</td>
         <td>
-          {{diario.centrO_COSTO   }}
-
+          {{ diario.debitO_LOCAL | colones : 2 : '.' : ',' :
+          adelantosService.adelantoViatico.moneda }}
         </td>
         <td>
-
-          {{diario.cuentA_CONTABLE   }}
-
+          {{ diario.creditO_LOCAL | colones : 2 : '.' : ',' :
+          adelantosService.adelantoViatico.moneda }}
         </td>
-        <td>{{diario.fuente   }}</td>
-        <td>{{diario.referencia  | lowercase  }}</td>
-        <td>     {{ diario.debitO_LOCAL   | colones : 2 : '.' : ',' :  adelantosService.adelantoViatico.moneda }} </td>
-        <td>    {{ diario.creditO_LOCAL   | colones : 2 : '.' : ',' :  adelantosService.adelantoViatico.moneda }}</td>
         <!-- Agregar más celdas según sea necesario -->
         <td></td>
       </tr>
     </tbody>
-    <tfoot>
-      <tr>
-        <td colspan="7">
-          <div class="foot">
-            <ion-label>Total {{ data.length }}</ion-label>
-            <div class="tfoot">
-              <!-- Your existing code for pagination goes here -->
-              <ion-button size="small" fill="clear" [disabled]="currentPage === 1" (click)="currentPage = currentPage - 1" class="left">
-                <ion-icon name="chevron-back-outline"></ion-icon>
-              </ion-button>
-              <ion-label>{{ currentPage }} of {{ totalPages }}</ion-label>
-              <ion-button size="small" fill="clear" [disabled]="currentPage === totalPages" (click)="currentPage = currentPage + 1" class="right">
-                <ion-icon name="chevron-forward-outline"></ion-icon>
-              </ion-button>
-            </div>
-          </div>
-        </td>
-      </tr>
-    </tfoot>
+
     <tfoot>
       <tr>
         <td colspan="4"><strong>Total</strong></td>
         <td colspan="1"><strong> Débitos</strong></td>
-        <td colspan="1"> <strong> Créditos</strong></td>
+        <td colspan="1"><strong> Créditos</strong></td>
         <td colspan="1"><strong>Saldos</strong></td>
 
         <!-- Agregar más celdas según sea necesario -->
       </tr>
       <tr>
-        <td colspan="4"><strong></strong></td>
-        <td colspan="1"><strong>{{ totalDebito | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda }}</strong></td>
-        <td colspan="1"> <strong>{{ totalCredito | colones : 2 : '.' : ',' : adelantosService.adelantoViatico.moneda }}</strong></td>
-        <td colspan="1"><strong>{{ 0  | colones : 2 : '.' : ',' :  adelantosService.adelantoViatico.moneda }}</strong></td>
-      </tr>
-    </tfoot>
-    <tfoot *ngIf="adelantosService.adelantoViatico.estatus != 'F'">
-      <tr>
-        <td colspan="4"><strong>   </strong></td>
-        <td colspan="3">
-          <ion-button *ngIf="adelantosService.adelantoViatico.estatus != 'F'" (click)="liquidar()"   expand="block" fill="solid" color="success" shape="round">
-            Liquidar Anticipo
-          </ion-button>
+        <td style="border: none" colspan="4"><strong></strong></td>
+        <td style="border: none" colspan="1">
+          <strong
+            >{{ totalDebito | colones : 2 : '.' : ',' :
+            adelantosService.adelantoViatico.moneda }}</strong
+          >
         </td>
-
-        <!-- Agregar más celdas según sea necesario -->
+        <td style="border: none" colspan="1">
+          <strong
+            >{{ totalCredito | colones : 2 : '.' : ',' :
+            adelantosService.adelantoViatico.moneda }}</strong
+          >
+        </td>
+        <td style="border: none" colspan="1">
+          <strong
+            >{{ 0 | colones : 2 : '.' : ',' :
+            adelantosService.adelantoViatico.moneda }}</strong
+          >
+        </td>
       </tr>
     </tfoot>
   </table>
-
-
-
-
-
-
-
 </ion-content>
+
+<ion-footer mode="ios" *ngIf="adelantosService.adelantoViatico.estado != 'F'">
+  <ion-toolbar mode="md">
+    <div class="buttons">
+      <ion-button fill="solid" mode="ios" color="light" (click)="regresar()">
+        Regresar
+      </ion-button>
+      <ion-button (click)="liquidar()" fill="solid" mode="ios" color="success">
+        Liquidar Anticipo
+      </ion-button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

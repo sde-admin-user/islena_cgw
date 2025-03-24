@@ -8,7 +8,7 @@ import { Departamentos } from '../models/departamentos';
   providedIn: 'root'
 })
 export class DepartamentosService {
-  departamentos:Departamentos[]=[];
+  departamentos:any[]=[];
   constructor(
     private http: HttpClient
   ) { }
@@ -24,6 +24,12 @@ export class DepartamentosService {
   private getDepartamentos(){
     let URL = this.getAPI(environment.getDepartamentos);
     console.log('URL', URL)
+    return this.http.get<Departamentos[]>(URL);
+  }
+  private getDepartamentosSucursal(id: number){
+    let URL = this.getAPI('get/departamentos/sucursal?id=');
+      URL =   URL+id;
+    console.log('URL22', URL)
     return this.http.get<Departamentos[]>(URL);
   }
   private getDepartamentosSofland(compania:string){
@@ -81,6 +87,9 @@ export class DepartamentosService {
   syncGetDepartamentoToPromise(){
    return  this.getDepartamentos().toPromise();
   }
+  syncGetDepartamentosSucursaltoToPromise(id: number){
+    return  this.getDepartamentosSucursal(id).toPromise();
+   }
 
   syncPostDepartamentoToPromise(departamento:Departamentos){
     return this.postDepartamento(departamento).toPromise();

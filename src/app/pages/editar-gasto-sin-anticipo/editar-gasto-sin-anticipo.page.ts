@@ -10,6 +10,8 @@ import { NotificacionesService } from 'src/app/services/notificaciones.service';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 import { VisorArchivosPage } from '../visor-archivos/visor-archivos.page';
 import { CentroCostosPage } from '../centro-costos/centro-costos.page';
+import { UsuariosService } from 'src/app/services/usuarios.service';
+import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
 
 @Component({
   selector: 'app-editar-gasto-sin-anticipo',
@@ -43,13 +45,28 @@ export class EditarGastoSinAnticipoPage implements OnInit {
   isOpen = false;
   true = true;
   estado = null;
+
+  comentario = {
+    id: null,
+    iD_USUARIO: this.usuariosService.usuario.id,
+    iD_REFERENCIA: null,
+    comentario: null,
+    proceso: 'GSAL',
+    fecha: new Date(),
+  };
+  comentarios: any[] = [];
+  agregarComentario = false;
+  adjuntos:any[]=[];
+tabActual = 'G'; // G / C
   constructor(
     public tiposGastosService: TiposGastosService,
     public gastosSinAnticipoService: GastosSinAnticipoService,
     public alertasService: AlertasService,
     public notificacionesService: NotificacionesService,
     public modalCtrl: ModalController,
-    public alertCtrl: AlertController
+    public alertCtrl: AlertController,
+    public usuariosService: UsuariosService,
+    public comentatiosProcesosService:ComentariosProcesosService
   ) {}
 
   async ngOnInit() {
@@ -62,7 +79,8 @@ export class EditarGastoSinAnticipoPage implements OnInit {
     console.log(this.nuevoGasto);
 
     console.log(tiposGastos);
-    this.estado = this.nuevoGasto.estatus;
+    this.estado = this.nuevoGasto.estado;
+    this.cargarComentarios();
     console.log(this.nuevoGasto, 'gastooo');
   }
   estadoGasto(fRegistroGasto) {}
@@ -124,27 +142,27 @@ export class EditarGastoSinAnticipoPage implements OnInit {
   actualizarGasto() {
     this.alertasService.presentaLoading('Guardando cambios...');
 
-    console.log(this.nuevoGasto.estatus, 'this.nuevoGasto.estatus');
-    // this.nuevoGasto.estatus
+    console.log(this.nuevoGasto.estado, 'this.nuevoGasto.estado');
+    // this.nuevoGasto.estado
     this.gastosSinAnticipoService
       .syncPutGastoSinAnticipoToPromise(this.nuevoGasto)
       .then(
         async (resp) => {
           this.alertasService.loadingDissmiss();
 
-          if (this.nuevoGasto.estatus == 'R') {
+          if (this.nuevoGasto.estado == 'R') {
             this.notificarUsuario();
-            this.nuevoGasto.estatus = 'R';
+            this.nuevoGasto.estado = 'R';
           } else if (
-            this.nuevoGasto.estatus == 'RA' ||
-            this.nuevoGasto.estatus == 'P'
+            this.nuevoGasto.estado == 'RA' ||
+            this.nuevoGasto.estado == 'P'
           ) {
-            this.nuevoGasto.estatus = this.nuevoGasto.estatus;
+            this.nuevoGasto.estado = this.nuevoGasto.estado;
           }
           await this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise(
             this.nuevoGasto
           );
-          this.estado = this.nuevoGasto.estatus;
+          this.estado = this.nuevoGasto.estado;
           this.alertasService.message(
             'Control de Viáticos',
             'Gasto Actualizado!..'
@@ -182,12 +200,12 @@ export class EditarGastoSinAnticipoPage implements OnInit {
   notificarUsuario() {
     let notificacion: Notificaciones = {
       id: 0,
-      remitente: this.nuevoGasto.usuario,
-      usuario: this.nuevoGasto.usuario,
+      remitente: this.nuevoGasto.usuario, // this.nuevoGasto.usuario,
+      iD_USUARIO: this.nuevoGasto.iD_USUARIO,
       canal: 'co',
       tipo: 'RA', // Registro Anticipo
       referencia: String(this.nuevoGasto.id),
-      estatus: 'P',
+      estado: 'P',
       fecha: new Date(),
       fechaLimite: new Date(),
       titulo: `Se ha rechazado  el gasto # ${this.nuevoGasto.id}`,
@@ -204,5 +222,50 @@ export class EditarGastoSinAnticipoPage implements OnInit {
 
   regresar() {
     this.modalCtrl.dismiss();
+  }
+
+  async cargarComentarios() {
+    this.agregarComentario = false;
+    this.comentario = {
+      id: null,
+      iD_USUARIO: this.usuariosService.usuario.id,
+      iD_REFERENCIA: this.nuevoGasto.id,
+      comentario: null,
+      proceso: 'GSAL',
+      fecha: new Date(),
+    };
+
+    let comentarios =
+      await this.comentatiosProcesosService.syncGetComentariosProcesoByIdToPromise(
+        this.nuevoGasto.id,
+        'GSAL'
+      );
+    this.comentarios = comentarios;
+    console.log('comentarios', comentarios);
+  }
+  async eliminarComentario(comentario) {
+    await this.comentatiosProcesosService.syncDeleteComentarioProcesoToPromise(
+      comentario.id
+    );
+    this.cargarComentarios();
+  }
+
+  postComentario() {
+    console.log(this.comentario, 'this.comentario');
+    this.comentatiosProcesosService
+      .syncPostComentarioProcesoToPromise(this.comentario)
+      .then(
+        (resp) => {
+          this.cargarComentarios();
+        },
+        (error) => {
+          console.log('error', error);
+        }
+      );
+  }
+
+
+  openTab(tab){
+    this.tabActual =  tab;
   }
 }

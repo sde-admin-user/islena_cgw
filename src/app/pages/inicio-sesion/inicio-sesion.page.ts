@@ -53,7 +53,7 @@ export class InicioSesionPage {
           resp[0].correo === this.correo &&
           resp[0].clave === this.clave
         ) {
-          if (resp[0].estatus === false)
+          if (resp[0].estado === false)
             return this.alertas.message(
               'Control de Viáticos',
               'Lo sentimos usuario inactivo..'

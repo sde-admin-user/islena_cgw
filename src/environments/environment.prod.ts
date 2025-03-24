@@ -43,7 +43,7 @@ export const environment = {
   postLineaAnticipos: 'post/linea/anticipo',
   putLineaAnticipos: 'put/linea/anticipo?id=',
   getLineasAnticipos: 'get/linea/web/anticipo?id=',
-  getLineasAnticipoEstatus: 'get/lineas/anticipo?id=',
+  getLineasAnticipoEstado: 'get/lineas/anticipo?id=',
   // ESTADOS CUENTA
   getEstadosCuenta: 'get/estados/cuenta',
   postEstadosCuenta: 'post/estado/cuenta',
@@ -154,7 +154,7 @@ export const environment = {
   postUsuarioCentroCosto: 'post/usuario/centro/costo',
   putUsuarioCentroCosto: 'put/usuario/centro/costo?id=',
   deleteUsuarioCentroCosto: 'delete/usuario/centro/costo?id=',
-  deleteUsuarioCentroCostoUsuario: 'delete/usuario/centro/costo?usuario=',
+  deleteUsuarioCentroCostoUsuario: 'delete/centro/costo?id=',
   getSolicitudes: 'get/solicitudes',
   putSolicitud: 'put/solicitud?id=',
 
@@ -181,6 +181,8 @@ export const environment = {
   appName: 'Control Viaticos',
   company: 'Distribuidora Isleña',
   postTipoGasto: 'post/tipo/gasto',
+  rutaImagesTiposGastos: 'CGW/Tipos/Gastos/',
+  companyDomainApi: 'https://islena.cr/pruebas/apis/control-viaticos/api',
 };
 
 /*
