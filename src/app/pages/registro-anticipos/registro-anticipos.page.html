@@ -10,6 +10,29 @@
     </ion-button>
 
     <ion-title class="title-style"> Registro Anticipo </ion-title>
+        <ion-button
+    fill="clear"
+    color="dark"
+    expand="block"
+    mode="ios"
+    slot="end"
+    (click)="toggleMenu()"
+  >
+  <ion-icon style="margin-right: 10px;" name="notifications-outline"></ion-icon>
+    Solicitudes
+    <ion-badge style="margin-left: 10px;" color="warning" mode="ios">{{solicitudes.length}}</ion-badge>
+  </ion-button>
+    <select slot="end" slot="end"   class="custom-select" name="tipoMonto" [(ngModel)]="adelantoViatico.tipO_LIQUIDACION">
+  <option value="">Seleccionar</option>
+  <option value="DI">Liquidación Diaria</option>
+  <option value="SM">Liquidación Semanal</option>
+  <option value="QN">Liquidación Quincenal</option>
+  <option value="BS">Liquidación Bisemanal</option>
+  <option value="MS">Liquidación Mensual</option>
+  <option value="BM">Liquidación Bimestral</option>
+  <option value="TM">Liquidación Trimestral</option>
+  <option value="AN">Liquidación Anual</option>
+</select>
 
     <ion-button
       fill="clear"
@@ -22,10 +45,59 @@
       <ion-icon style="margin-right: 10px" name="search"></ion-icon>
       Usuarios
     </ion-button>
+
+
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-menu side="end" menuId="solicitudes-menu" contentId="registro-anticipos-content">
+  <ion-header mode="ios">
+    <ion-toolbar mode="md" style="height: 64px;">
+      <ion-button (click)="toggleMenu()" fill="clear" mode="ios" slot="start">
+        <ion-icon color="dark" name="close-outline"></ion-icon>
+      </ion-button>
+      <ion-title>Solicitudes Aprobadas</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content  >
+
+    <ion-item
+
+      detail="false"
+      *ngFor="let solicitud of solicitudes; let last = last"
+      [lines]="last ? 'none' : 'inset'">
+
+      <div class="unread-indicator-wrapper" slot="start"></div>
+
+      <ion-label>
+        <strong>
+          {{ solicitud.iD_USUARIO | usuarios : 'id' }}
+        </strong>
+        <ion-note color="medium" class="ion-text-wrap">
+          Solicitud de anticipo por {{ solicitud.montO_APROBADO | currency:'CRC':'symbol' }} del {{ solicitud.fechA_INICIO | date:'dd/MM/yyyy' }} al {{ solicitud.fechA_FIN | date:'dd/MM/yyyy' }}
+        </ion-note>
+      </ion-label>
+
+      <ion-checkbox
+      [(ngModel)]="solicitud.seleccionado"
+      ></ion-checkbox>
+    </ion-item>
+    <div class="empty-state-container" *ngIf="solicitudes.length === 0">
+      <ion-icon name="document-text-outline" class="empty-icon"></ion-icon>
+      <div class="empty-title">No hay solicitudes pendientes</div>
+      <div class="empty-message">No se encontraron solicitudes de anticipos para mostrar en este momento.</div>
+    </div>
+  </ion-content>
+  <ion-footer mode="ios" *ngIf="solicitudes.length > 0">
+    <ion-toolbar mode="md">
+<ion-button (click)="agregarSolicitudes()"   expand="block" fill="solid" mode="ios" class="ion-margin">
+  Agregar al anticipo
+</ion-button>
+    </ion-toolbar>
+  </ion-footer>
+</ion-menu>
+
+<ion-content id="registro-anticipos-content">
   <section class="header_content">
     <aside class="header_content--left">
       <ion-item lines="full">
@@ -57,7 +129,7 @@
                   [(ngModel)]="adelantoViatico.moneda"
                 >
                   <option value="C">₡</option>
-                  <option value="D">$</option>
+                  <!-- <option value="D">$</option> -->
                 </select>
               </ion-col>
               <ion-col size="4">
@@ -110,6 +182,7 @@
                   type="text"
                   name="fechA_FINAL"
                   [readonly]="true"
+                      (click)="fecha('fechaFin')"
                   class="input"
                   ngModel="{{adelantoViatico.fechA_FINAL  | date}}"
                 />
@@ -209,7 +282,7 @@
         <ion-label>Lista de Pasos</ion-label>
       </ion-item>
 
-      <ion-grid class="ion-margin" *ngIf="flujos.length == 0">
+      <ion-grid class="ion-margin" *ngIf="flujos.length === 0">
         <ion-row>
           <ion-col size="12">
             <div class="alert">
@@ -229,7 +302,7 @@
 
       <ion-accordion-group [value]="currentStep">
         <ion-accordion
-          (click)="currentStep = flujoStep.id;currentStepOpen = !currentStepOpen"
+          (click)="currentStep = flujoStep.id;currentStepOpen = !currentStepOpen;cargarAprobadores()"
           [value]="i+1"
           *ngFor="let flujoStep of flujos; let i = index"
         >
@@ -239,7 +312,7 @@
             (click)="currentStep = flujoStep.id;currentStepOpen = !currentStepOpen"
             [ngClass]="{'accordion-header': currentStep === flujoStep.id && currentStepOpen}"
           >
-            <ion-label class="header-label">
+          <ion-label class="header-label ion-text-wrap">
               {{flujoStep.niveL_APROBACION}} . {{flujoStep.nombrE_FLUJO}}
             </ion-label>
 
@@ -283,14 +356,12 @@
                   <ion-list-header>
                     <ion-label>Lista de Aprobadores</ion-label>
                   </ion-list-header>
-                  <ion-item lines="full" *ngFor="let usuario of listaUsuarios">
-                    <ion-avatar slot="start">
-                      <img [src]="'assets/user.png'" />
-                    </ion-avatar>
-                    <ion-label
-                      >{{ usuario.nombre }} {{ usuario.apellido }}</ion-label
-                    >
-                  </ion-item>
+               <ion-item [lines]="last ? 'none' : 'full'" *ngFor="let usuario of listaUsuarios; let last = last">
+  <ion-avatar slot="start">
+    <img [src]="'assets/user.png'" />
+  </ion-avatar>
+  <ion-label>{{ usuario.nombre }} {{ usuario.apellido }}</ion-label>
+</ion-item>
                 </ion-col>
               </ion-row>
             </ion-grid>
@@ -307,7 +378,7 @@
         >Total {{ adelantoViatico.monto | colones: 2: '.' : ',' :
         adelantoViatico.moneda }}</ion-title
       >
-      <ion-button mode="ios" fill="solid" color="light"> Cancelar </ion-button>
+      <ion-button     (click)="regresar()" mode="ios" fill="solid" color="light"> Cancelar </ion-button>
       <ion-button
         (click)="generarPost()"
         mode="ios"
@@ -319,3 +390,12 @@
     </div>
   </ion-toolbar>
 </ion-footer>
+<app-alert-message
+  *ngIf="solicitudes.length > 0"
+  [alertType]="'warning'"
+  [top]="10"
+  [i]="1"
+  [absolute]="true"
+  [closeAlerButton]="true"
+  [message]="'Se han detectado solicitudes de anticipos aprobadas. Por favor, proceda a generar un nuevo anticipo.'"
+></app-alert-message>

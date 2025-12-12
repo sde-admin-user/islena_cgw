@@ -14,6 +14,7 @@
       {{periodoLiquidacion.iD_SUCURSAL | sucursales : 'id' }} #
       {{periodoLiquidacion.id}}
     </ion-title>
+
   </ion-toolbar>
 </ion-header>
 
@@ -41,8 +42,40 @@
     ></ion-checkbox>
   </ion-toolbar>
 </ion-header>
+<ion-menu  menuId="cuentas-gastos-menu"  side="end" contentId="liquidacion-sin-anticipo-content">
+  <ion-header mode="ios">
+    <ion-toolbar mode="md">
+      <ion-title>Lista de Cuentas</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-content class="ion-padding">
+    <ion-list>
+      <ion-radio-group
+      name="cuentaS"
+      (ionChange)="editarCuentaContable($event)"
+      [value]="cuentaSeleccionada"
+    >
+      <ion-list-header>
+        <ion-label>Selecciona una cuenta contable</ion-label>
+      </ion-list-header>
 
-<ion-content class="ion-padding">
+      <ion-item *ngFor="let cuentaGasto of cuentasGastos">
+        <ion-label>
+          <div>{{ cuentaGasto.nombrE_CUENTA }}</div>
+          <div style="font-size: 0.9em; color: gray;">
+            {{ cuentaGasto.numerO_CUENTA }}
+          </div>
+        </ion-label>
+        <ion-radio slot="end" [value]="cuentaGasto.numerO_CUENTA"></ion-radio>
+      </ion-item>
+    </ion-radio-group>
+
+    </ion-list>
+
+
+  </ion-content>
+</ion-menu>
+<ion-content class="ion-padding" id="liquidacion-sin-anticipo-content">
   <table class="customers">
     <thead>
       <tr>
@@ -60,7 +93,7 @@
       <!-- Aquí puedes usar *ngFor para iterar sobre los datos y llenar las filas -->
       <tr *ngFor="let diario of paginatedData">
         <td style="width: 200px">{{diario.centrO_COSTO }}</td>
-        <td style="width: 200px">{{diario.cuentA_CONTABLE }}</td>
+        <td (click)="cambiarCuentaContable(diario.cuentA_CONTABLE, diario.consecutivo)" style="width: 200px">{{diario.cuentA_CONTABLE }}</td>
         <td>{{diario.fuente }}</td>
         <td>{{diario.referencia | lowercase }}</td>
         <td>
@@ -75,7 +108,7 @@
         <td></td>
       </tr>
     </tbody>
- 
+
     <tfoot>
       <tr>
         <td colspan="4"><strong>Total Gastos</strong></td>
@@ -124,7 +157,7 @@
         Regresar
       </ion-button>
       <ion-button (click)="confirmarLiquidacion()" fill="solid" mode="ios" color="success">
-        Liquidar Anticipo
+        Liquidar Periodo
       </ion-button>
     </div>
   </ion-toolbar>

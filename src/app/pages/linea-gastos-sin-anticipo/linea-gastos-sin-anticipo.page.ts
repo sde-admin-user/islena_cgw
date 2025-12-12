@@ -6,6 +6,8 @@ import { GastosSinAnticipoService } from 'src/app/services/gastos-sin-anticipo.s
 import { EditarGastoSinAnticipoPage } from '../editar-gasto-sin-anticipo/editar-gasto-sin-anticipo.page';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { Usuarios } from 'src/app/models/usuarios';
+import { UsuariosPeriodosLiquidacionesService } from 'src/app/services/usuarios-periodos-liquidaciones.service';
+import { AlertasService } from 'src/app/services/alertas.service';
 interface usuariosGastos {
   usuario: string,
   pendientes: number,
@@ -18,10 +20,12 @@ interface usuariosGastos {
   styleUrls: ['./linea-gastos-sin-anticipo.page.scss'],
 })
 export class LineaGastosSinAnticipoPage implements OnInit {
+  @Input() linea: any;
   @Input() gastos: any;
   observaciones = null;
   isOpen: boolean = false;
   sobrante: any = null;
+  tab  = 'A';
   @ViewChild(DatatableComponent) table: DatatableComponent;
   public columns: any;
   public rows: any[] = [];
@@ -29,10 +33,13 @@ export class LineaGastosSinAnticipoPage implements OnInit {
   multi:any = 'multi';
   url = "https://sde1.sderp.site/api-coris-control-viaticos/api/descargar-archivo?id=";
   total = 0;
+  estado = '';
   constructor(
     public gastosSinanticipoService: GastosSinAnticipoService,
     public modalCtrl:ModalController,
-    public usuariosService:UsuariosService
+    public usuariosService:UsuariosService,
+    public usuariosPeriodosLiquidacionesService: UsuariosPeriodosLiquidacionesService,
+    public alertasService: AlertasService
   ) {   }
 
   ngOnInit() {
@@ -50,11 +57,14 @@ export class LineaGastosSinAnticipoPage implements OnInit {
     ];
     this.temp = [...this.gastos];
     // push our inital complete list
-    this.rows = this.gastos;
+    this.openTab('A')
     console.log('  this.rows',this.rows)
   this.gastos.forEach(gasto => {
     this.total += gasto.monto;
   })
+
+this.linea.monto = this.total;
+this.estado = this.linea.estado;
 
 
 
@@ -77,7 +87,8 @@ export class LineaGastosSinAnticipoPage implements OnInit {
       cssClass: 'ui-modal',
       mode: 'md',
       componentProps:{
-        nuevoGasto: nuevoGasto
+        nuevoGasto: nuevoGasto,
+        estado : nuevoGasto.estado
       }
     })
 
@@ -89,4 +100,22 @@ export class LineaGastosSinAnticipoPage implements OnInit {
     this.cargarDatos();
   }
 
+  openTab(tab){
+    console.log(tab);
+    console.log(this.rows,'rows');
+    console.log('this.temp', this.temp);
+    this.tab =  tab;
+    let gastos =  tab  === 'A' ? [...this.temp] : [...this.temp.filter( g => g.metodO_DE_PAGO == tab)];
+    this.rows =  gastos;
+
+  }
+
+  async actualizarLinea(){
+    await this.alertasService.presentaLoading('Guardando cambios...');
+        await this.usuariosPeriodosLiquidacionesService.syncPutUsuarioPeriodoLiquidacionToPromise(
+         this.linea
+    );
+    await this.alertasService.loadingDissmiss();
+    await this.modalCtrl.dismiss(true);
+  }
 }

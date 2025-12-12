@@ -6,6 +6,7 @@ import { environment } from '../../environments/environment';
   providedIn: 'root',
 })
 export class PeriodosLiquidacionesService {
+  clonar:any = null;
   constructor(public http: HttpClient) {}
 
   private getAPI(api: string) {

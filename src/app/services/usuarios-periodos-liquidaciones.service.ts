@@ -47,7 +47,7 @@ export class UsuariosPeriodosLiquidacionesService {
   }
 
   private putUsuarioPeriodoLiquidacion(usuarioPeriodoLiquidacion: any) {
-    let URL = this.getAPI('put/usuario/periodo/liquidacionid=');
+    let URL = this.getAPI('put/usuario/periodo/liquidacion?id=');
     URL = URL + usuarioPeriodoLiquidacion.id;
     const options = {
       headers: {

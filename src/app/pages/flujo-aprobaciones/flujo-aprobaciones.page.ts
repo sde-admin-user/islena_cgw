@@ -32,8 +32,8 @@ interface data {
   templateUrl: './flujo-aprobaciones.page.html',
   styleUrls: ['./flujo-aprobaciones.page.scss'],
 })
-export class FlujoAprobacionesPage   {
-isSmallScreen: boolean | any;
+export class FlujoAprobacionesPage {
+  isSmallScreen: boolean | any;
   isOpen: boolean = false;
   public data: any[] = [];
   temp = [];
@@ -48,22 +48,25 @@ isSmallScreen: boolean | any;
   flujo = {
     id: null,
     iD_PROCESO: null,
-    iD_SUCURSAL:null,
+    iD_SUCURSAL: null,
     niveL_APROBACION: null,
-    requierE_APROBADORES:'N',                               // ID autoincrementable (starts from 1)
-    nombrE_FLUJO: null,   // Name of the branch
-    descripcion: null,            // Branch code
-    condicion: null,              // Phone number of the branch // Description of the branch (optional)
-    estado: "A",                          // Status of the branch ('A' for active, etc.)
+    requierE_APROBADORES: 'N', // ID autoincrementable (starts from 1)
+    nombrE_FLUJO: null, // Name of the branch
+    descripcion: null, // Branch code
+    condicion: null, // Phone number of the branch // Description of the branch (optional)
+    estado: 'A', // Status of the branch ('A' for active, etc.)
     fechA_CREACION: new Date(), // Creation date (default to current date in actual DB)
-    fechA_EDICION: new Date(),                  // Edit date (nullable)
-    creadO_POR: "sdeadmin",                  // User who created the record
-    editadO_POR: null                     // User who edited the record (nullable)
-};
-sucursales: any[] = [];
-usuarios:any[]=[];
-usuariosAproabdores:any[]=[];
-accordion = 'first';
+    fechA_EDICION: new Date(), // Edit date (nullable)
+    creadO_POR: 'sdeadmin', // User who created the record
+    editadO_POR: null,
+    requierE_ADJUNTO: 0, // User who edited the record (nullable)
+    requierE_APROBACION: 0,
+  };
+  sucursales: any[] = [];
+  usuarios: any[] = [];
+  usuariosAproabdores: any[] = [];
+  accordion = 'first';
+  textoBuscar = '';
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -74,10 +77,10 @@ accordion = 'first';
     public excelservice: ExcelService,
     public centroCostosService: UsuarioCentrosCostosService,
     public popoverController: PopoverController,
-    public menuCtrl:MenuController,
-    public sucursalesService:SucursalesService,
-    public flujosAnticiposService:FlujoAnticiposService,
-    public aprobadoresService:AprobadoresService
+    public menuCtrl: MenuController,
+    public sucursalesService: SucursalesService,
+    public flujosAnticiposService: FlujoAnticiposService,
+    public aprobadoresService: AprobadoresService
   ) {
     this.checkScreenSize();
   }
@@ -88,35 +91,38 @@ accordion = 'first';
   checkScreenSize() {
     this.isSmallScreen = window.innerWidth < 768;
   }
-  async cargarSucursales(){
+  async cargarSucursales() {
     let sucursales = await this.sucursalesService.syncGetSucursalesToPromise();
     this.sucursales = sucursales;
-    console.log('sucursales',sucursales)
-      }
-      async cargarUsuarios(){
-        let usuarios = await this.usuariosService.syncGetUsuariosToPromise();
-        this.usuarios = usuarios;
-        console.log('usuarios',usuarios)
-          }
+    console.log('sucursales', sucursales);
+  }
+  async cargarUsuarios() {
+    let usuarios = await this.usuariosService.syncGetUsuariosToPromise();
+    this.usuarios = usuarios;
+    console.log('usuarios', usuarios);
+  }
 
-
-
-  resetearDatos(){
+  onSearchChange(event) {
+    this.textoBuscar = event.detail.value;
+  }
+  resetearDatos() {
     this.flujo = {
       id: null,
       iD_PROCESO: null,
-      iD_SUCURSAL:null,
+      iD_SUCURSAL: null,
       niveL_APROBACION: null,
-      requierE_APROBADORES:'N',                         // ID autoincrementable (starts from 1)
-      nombrE_FLUJO: null,   // Name of the branch
-      descripcion: null,            // Branch code
-      condicion: null,              // Phone number of the branch // Description of the branch (optional)
-      estado: "A",                          // Status of the branch ('A' for active, etc.)
+      requierE_APROBADORES: 'N', // ID autoincrementable (starts from 1)
+      nombrE_FLUJO: null, // Name of the branch
+      descripcion: null, // Branch code
+      condicion: null, // Phone number of the branch // Description of the branch (optional)
+      estado: 'A', // Status of the branch ('A' for active, etc.)
       fechA_CREACION: new Date(), // Creation date (default to current date in actual DB)
-      fechA_EDICION: new Date(),                  // Edit date (nullable)
-      creadO_POR: "sdeadmin",                  // User who created the record
-      editadO_POR: null                     // User who edited the record (nullable)
-  };
+      fechA_EDICION: new Date(), // Edit date (nullable)
+      creadO_POR: 'sdeadmin', // User who created the record
+      editadO_POR: null,
+      requierE_ADJUNTO: 0,
+      requierE_APROBACION: 0, // User who edited the record (nullable)
+    };
   }
   async tableOptions(e: Event) {
     const popover = await this.popoverController.create({
@@ -135,13 +141,13 @@ accordion = 'first';
       this.filtro = data;
     }
   }
-  toggleMenu(){
+  toggleMenu() {
     this.menuCtrl.toggle('sucursales-menu');
   }
-  async abrirMenu(){
+  async abrirMenu() {
     this.accordion = 'first';
     this.resetearDatos();
-    await  this.cargarUsuarios();
+    await this.cargarUsuarios();
     this.toggleMenu();
   }
   // Load user data
@@ -185,7 +191,7 @@ accordion = 'first';
       this.data.filter((e) => e.seleccionado == true).length > 0
         ? this.data.filter((e) => e.seleccionado == true)
         : this.data,
-      'ControlUsuarios'
+      'Flujos'
     );
   }
 
@@ -198,18 +204,26 @@ accordion = 'first';
   async editarElemento(row) {
     this.accordion = 'first';
     this.resetearDatos();
-  await  this.cargarUsuarios();
+    await this.cargarUsuarios();
     let i = this.data.findIndex((e) => e.id == row.id);
     if (i >= 0) {
-       this.flujo =  {...this.data[i]};
-       this.usuariosAproabdores =  await this.aprobadoresService.syncGetAprobadoresProcesoToPromise(this.flujo.id);
-       console.log(' this.usuariosAproabdores', this.usuariosAproabdores);
-       for(let u =0; u < this.usuarios.length; u++){
-        if(this.usuariosAproabdores.find( up => up.iD_USUARIO == this.usuarios[u].id)){
+      this.flujo = { ...this.data[i] };
+      this.usuariosAproabdores =
+        await this.aprobadoresService.syncGetAprobadoresProcesoToPromise(
+          this.flujo.id
+        );
+      console.log(' this.usuariosAproabdores', this.usuariosAproabdores);
+            console.log(' this.usuarios', this.usuarios);
+      for (let u = 0; u < this.usuarios.length; u++) {
+        if (
+          this.usuariosAproabdores.find(
+            (up) => up.iD_USUARIO == this.usuarios[u].id
+          )
+        ) {
           this.usuarios[u].seleccionado = true;
         }
-       }
-       this.toggleMenu();
+      }
+      this.toggleMenu();
     }
   }
 
@@ -220,8 +234,6 @@ accordion = 'first';
       this.borrarFlujo(this.data[i]);
     }
   }
-
-
 
   // Edit user details
   async editarUsuario(usuario: Usuarios) {
@@ -260,9 +272,7 @@ accordion = 'first';
   }
 
   // Edit user details (continue)
-  async editaUsuario(usuario, roles) {
-
-  }
+  async editaUsuario(usuario, roles) {}
 
   // Delete user
   async borrarFlujo(flujo: any) {
@@ -281,19 +291,21 @@ accordion = 'first';
           role: 'confirm',
           handler: async () => {
             this.alertasService.presentaLoading('Borrando datos..');
-            this.flujosAnticiposService.syncDeleteFlujoAnticipoToPromise(flujo.id).then(
-             async  (resp) => {
-                await this.alertasService.loadingDissmiss();
-                      this.cargarDatos();
-              },
-              async (error) => {
-                await this.alertasService.loadingDissmiss();
-                this.alertasService.message(
-                  'Control de Viáticos',
-                  'Lo sentimos algo salio mal...'
-                );
-              }
-            );
+            this.flujosAnticiposService
+              .syncDeleteFlujoAnticipoToPromise(flujo.id)
+              .then(
+                async (resp) => {
+                  await this.alertasService.loadingDissmiss();
+                  this.cargarDatos();
+                },
+                async (error) => {
+                  await this.alertasService.loadingDissmiss();
+                  this.alertasService.message(
+                    'Control de Viáticos',
+                    'Lo sentimos algo salio mal...'
+                  );
+                }
+              );
           },
         },
       ],
@@ -336,55 +348,57 @@ accordion = 'first';
     }
   }
 
-
-
   async guardarFlujoAnticipo() {
-    console.log(this.flujo,'flujo')
-    if(this.flujo.requierE_APROBADORES == 'S' && this.usuarios.filter( u => u.seleccionado).length == 0) {
-      this.alertasService.message(environment.appName,'Debes de seleccionar al menos un aprobador para continuar!.');
-      return
-    }
+    console.log(this.flujo, 'flujo');
+    // if(this.flujo.requierE_APROBADORES == 'S' && this.usuarios.filter( u => u.seleccionado).length == 0) {
+    //   this.alertasService.message(environment.appName,'Debes de seleccionar al menos un aprobador para continuar!.');
+    //   return
+    // }
 
-    if(this.flujo.id){
+    if (this.flujo.id) {
       this.putFlujoAnticipo();
-
-    }else {
+    } else {
       this.postFlujoAnticipo();
-
     }
-
   }
-  async putFlujoAnticipo(){
+  async putFlujoAnticipo() {
     try {
       // Show loading indicator
       await this.alertasService.presentaLoading('Guardando cambios...');
 
       // Perform the API call
-      const resp = await this.flujosAnticiposService.syncPutFlujoAnticipoToPromise(this.flujo);
+      const resp =
+        await this.flujosAnticiposService.syncPutFlujoAnticipoToPromise(
+          this.flujo
+        );
       const usuariosNuevos = [];
       const usuariosRemover = [];
 
-      for(let u =0;  u< this.usuarios.length; u++){
-          if(this.usuarios[u].seleccionado && !this.usuariosAproabdores.find( up => up.iD_USUARIO == this.usuarios[u].id)){
-            usuariosNuevos.push(this.usuarios[u]);
-
-          }
-      }
-      for(let i =0;  i< this.usuarios.length; i++){
-        if(!this.usuarios[i].seleccionado && this.usuariosAproabdores.find( up => up.iD_USUARIO == this.usuarios[i].id)){
-          usuariosRemover.push(this.usuarios[i]);
-
+      for (let u = 0; u < this.usuarios.length; u++) {
+        let usuario = this.usuariosAproabdores.find(
+          (up) => up.iD_USUARIO == this.usuarios[u].id
+        );
+        if (this.usuarios[u].seleccionado && !usuario) {
+          usuariosNuevos.push(this.usuarios[u]);
         }
-    }
+      }
+      for (let i = 0; i < this.usuarios.length; i++) {
+        let usuario = this.usuariosAproabdores.find(
+          (up) => up.iD_USUARIO == this.usuarios[i].id
+        );
+        if (!this.usuarios[i].seleccionado && usuario) {
+          usuariosRemover.push(usuario);
+        }
+      }
 
-    if(usuariosNuevos.length > 0){
-      this.generarPostAprobadores(resp,usuariosNuevos);
-    }
-    if(usuariosRemover.length > 0){
-      this.eliminarAprobadores(usuariosRemover);
-    }
-console.log('usuariosNuevos',usuariosNuevos);
-console.log('usuariosRemover',usuariosRemover);
+      if (usuariosNuevos.length > 0) {
+        this.generarPostAprobadores(resp, usuariosNuevos);
+      }
+      if (usuariosRemover.length > 0) {
+        this.eliminarAprobadores(usuariosRemover);
+      }
+      console.log('usuariosNuevos', usuariosNuevos);
+      console.log('usuariosRemover', usuariosRemover);
       // Hide the loading indicator after the API call
       await this.alertasService.loadingDissmiss();
 
@@ -392,13 +406,15 @@ console.log('usuariosRemover',usuariosRemover);
       this.resetearDatos();
       this.toggleMenu();
       this.cargarDatos();
-
     } catch (error) {
       // Hide the loading indicator in case of an error
       await this.alertasService.loadingDissmiss();
 
       // Show an error message
-      this.alertasService.message(environment.appName, 'Lo sentimos, algo salió mal...');
+      this.alertasService.message(
+        environment.appName,
+        'Lo sentimos, algo salió mal...'
+      );
     }
   }
   async postFlujoAnticipo() {
@@ -407,18 +423,24 @@ console.log('usuariosRemover',usuariosRemover);
       await this.alertasService.presentaLoading('Guardando cambios...');
 
       // Perform the API call
-      const resp = await this.flujosAnticiposService.syncPostFlujoAnticipoToPromise(this.flujo);
+      const resp =
+        await this.flujosAnticiposService.syncPostFlujoAnticipoToPromise(
+          this.flujo
+        );
 
       // Log the response to ensure it's what you expect
       console.log('Response received from API:', resp);
 
       // Check if we need to generate post approval data
-      if (this.flujo.requierE_APROBADORES == 'S' && this.usuarios.filter(u => u.seleccionado).length > 0) {
+      if (
+        this.flujo.requierE_APROBADORES == 'S' &&
+        this.usuarios.filter((u) => u.seleccionado).length > 0
+      ) {
         // Pass the response (not the original flujo) to generate post approval
-       // Filter out the selected users
+        // Filter out the selected users
         let usuarios = this.usuarios.filter((e) => e.seleccionado == true);
 
-        this.generarPostAprobadores(resp,usuarios);
+        this.generarPostAprobadores(resp, usuarios);
       }
 
       // Hide the loading indicator after the API call
@@ -428,30 +450,29 @@ console.log('usuariosRemover',usuariosRemover);
       this.resetearDatos();
       this.toggleMenu();
       this.cargarDatos();
-
     } catch (error) {
       // Hide the loading indicator in case of an error
       await this.alertasService.loadingDissmiss();
 
       // Show an error message
-      this.alertasService.message(environment.appName, 'Lo sentimos, algo salió mal...');
+      this.alertasService.message(
+        environment.appName,
+        'Lo sentimos, algo salió mal...'
+      );
     }
   }
 
-  async eliminarAprobadores(usuarios:any[]) {
-
-
+  async eliminarAprobadores(usuarios: any[]) {
     // Loop through each selected user with async/await
     for (let element of usuarios) {
-
-
       try {
         // Await the response from the API call
-        const res = await this.aprobadoresService.syncDeleteAprobadorToPromise(element.id);
+        const res = await this.aprobadoresService.syncDeleteAprobadorToPromise(
+          element.id
+        );
 
         // You can check the response here if needed
         console.log('Response for user', element.id, ':', res);
-
       } catch (error) {
         console.error('Error while processing user', element.id, error);
       }
@@ -460,9 +481,8 @@ console.log('usuariosRemover',usuariosRemover);
     // Optional: Do something after all the users are processed
     console.log('All selected users processed');
   }
-  async generarPostAprobadores(flujo: any, usuarios:any[]) {
+  async generarPostAprobadores(flujo: any, usuarios: any[]) {
     console.log('flujoflujo', flujo);
-
 
     // Loop through each selected user with async/await
     for (let element of usuarios) {
@@ -474,11 +494,12 @@ console.log('usuariosRemover',usuariosRemover);
 
       try {
         // Await the response from the API call
-        const res = await this.aprobadoresService.syncPostAprobadorToPromise(data);
+        const res = await this.aprobadoresService.syncPostAprobadorToPromise(
+          data
+        );
 
         // You can check the response here if needed
         console.log('Response for user', element.id, ':', res);
-
       } catch (error) {
         console.error('Error while processing user', element.id, error);
       }
@@ -487,7 +508,4 @@ console.log('usuariosRemover',usuariosRemover);
     // Optional: Do something after all the users are processed
     console.log('All selected users processed');
   }
-
 }
-
-

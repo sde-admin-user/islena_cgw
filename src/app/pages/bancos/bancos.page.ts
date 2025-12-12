@@ -49,11 +49,10 @@ export class BancosPage {
   temp = [];
   pageSize = 6;
   currentPage = 1;
-  filtro: filtros = { nombre: 'Nombre', filtro: 'nombre' };
+  filtro: filtros = { nombre: 'Nombre Banco', filtro: 'codigO_BANCO' };
   filtros: any = [
-    { nombre: 'Usuario', filtro: 'usuario' },
-    { nombre: 'Nombre', filtro: 'nombre' },
-    { nombre: 'Apellido', filtro: 'apellido' },
+    { nombre: 'Código Banco', filtro: 'codigO_BANCO' },
+    { nombre: 'Nombre Banco', filtro: 'nombrE_BANCO' }
   ];
   constructor(
     public usuariosService: UsuariosService,
@@ -117,9 +116,38 @@ export class BancosPage {
       editadO_POR: '',
     };
   }
+resetear() {
+  this.banco = {
+    id: null,
+    iD_COMPANIA: 1,
+    nombrE_BANCO: '',
+    codigO_BANCO: '',
+    descripcion: '',
+    estado: 'A',
+    fechA_CREACION: new Date(),
+    fechA_EDICION: null,
+    creadO_POR: 'sdeuser', // puedes reemplazar esto dinámicamente si es necesario
+    editadO_POR: '',
+  };
+
+  this.isSmallScreen = null;
+  this.isOpen = false;
+  this.data = [];
+  this.temp = [];
+  this.pageSize = 6;
+  this.currentPage = 1;
+
+  this.filtro = { nombre: 'Nombre Banco', filtro: 'codigO_BANCO' };
+
+  this.filtros = [
+    { nombre: 'Código Banco', filtro: 'codigO_BANCO' },
+    { nombre: 'Nombre Banco', filtro: 'nombrE_BANCO' }
+  ];
+}
 
   // Load user data
   cargarDatos() {
+    this.resetear();
     this.alertasService.presentaLoading('Cargando datos...');
     this.bancosService.syncGetCompaniaBancosByIdToPromise(1).then(
       async (res) => {
@@ -157,7 +185,7 @@ export class BancosPage {
       this.data.filter((e) => e.seleccionado == true).length > 0
         ? this.data.filter((e) => e.seleccionado == true)
         : this.data,
-      'ControlUsuarios'
+      'Bancos'
     );
   }
 

@@ -49,6 +49,20 @@ private http:HttpClient
     console.log(JSON.stringify(centro));
     return this.http.post( URL, JSON.stringify(centro), options );
   }
+    postUsuariosCentroCostos( centros: any ){
+    console.log('centros', centros)
+    const URL = this.getIRPURL( 'post/usuarios/centro/costos', `` );
+    const options = {
+      headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*'
+      }
+    };
+    console.log(JSON.stringify(centros));
+    return this.http.post( URL, JSON.stringify(centros), options );
+  }
+
   putUsuarioCentroCosto( centro: UsuarioCentroCosto ){
     let URL = this.getIRPURL( environment.putUsuarioCentroCosto, `` );
          URL = URL + centro.id;
@@ -65,6 +79,7 @@ private http:HttpClient
   private deleteUsuarioCentroCosto(id:any){
     let URL = this.getIRPURL(environment.deleteUsuarioCentroCostoUsuario,'');
         URL = URL + id;
+        console.log('URL',URL);
         const options = {
           headers:{
             'Content-Type': 'application/json',
@@ -78,6 +93,10 @@ private http:HttpClient
 
   syncPostUsuarioCentroCostoToPromise(centro:UsuarioCentroCosto){
     return this.postUsuarioCentroCosto(centro).toPromise();
+  }
+
+  syncPostUsuariosCentroCostosToPromise(centros:any){
+    return this.postUsuariosCentroCostos(centros).toPromise();
   }
 syncPutUsuarioCentroCostoToPromise(centro:UsuarioCentroCosto){
   return this.putUsuarioCentroCosto(centro).toPromise();

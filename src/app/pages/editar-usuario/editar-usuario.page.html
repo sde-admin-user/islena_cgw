@@ -83,6 +83,28 @@
           placeholder="Apellido"
         />
       </ion-col>
+              <ion-col size="6" >
+          <label class="label">Banco</label>
+           <select2
+              placeholder="Seleccionar"
+              [data]="bancos"
+              name="banco"
+              class="select2"
+              [value]="usuario.iD_BANCO"
+              (update)="updateBanco($event)"
+            >
+            </select2>
+        </ion-col>
+            <ion-col size="6" >
+          <label class="label">Cuenta Bancaria</label>
+          <input
+            class="input"
+            type="text"
+            name="CuentaBancaria"
+            [(ngModel)]="usuario.cuentA_BANCO"
+            placeholder="Cuenta Bancaria"
+          />
+        </ion-col>
       <ion-col size="12" size-md="6">
         <label class="label">Correo</label>
         <input
@@ -104,6 +126,7 @@
           placeholder="Telefono"
         />
       </ion-col>
+
       <ion-col size="12" size-md="6">
         <label class="label">Usuario</label>
         <input

@@ -34,40 +34,38 @@ interface data {
   templateUrl: './cuentas-bancos.page.html',
   styleUrls: ['./cuentas-bancos.page.scss'],
 })
-export class CuentasBancosPage   {
-  banco:any = {
+export class CuentasBancosPage {
+  banco: any = {
     id: null,
-    iD_COMPANIA:1,
-    iD_SUCURSAL:null,
-    iD_MONEDA:'C',
-    iD_BANCO:null,
-    iD_TIPO_CUENTA:null,
-    nombrE_CUENTA:'',
-    numerO_CUENTA:'',
-    descripcion:'',
-    predeterminado:'N',
-    estado: "A",                          // Status of the branch ('A' for active, etc.)
+    iD_COMPANIA: 1,
+    iD_SUCURSAL: null,
+    iD_MONEDA: 'C',
+    iD_BANCO: null,
+    iD_TIPO_CUENTA: null,
+    nombrE_CUENTA: '',
+    numerO_CUENTA: '',
+    descripcion: '',
+    predeterminado: 'N',
+    estado: 'A', // Status of the branch ('A' for active, etc.)
     fechA_CREACION: new Date(), // Creation date (default to current date in actual DB)
-    fechA_EDICION: new Date(),                  // Edit date (nullable)
-    creadO_POR: "sdeadmin",                  // User who created the record
-    editadO_POR: null
-
-  }
-isSmallScreen: boolean | any;
+    fechA_EDICION: new Date(), // Edit date (nullable)
+    creadO_POR: 'sdeadmin', // User who created the record
+    editadO_POR: null,
+  };
+  isSmallScreen: boolean | any;
   isOpen: boolean = false;
   public data: any[] = [];
   temp = [];
   matriz: data[] = [];
   pageSize = 6;
   currentPage = 1;
-  filtro: filtros = { nombre: 'Nombre', filtro: 'nombre' };
+  filtro: filtros = { nombre: 'Nombre Cuenta', filtro: 'nombrE_CUENTA' };
   filtros: any = [
-    { nombre: 'Usuario', filtro: 'usuario' },
-    { nombre: 'Nombre', filtro: 'nombre' },
-    { nombre: 'Apellido', filtro: 'apellido' },
+    { nombre: 'Nombre Cuenta', filtro: 'nombrE_CUENTA' },
+    { nombre: 'Número Cuenta', filtro: 'numerO_CUENTA' },
   ];
-  sucursales:any[]=[];
-  bancos:any[]=[];
+  sucursales: any[] = [];
+  bancos: any[] = [];
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -93,37 +91,35 @@ isSmallScreen: boolean | any;
     this.isSmallScreen = window.innerWidth < 768;
   }
 
-  async cargarSucursales(){
+  async cargarSucursales() {
     let sucursales = await this.sucursalesService.syncGetSucursalesToPromise();
     this.sucursales = sucursales;
-    console.log('sucursales',sucursales)
-      }
+    console.log('sucursales', sucursales);
+  }
 
-
-      async cargarBancos(){
-        let bancos = await this.bancosService.syncGetCompaniaBancosByIdToPromise(1);
-        this.bancos = bancos;
-        console.log('bancos',bancos)
-          }
-  resetearDatos(){
+  async cargarBancos() {
+    let bancos = await this.bancosService.syncGetCompaniaBancosByIdToPromise(1);
+    this.bancos = bancos;
+    console.log('bancos', bancos);
+  }
+  resetearDatos() {
     this.banco = {
       id: null,
-      iD_COMPANIA:1,
-      iD_SUCURSAL:null,
-      iD_BANCO:null,
-      iD_MONEDA:'C',
-      iD_TIPO_CUENTA:null,
-      nombrE_CUENTA:'',
-      numerO_CUENTA:'',
-      descripcion:'',
-      predeterminado:'N',
-      estado: "A",                          // Status of the branch ('A' for active, etc.)
+      iD_COMPANIA: 1,
+      iD_SUCURSAL: null,
+      iD_BANCO: null,
+      iD_MONEDA: 'C',
+      iD_TIPO_CUENTA: null,
+      nombrE_CUENTA: '',
+      numerO_CUENTA: '',
+      descripcion: '',
+      predeterminado: 'N',
+      estado: 'A', // Status of the branch ('A' for active, etc.)
       fechA_CREACION: new Date(), // Creation date (default to current date in actual DB)
-      fechA_EDICION: new Date(),                  // Edit date (nullable)
-      creadO_POR: "sdeadmin",                  // User who created the record
-      editadO_POR: null
-
-    }
+      fechA_EDICION: new Date(), // Edit date (nullable)
+      creadO_POR: 'sdeadmin', // User who created the record
+      editadO_POR: null,
+    };
   }
   async tableOptions(e: Event) {
     const popover = await this.popoverController.create({
@@ -142,8 +138,48 @@ isSmallScreen: boolean | any;
       this.filtro = data;
     }
   }
+
+  resetear() {
+    this.banco = {
+      id: null,
+      iD_COMPANIA: 1,
+      iD_SUCURSAL: null,
+      iD_MONEDA: 'C',
+      iD_BANCO: null,
+      iD_TIPO_CUENTA: null,
+      nombrE_CUENTA: '',
+      numerO_CUENTA: '',
+      descripcion: '',
+      predeterminado: 'N',
+      estado: 'A',
+      fechA_CREACION: new Date(),
+      fechA_EDICION: new Date(),
+      creadO_POR: 'sdeadmin', // Reemplazar si necesitas que sea dinámico
+      editadO_POR: null,
+    };
+
+    this.isSmallScreen = null;
+    this.isOpen = false;
+    this.data = [];
+    this.temp = [];
+    this.matriz = [];
+    this.pageSize = 6;
+    this.currentPage = 1;
+
+    this.filtro = { nombre: 'Nombre Cuenta', filtro: 'nombrE_CUENTA' };
+
+    this.filtros = [
+      { nombre: 'Nombre Cuenta', filtro: 'nombrE_CUENTA' },
+      { nombre: 'Número Cuenta', filtro: 'numerO_CUENTA' },
+    ];
+
+    this.sucursales = [];
+    this.bancos = [];
+  }
+
   // Load user data
   cargarDatos() {
+    this.resetear();
     this.alertasService.presentaLoading('Cargando datos...');
     this.cuentasBancosService.syncGetCuentasBancosToPromise().then(
       async (res) => {
@@ -183,7 +219,7 @@ isSmallScreen: boolean | any;
       this.data.filter((e) => e.seleccionado == true).length > 0
         ? this.data.filter((e) => e.seleccionado == true)
         : this.data,
-      'ControlUsuarios'
+      'CuentasBancos'
     );
   }
 
@@ -197,11 +233,10 @@ isSmallScreen: boolean | any;
     this.resetearDatos();
     let i = this.data.findIndex((e) => e.id == row.id);
     if (i >= 0) {
-      this.banco =  {...this.data[i]};
-       this.toggleMenu();
+      this.banco = { ...this.data[i] };
+      this.toggleMenu();
     }
   }
-
 
   // Delete user element
   borrarElemento(row) {
@@ -210,7 +245,6 @@ isSmallScreen: boolean | any;
       this.borrarCuentaBanco(this.data[i]);
     }
   }
-
 
   // Edit user details
   async editarUsuario(usuario: Usuarios) {
@@ -247,10 +281,10 @@ isSmallScreen: boolean | any;
 
     return data;
   }
-  toggleMenu(){
+  toggleMenu() {
     this.menuCtrl.toggle('cuentas-gastos-menu');
   }
-  abrirMenu(){
+  abrirMenu() {
     this.resetearDatos();
     this.toggleMenu();
   }
@@ -303,19 +337,21 @@ isSmallScreen: boolean | any;
           role: 'confirm',
           handler: async () => {
             this.alertasService.presentaLoading('Borrando datos..');
-            this.cuentasBancosService.syncDeleteCuentaBancoToPromise(cuentaBanco.id).then(
-             async  (resp) => {
-                await this.alertasService.loadingDissmiss();
-                this.cargarDatos();
-              },
-              async (error) => {
-                await this.alertasService.loadingDissmiss();
-                this.alertasService.message(
-                  'Control de Viáticos',
-                  'Lo sentimos algo salio mal...'
-                );
-              }
-            );
+            this.cuentasBancosService
+              .syncDeleteCuentaBancoToPromise(cuentaBanco.id)
+              .then(
+                async (resp) => {
+                  await this.alertasService.loadingDissmiss();
+                  this.cargarDatos();
+                },
+                async (error) => {
+                  await this.alertasService.loadingDissmiss();
+                  this.alertasService.message(
+                    'Control de Viáticos',
+                    'Lo sentimos algo salio mal...'
+                  );
+                }
+              );
           },
         },
       ],
@@ -358,68 +394,68 @@ isSmallScreen: boolean | any;
     }
   }
 
-
-
-    async guardarCuentaBanco() {
-
-      if(this.banco.id){
-        this.putCuentaBanco();
-
-      }else {
-        this.postCuentaBanco();
-
-      }
-
+  async guardarCuentaBanco() {
+    if (this.banco.id) {
+      this.putCuentaBanco();
+    } else {
+      this.postCuentaBanco();
     }
-    async putCuentaBanco(){
-      try {
-        // Show loading indicator
-        await this.alertasService.presentaLoading('Guardando cambios...');
+  }
+  async putCuentaBanco() {
+    try {
+      // Show loading indicator
+      await this.alertasService.presentaLoading('Guardando cambios...');
 
-        // Perform the API call
-        const resp = await this.cuentasBancosService.syncPutCuentaBancoToPromise(this.banco);
+      // Perform the API call
+      const resp = await this.cuentasBancosService.syncPutCuentaBancoToPromise(
+        this.banco
+      );
 
-        // Hide the loading indicator after the API call
-        await this.alertasService.loadingDissmiss();
+      // Hide the loading indicator after the API call
+      await this.alertasService.loadingDissmiss();
 
-        // Reset and reload data
-        this.resetearDatos();
-        this.toggleMenu();
-        this.cargarDatos();
+      // Reset and reload data
+      this.resetearDatos();
+      this.toggleMenu();
+      this.cargarDatos();
+    } catch (error) {
+      // Hide the loading indicator in case of an error
+      await this.alertasService.loadingDissmiss();
 
-      } catch (error) {
-        // Hide the loading indicator in case of an error
-        await this.alertasService.loadingDissmiss();
-
-        // Show an error message
-        this.alertasService.message(environment.appName, 'Lo sentimos, algo salió mal...');
-      }
+      // Show an error message
+      this.alertasService.message(
+        environment.appName,
+        'Lo sentimos, algo salió mal...'
+      );
     }
+  }
 
-    async postCuentaBanco(){
-      try {
-        // Show loading indicator
-        await this.alertasService.presentaLoading('Guardando cambios...');
+  async postCuentaBanco() {
+    try {
+      // Show loading indicator
+      await this.alertasService.presentaLoading('Guardando cambios...');
 
-        // Perform the API call
-        const resp = await this.cuentasBancosService.syncPostCuentaBancoToPromise(this.banco);
+      // Perform the API call
+      const resp = await this.cuentasBancosService.syncPostCuentaBancoToPromise(
+        this.banco
+      );
 
-        // Hide the loading indicator after the API call
-        await this.alertasService.loadingDissmiss();
+      // Hide the loading indicator after the API call
+      await this.alertasService.loadingDissmiss();
 
-        // Reset and reload data
-        this.resetearDatos();
-        this.toggleMenu();
-        this.cargarDatos();
+      // Reset and reload data
+      this.resetearDatos();
+      this.toggleMenu();
+      this.cargarDatos();
+    } catch (error) {
+      // Hide the loading indicator in case of an error
+      await this.alertasService.loadingDissmiss();
 
-      } catch (error) {
-        // Hide the loading indicator in case of an error
-        await this.alertasService.loadingDissmiss();
-
-        // Show an error message
-        this.alertasService.message(environment.appName, 'Lo sentimos, algo salió mal...');
-      }
+      // Show an error message
+      this.alertasService.message(
+        environment.appName,
+        'Lo sentimos, algo salió mal...'
+      );
     }
-
-
+  }
 }

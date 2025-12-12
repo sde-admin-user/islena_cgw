@@ -5,6 +5,7 @@ export class adelantoViaticos {
     public mODIFICADO_POR: number,
     public estado: string,
     public iD_SUCURSAL: number,
+    public tipO_LIQUIDACION: string,
     public iD_CUENTA_CREDITO: number,
     public iD_CUENTA_DEBITO: number,
     public iD_FLUJO_APROBACION: number,
@@ -41,9 +42,12 @@ export class LineaAnticipo {
     public correO_ENVIADO: number,
     public estado: string,
     public usuario: string,
+    public iD_BANCO: number,
+    public cuentA_BANCO:string,
     public monto: number,
     public utilizado: number,
     public restante: number,
-    public excedente: number
+    public excedente: number,
+    public observaciones:string
   ) {}
 }

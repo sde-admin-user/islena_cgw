@@ -336,7 +336,7 @@ ion-label {
 
 .tab-content {
   display: none;
-  padding: 20px 0;
+  padding:2px 0;
 }
 
 .tab-content.active {
@@ -415,6 +415,94 @@ ion-label strong {
   text-overflow: ellipsis;
 }
 
+strong {
+  font-weight: 500;
+}
+
 ion-label ion-note {
   font-size: 0.9rem;
+}
+//
+
+
+
+/* file-upload.component.css */
+.upload-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc( 100% - 100px);
+  margin: 32px auto;
+
+}
+
+.drop-zone {
+  border: 2px dashed #cccccc;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  width: 100%;
+  cursor: pointer;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+
+.drop-zone-content {
+  text-align: center;
+}
+
+.drop-zone:hover,
+.drop-zone.dragover {
+  border-color: #007bff;
+}
+
+.file-select {
+  color: #007bff;
+  text-decoration: underline;
+}
+
+.upload-icon {
+  font-size: 24px; /* Adjust size as necessary */
+  margin-bottom: 8px;
+}
+
+.upload-btn {
+  background-color: #007bff;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease-in-out;
+  margin-top: 20px;
+}
+
+.upload-btn:hover:not([disabled]) {
+  background-color: #0056b3;
+}
+
+.upload-btn[disabled] {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+.image-container {
+  position: relative;
+  ion-fab-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+  }
+}
+
+
+// card
+
+
+ .custom-select {
+  background-color: transparent;
+ border: none;
+ outline: none;
+ margin-right: 10px;
 }

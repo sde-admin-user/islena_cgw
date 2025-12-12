@@ -1,0 +1,172 @@
+<ion-header mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+    <ion-title>Cargar Datos</ion-title>
+    <ion-button fill="clear" slot="start" (click)="closeModal()">
+      <i>
+        <img
+          src="assets/google_icons/close_24dp_FILL0_wght400_GRAD0_opsz24.svg"
+          alt=""
+        />
+      </i>
+    </ion-button>
+    <ion-button fill="clear" slot="end" (click)="downloadFile()" style="margin-right: 10px;">
+      <i>
+        <img
+          src="assets/google_icons/download_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+          alt=""
+        />
+      </i>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-grid>
+    <!-- File upload section when no data is loaded -->
+    <ion-row *ngIf="getTotalRecords() === 0">
+      <ion-col size="12">
+        <div class="upload-container">
+          <div
+            class="drop-zone"
+            (click)="fileInput.click()"
+            (drop)="onDrop($event)"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+          >
+            <input
+              type="file"
+              id="file-upload"
+              #fileInput
+              (change)="onFileSelected($event)"
+              accept=".xlsx,.xls,.csv"
+              hidden
+            />
+            <div class="drop-zone-content">
+              <i class="upload-icon"></i>
+              <p *ngIf="selectedFileName">
+                Archivo<br />
+                <span class="file-select">{{selectedFileName}}</span>
+              </p>
+              <p *ngIf="!selectedFileName">
+                Arrastra y suelta<br />o <span class="file-select">Seleccionar archivo</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <!-- Tabs and data display when file is loaded -->
+    <ion-row *ngIf="getTotalRecords() > 0">
+      <ion-col size="12">
+        <!-- Tab navigation -->
+        <div class="tabs-container" *ngIf="tabsData.length > 1">
+          <ion-segment
+          name="activeTabIndex"
+            [value]="activeTabIndex"
+            (ionChange)="setActiveTab($event)"
+            mode="md"
+          >
+            <ion-segment-button
+              *ngFor="let tab of tabsData; let i = index"
+              [value]="i"
+              [disabled]="tab.data.length === 0"
+            >
+              <ion-label>
+                {{tab.title}}
+                <span class="record-count" *ngIf="tab.data.length > 0">
+                  ({{tab.data.length}})
+                </span>
+              </ion-label>
+            </ion-segment-button>
+          </ion-segment>
+        </div>
+
+        <!-- Single tab title when only one tab -->
+        <div class="single-tab-title" *ngIf="tabsData.length === 1 && tabsData[0].data.length > 0">
+          <h3>{{tabsData[0].title}} ({{tabsData[0].data.length}} registros)</h3>
+        </div>
+
+        <!-- Table display for active tab -->
+        <div class="table-container" *ngIf="tabsData[activeTabIndex] && tabsData[activeTabIndex].data.length > 0">
+          <div style="overflow-x: auto; margin-top: 15px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th *ngFor="let header of tabsData[activeTabIndex].headers">
+                    {{header}}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let row of tabsData[activeTabIndex].data; let i = index;"
+                  [ngClass]="{'no-border-bottom': i === tabsData[activeTabIndex].data.length - 1}"
+                >
+                  <td *ngFor="let header of tabsData[activeTabIndex].headers">
+                    {{getValueByHeader(row, header)}}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- No data message for active tab -->
+        <div class="no-data-message" *ngIf="tabsData[activeTabIndex] && tabsData[activeTabIndex].data.length === 0">
+          <ion-icon name="document-outline" size="large" color="medium"></ion-icon>
+          <p>No hay datos válidos en la pestaña "{{tabsData[activeTabIndex].title}}"</p>
+        </div>
+
+        <!-- Summary information -->
+        <div class="summary-info" *ngIf="getTotalRecords() > 0">
+          <ion-card mode="ios">
+            <ion-card-content>
+              <h4>Resumen de carga:</h4>
+              <p><strong>Total de registros:</strong> {{getTotalRecords()}}</p>
+              <p><strong>Pestañas procesadas:</strong> {{getValidTabsCount()}} de {{tabsData.length}}</p>
+
+              <div class="tabs-summary">
+                <div
+                  *ngFor="let tab of tabsData"
+                  class="tab-summary-item"
+                  [ngClass]="{'valid-tab': tab.data.length > 0, 'invalid-tab': tab.data.length === 0}"
+                >
+                  <span class="tab-name">{{tab.title}}:</span>
+                  <span class="record-count">{{tab.data.length}} registros</span>
+                  <ion-icon
+                    name="checkmark-circle"
+                    color="success"
+                    size="small"
+                    *ngIf="tab.data.length > 0"
+                  ></ion-icon>
+                  <ion-icon
+                    name="alert-circle"
+                    color="warning"
+                    size="small"
+                    *ngIf="tab.data.length === 0"
+                  ></ion-icon>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
+
+<ion-footer class="ion-no-border" mode="ios">
+  <ion-toolbar mode="md">
+    <ion-button
+      (click)="cargarDatos()"
+      expand="block"
+      color="dark"
+      class="ion-margin"
+      mode="ios"
+      [disabled]="getTotalRecords() === 0"
+    >
+      Cargar Datos ({{getTotalRecords()}} registros)
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

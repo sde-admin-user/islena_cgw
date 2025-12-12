@@ -8,6 +8,8 @@ import { NuevaTarjetaPageRoutingModule } from './nueva-tarjeta-routing.module';
 
 import { NuevaTarjetaPage } from './nueva-tarjeta.page';
 import { Select2Module } from 'ng-select2-component';
+import { PipesModule } from 'src/app/pipes/pipes.module';
+import { ComponentModule } from 'src/app/components/component.module';
 
 @NgModule({
   imports: [
@@ -16,7 +18,9 @@ import { Select2Module } from 'ng-select2-component';
     IonicModule,
     NuevaTarjetaPageRoutingModule,
     ReactiveFormsModule,
-    Select2Module
+    Select2Module,
+    PipesModule,
+    ComponentModule
   ],
   declarations: [NuevaTarjetaPage]
 })

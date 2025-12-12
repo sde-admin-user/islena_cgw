@@ -78,7 +78,7 @@ ion-app.secondary {
 
   .nav-links {
     position: relative;
-    margin-top: 32px!important;
+    margin-top: 0px!important;
     height: 100%;
     max-height: calc(100vh - 92px);
    // overflow-y: auto; /* Enables vertical scrolling */
@@ -132,7 +132,6 @@ ion-app.secondary {
   }
 
   .nav-links li .dropdown-menu li a {
-    padding: 10px 15px;
     background: #1e1e1e;
   }
 

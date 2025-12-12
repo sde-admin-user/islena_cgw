@@ -10,6 +10,12 @@ export class DetallePage {
   image = '../assets/imgs/devCodingLogo.svg';
   public appPages: any[] = [
     {
+      title: 'Inicio',
+      url: '/inicio/detalle',
+      icon: 'home_24dp_FILL0_wght400_GRAD0_opsz24.svg',
+      description: 'Página principal de la aplicación.'
+  },
+    {
       title: 'Acceso',
       url: '/inicio/control-matriz-acceso',
       icon: 'admin_panel_settings_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg',

@@ -14,12 +14,12 @@ ion-list-header {
   max-height: 300px;
   overflow: auto;
 margin-top: 16px;
- } 
+ }
  h3 {
   font-size: 20px;
   font-weight: 500;
  }
-  
+
 
  form {
   height: 100%;
@@ -27,7 +27,7 @@ margin-top: 16px;
  ion-toggle {
   zoom: 0.8;
  }
- 
+
  .flexitem {
   display: flex;
   justify-content: flex-end;
@@ -41,3 +41,21 @@ margin-top: 16px;
   display: block;
  margin-bottom: 0;
 }
+
+
+    /* Underline Tabs */
+       .underline-tabs {
+           display: flex;
+           list-style: none;
+           border-bottom: 1px solid #ddd;
+       }
+
+       .underline-tabs li {
+           padding: 10px 20px;
+           cursor: pointer;
+       }
+
+       .underline-tabs li.active {
+           color: #3498db;
+           border-bottom: 3px solid #3498db;
+       }

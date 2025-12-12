@@ -23,6 +23,7 @@ import { Excedentes } from 'src/app/models/excedentes';
 import { ExcedentesService } from 'src/app/services/excedentes.service';
 import { ExcedentePage } from '../excedente/excedente.page';
 import { UsuariosService } from 'src/app/services/usuarios.service';
+import { BancosService } from 'src/app/services/bancos.service';
 
 @Component({
   selector: 'app-linea-gastos',
@@ -43,6 +44,10 @@ export class LineaGastosPage implements OnInit {
   multi: any = 'multi';
   url =
     'https://sde1.sderp.site/api-coris-control-viaticos/api/descargar-archivo?id=';
+    usuarios:any[]=[];
+     bancos:any[] = [];
+     estado = '';
+     excepcion  = false;
   constructor(
     public modalCtrl: ModalController,
     public adelantosService: AdelantoViaticosService,
@@ -54,18 +59,35 @@ export class LineaGastosPage implements OnInit {
     public notificacionesService: NotificacionesService,
     public alertCtrl: AlertController,
     public excedentesService: ExcedentesService,
-    public usuariosService: UsuariosService
+    public usuariosService: UsuariosService,
+    public bancosService: BancosService
   ) {}
 
   ngOnInit() {
     console.log(this.linea);
+    console.log('usuarios',this.usuariosService.usuarios);
+    this.estado = this.linea.estado;
     this.cargarDatos();
   }
   cerrarModal() {
     this.modalCtrl.dismiss();
   }
-
+  async loadBancos(){
+    this.bancos = [];
+let bancos = await this.bancosService.syncGetCompaniaBancosByIdToPromise(1);
+this.bancos =
+bancos.map((banco) => ({
+value:banco.id,
+label:banco.nombrE_BANCO
+}))
+console.log('bancos',bancos);
+  }
+     updateBanco($event){
+    this.linea.iD_BANCO = $event.value;
+    console.log('event',$event, 'usuario', this,this.linea)
+  }
   async cargarDatos() {
+    this.loadBancos();
     let usuarios = await this.usuariosService.syncGetUsuariosToPromise();
     let usuario = usuarios.find((u) => u.usuario == this.linea.usuario);
     console.log('usuarios', usuarios);
@@ -215,6 +237,7 @@ export class LineaGastosPage implements OnInit {
           text: 'Continuar',
           role: 'confirm',
           handler: () => {
+            this.estado = this.linea.estado;
             this.actualizar();
           },
         },
@@ -226,7 +249,36 @@ export class LineaGastosPage implements OnInit {
     const { role } = await alert.onDidDismiss();
   }
 
+    async actualizarLinea() {
+
+
+    const alert = await this.alertCtrl.create({
+      header: 'Control de Viáticos',
+      subHeader: '¿Desea actualizar la linea anticipo?',
+      mode: 'ios',
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+          handler: () => {},
+        },
+        {
+          text: 'Continuar',
+          role: 'confirm',
+          handler: () => {
+            this.actualizarL();
+          },
+        },
+      ],
+    });
+
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+  }
+
   actualizar() {
+
     this.alertasService.presentaLoading('Guardando cambios...');
     this.linea.estado = 'A';
     this.lineasAnticiposService.syncPutLineaAnticipoToPromise(this.linea).then(
@@ -244,6 +296,60 @@ export class LineaGastosPage implements OnInit {
           'Lo sentimos algo salio mal!..'
         );
       }
+    );
+  }
+
+
+   async actualizarL() {
+
+
+    this.linea.restante =(this.linea.monto - this.linea.utilizado);
+    this.alertasService.presentaLoading('Guardando cambios...');
+    this.lineasAnticiposService.syncPutLineaAnticipoToPromise(this.linea).then(
+      async (resp: LineaAnticipo) => {
+     this.actualizarAnticipo();
+      },
+      (error) => {
+        this.alertasService.loadingDissmiss();
+        this.alertasService.message(
+          'Control de Viáticos',
+          'Lo sentimos algo salio mal!..'
+        );
+      }
+    );
+  }
+
+    async actualizarAnticipo() {
+    let anticipo: any =
+      await this.adelantosService.syncGetAdelantoViaticoIDToPromise(
+        this.linea.iD_ANTICIPO
+      );
+    anticipo = anticipo.length > 0 ? anticipo[0] : [];
+    if (anticipo) {
+      anticipo.monto = 0;
+      anticipo.utilizado = 0;
+      anticipo.restante = 0;
+      anticipo.excedente = 0;
+      let lineas =
+        await this.lineasAnticiposService.syncGetLineasAnriciposToPromise(
+          this.linea.iD_ANTICIPO
+        );
+
+      for (let l = 0; l < lineas.length; l++) {
+        anticipo.monto += lineas[l].monto;
+        anticipo.utilizado += lineas[l].utilizado;
+        anticipo.restante += lineas[l].restante;
+        anticipo.excedente += lineas[l].excedente;
+      }
+
+      await this.adelantosService.syncPuttAdelantoViaticosToPromise(anticipo);
+      console.log('linea', this.linea, 'anticipo', anticipo, 'lineas', lineas);
+    }
+   console.log('anticipo',anticipo);
+    await this.alertasService.loadingDissmiss();
+    this.alertasService.message(
+      'Control de Viáticos',
+      'Linea Anticipo Completada!..'
     );
   }
 }

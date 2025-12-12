@@ -2,29 +2,15 @@
 <ion-content>
   <div class="container">
     <div class="header">
-      <h1>{{ data.length }} Solicitudes</h1>
+      <h1>{{ data.length }} Gestión Solicitudes</h1>
     </div>
     <div class="filters">
       <div class="left">
         <select>
           <option>Todas las Solicitudes</option>
         </select>
-        <button
-          (click)="tableOptions($event)"
-          *ngIf="usuariosService.moduloAcceso.r"
-        >
-          <i>
-            <img
-              src="assets/google_icons/page_info_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
-              alt=""
-            />
-          </i>
-          <ion-label *ngIf="!isSmallScreen"> Filtros </ion-label>
-        </button>
-        <button
-          (click)="descargarDatos()"
-          *ngIf="usuariosService.moduloAcceso.r"
-        >
+
+        <button>
           <i>
             <img
               src="assets/google_icons/download_24dp_FFF_FILL0_wght400_GRAD0_opsz24.svg"
@@ -35,160 +21,266 @@
         </button>
       </div>
       <div class="right">
-        <button
-          class="create-columns"
-          (click)="crearAnticipo()"
-          *ngIf="usuariosService.moduloAcceso.c"
-        >
+        <button class="create-columns">
           <i>
             <img
-              src="assets/google_icons/add_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+              src="assets/google_icons/page_info_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
               alt=""
             />
           </i>
-          Nuevo Anticipo
+          Filtros
         </button>
       </div>
     </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th [attr.colspan]="isSmallScreen ? 1 : 5">
-            <input
-              class="search-bar"
-              type="text"
-              placeholder="Buscar {{filtro.nombre}}"
-              (input)="updateFilter($event,filtro)"
-            />
-          </th>
-          <th [attr.colspan]="isSmallScreen ? 1 : 4">
-            <div class="search-right">
-              <ion-label *ngIf="!isSmallScreen">Mostrando</ion-label>
-              <select [(ngModel)]="pageSize">
-                <option value="6">6</option>
-                <option value="10">10</option>
-                <option [value]="data.length">Todas</option>
-              </select>
+    <div class="content">
+      <div class="lead-column">
+        <div class="lead-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <i class="dot open">
+                <img
+                  src="assets/google_icons/fiber_manual_record_24dp_2854C5_FILL1_wght400_GRAD0_opsz24.svg"
+                  alt=""
+                />
+              </i>
+              <label for="" class="open">Pendientes</label>
             </div>
-          </th>
-        </tr>
-        <tr>
-          <th *ngIf="!isSmallScreen">
-            <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
-          </th>
-          <th>ANTICIPO</th>
-          <th *ngIf="!isSmallScreen">SUCURSAL</th>
-          <th *ngIf="!isSmallScreen">USUARIO</th>
-          <th *ngIf="!isSmallScreen">ESTADO</th>
-          <th *ngIf="!isSmallScreen">MONEDA</th>
-          <th *ngIf="!isSmallScreen">MONTO</th>
-          <th *ngIf="!isSmallScreen">OPCIONES</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          *ngFor="let item of paginatedData; let i = index"
-          class="animate__animated animate__fadeInUp"
-        >
-          <td *ngIf="!isSmallScreen">
-            <ion-checkbox [(ngModel)]="item.seleccionado"></ion-checkbox>
-          </td>
-          <td>{{item.asiento || 'Sin Definir'}}</td>
-          <td *ngIf="!isSmallScreen">
-            <div class="column-info">
-              <div>
-                <div class="column-name">
-                  {{item.iD_SUCURSAL | sucursales : 'id'}}
+            <div class="card-header-right">
+              <ion-badge class="badge" mode="ios">
+                {{ getTotalSolicitudesEstado('P') }} Items
+              </ion-badge>
+            </div>
+          </div>
+          <div class="lead-column-content">
+            <ng-template ngFor let-solicitud [ngForOf]="data">
+              <ng-template [ngIf]="solicitud.estado ==='P'">
+                <div class="card-content" (click)="editarElemento(solicitud)">
+                  <ion-item lines="none">
+                    <ion-avatar slot="start">
+                      <img src="assets/user.png" />
+                    </ion-avatar>
+                    <ion-label>
+                      {{solicitud.iD_USUARIO | usuarios : 'id'}}
+                      <ion-note>
+                        <ion-icon name="time-outline"></ion-icon>
+                        {{solicitud.fechA_INICIO | date}}
+                      </ion-note>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="location-outline"></ion-icon>
+                      <ion-label>
+                        {{solicitud.iD_SUCURSAL | sucursales : 'id'}}
+                      </ion-label>
+                    </div>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="document-text-outline"></ion-icon>
+                      <ion-label> {{ solicitud.titulo }} </ion-label>
+                    </div>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="cash-outline"></ion-icon>
+                      <ion-label>
+                        Total {{ solicitud.montO_SOLICITADO | colones }}
+                      </ion-label>
+                    </div>
+                  </ion-item>
                 </div>
-              </div>
+              </ng-template>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+      <div class="lead-column">
+        <div class="lead-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <i class="dot open">
+                <img
+                  src="assets/google_icons/fiber_manual_record_24dp_2854C5_FILL1_wght400_GRAD0_opsz24.svg"
+                  alt=""
+                />
+              </i>
+              <label for="" class="open">En Aprobacion</label>
             </div>
-          </td>
-          <td *ngIf="!isSmallScreen">{{item.iD_USUARIO | usuarios : 'id'}}</td>
-          <td *ngIf="!isSmallScreen">
-            <span
-              class="status-badge"
-              [ngClass]="{ 'pending': item.estado == 'P','completed': item.estado == 'A','canceled': item.estado == 'R'}"
-            >
-              {{ item.estado == 'A' ? 'Aprobado' : item.estado == 'R' ?
-              'Rechazado' : item.estado == 'F' ? 'Finalizado' : 'Pendiente' }}
-            </span>
-          </td>
+            <div class="card-header-right">
+              <ion-badge class="badge" mode="ios">
+                {{ getTotalSolicitudesEstado('RA') }} Items
+              </ion-badge>
+            </div>
+          </div>
+          <div class="lead-column-content">
+            <ng-template ngFor let-solicitud [ngForOf]="data">
+              <ng-template [ngIf]="solicitud.estado ==='RA'">
+                <div class="card-content" (click)="editarElemento(solicitud)">
+                  <ion-item lines="none">
+                    <ion-avatar slot="start">
+                      <img src="assets/user.png" />
+                    </ion-avatar>
+                    <ion-label>
+                      {{solicitud.iD_USUARIO | usuarios : 'id'}}
+                      <ion-note>
+                        <ion-icon name="time-outline"></ion-icon>
+                        {{solicitud.fechA_INICIO | date}}
+                      </ion-note>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="location-outline"></ion-icon>
+                      <ion-label>
+                        {{solicitud.iD_SUCURSAL | sucursales : 'id'}}
+                      </ion-label>
+                    </div>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="document-text-outline"></ion-icon>
+                      <ion-label> {{ solicitud.titulo }} </ion-label>
+                    </div>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="cash-outline"></ion-icon>
+                      <ion-label>
+                        Total {{ solicitud.montO_SOLICITADO | colones }}
+                      </ion-label>
+                    </div>
+                  </ion-item>
+                </div>
+              </ng-template>
+            </ng-template>
+          </div>
+        </div>
+      </div>
 
-          <td>{{item.moneda}}</td>
-          <td>
-            {{ item.montO_SOLICITADO | colones : 2 : '.' : ',' : item.moneda }}
-          </td>
+      <div class="lead-column">
+        <div class="lead-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <i class="dot elevated">
+                <img
+                  src="assets/google_icons/fiber_manual_record_24dp_F19E39_FILL1_wght400_GRAD0_opsz24.svg"
+                  alt=""
+                />
+              </i>
+              <label for="" class="elevated">Rechazadas</label>
+            </div>
+            <div class="card-header-right">
+              <ion-badge class="badge" mode="ios">
+                {{ getTotalSolicitudesEstado('R') }} Items
+              </ion-badge>
+            </div>
+          </div>
+          <div class="lead-column-content">
+            <ng-template ngFor let-solicitud [ngForOf]="data">
+              <ng-template [ngIf]="solicitud.estado ==='R'">
+                <div class="card-content" (click)="editarElemento(solicitud)">
+                  <ion-item lines="none">
+                    <ion-avatar slot="start">
+                      <img src="assets/user.png" />
+                    </ion-avatar>
+                    <ion-label>
+                      {{solicitud.iD_USUARIO | usuarios : 'id'}}
+                      <ion-note>
+                        <ion-icon name="time-outline"></ion-icon>
+                        {{solicitud.fechA_INICIO | date}}
+                      </ion-note>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="location-outline"></ion-icon>
+                      <ion-label>
+                        {{solicitud.iD_SUCURSAL | sucursales : 'id'}}
+                      </ion-label>
+                    </div>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="document-text-outline"></ion-icon>
+                      <ion-label> {{ solicitud.titulo }} </ion-label>
+                    </div>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="cash-outline"></ion-icon>
+                      <ion-label>
+                        Total {{ solicitud.montO_SOLICITADO | colones }}
+                      </ion-label>
+                    </div>
+                  </ion-item>
+                </div>
+              </ng-template>
+            </ng-template>
+          </div>
+        </div>
+      </div>
 
-          <td>
-            <div class="action-btns">
-              <button
-                class="btn-icon"
-                (click)="editarElemento(item)"
-                title="Detalle Usuario"
-                *ngIf="usuariosService.moduloAcceso.u"
-              >
-                <i>
-                  <img
-                    src="assets/google_icons/edit_square_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
-                    alt=""
-                  />
-                </i>
-              </button>
-              <!-- <button
-                class="btn-icon"
-                title="Eliminar Usuario"
-                (click)="borrarElemento(item)"
-                *ngIf="usuariosService.moduloAcceso.d"
-              >
-                <i>
-                  <img
-                    src="assets/google_icons/delete_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
-                    alt=""
-                  />
-                </i>
-              </button> -->
+      <div class="lead-column">
+        <div class="lead-card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <i class="dot in-progress">
+                <img src="assets/google_icons/fiber.svg" alt="" />
+              </i>
+              <label for="" class="in-progress">Aprobadas</label>
             </div>
-          </td>
-        </tr>
-        <!-- More rows would be added here -->
-      </tbody>
-      <tfoot>
-        <tr>
-          <td [attr.colspan]="isSmallScreen ? 2 : 9">
-            <div class="pagination">
-              <span>Total {{ paginatedData.length }} | {{ data.length }}</span>
-              <div class="pagination-controls">
-                <button
-                  class="btn-page"
-                  [disabled]="currentPage === 1"
-                  (click)="previousPage()"
-                >
-                  <i>
-                    <img
-                      src="assets/google_icons/chevron_backward_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg"
-                      alt=""
-                    />
-                  </i>
-                </button>
-                <span>{{ currentPage }} of {{ totalPages }}</span>
-                <button
-                  class="btn-page"
-                  [disabled]="currentPage === totalPages"
-                  (click)="nextPage()"
-                >
-                  <i>
-                    <img
-                      src="assets/google_icons/chevron_forward_24dp_E8EAED_FILL0_wght400_GRAD0_opsz24.svg"
-                      alt=""
-                    />
-                  </i>
-                </button>
-              </div>
+            <div class="card-header-right">
+              <ion-badge class="badge" mode="ios"
+                >{{ getTotalSolicitudesEstado('A') }} Items
+              </ion-badge>
             </div>
-          </td>
-        </tr>
-      </tfoot>
-    </table>
+          </div>
+
+          <div class="lead-column-content">
+            <ng-template ngFor let-solicitud [ngForOf]="data">
+              <ng-template [ngIf]="solicitud.estado ==='A'">
+                <div class="card-content" (click)="editarElemento(solicitud)">
+                  <ion-item lines="none">
+                    <ion-avatar slot="start">
+                      <img src="assets/user.png" />
+                    </ion-avatar>
+                    <ion-label>
+                      {{solicitud.iD_USUARIO | usuarios : 'id'}}
+                      <ion-note>
+                        <ion-icon name="time-outline"></ion-icon>
+                        {{solicitud.fechA_INICIO | date}}
+                      </ion-note>
+                    </ion-label>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="location-outline"></ion-icon>
+                      <ion-label>
+                        {{solicitud.iD_SUCURSAL | sucursales : 'id'}}
+                      </ion-label>
+                    </div>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="document-text-outline"></ion-icon>
+                      <ion-label> {{ solicitud.titulo }} </ion-label>
+                    </div>
+                  </ion-item>
+                  <ion-item lines="none">
+                    <div class="flex-container">
+                      <ion-icon name="cash-outline"></ion-icon>
+                      <ion-label>
+                        Total {{ solicitud.montO_SOLICITADO | colones }}
+                      </ion-label>
+                    </div>
+                  </ion-item>
+                </div>
+              </ng-template>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </ion-content>

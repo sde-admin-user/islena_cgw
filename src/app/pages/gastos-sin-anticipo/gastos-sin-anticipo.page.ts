@@ -109,6 +109,7 @@ export class GastosSinAnticipoPage {
         await this.periodosLiquidacionesService.syncGetPeriodoLiquidacionesBySucursalToPromise(
           1
         );
+        
       console.log('Liquidaciones:', resp);
 
       this.liquidaciones = resp || []; // Asegura que no sea null
@@ -326,11 +327,11 @@ export class GastosSinAnticipoPage {
         },
       ],
       inputs: [
-        {
-          label: 'Dolares',
-          type: 'radio',
-          value: '$',
-        },
+        // {
+        //   label: 'Dolares',
+        //   type: 'radio',
+        //   value: '$',
+        // },
         {
           label: 'Colones',
           type: 'radio',

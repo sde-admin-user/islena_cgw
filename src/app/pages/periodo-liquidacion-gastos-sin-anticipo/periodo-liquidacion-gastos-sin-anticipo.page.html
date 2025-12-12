@@ -10,7 +10,17 @@
     </ion-button>
 
     <ion-title class="title-style"> Periodo Liquidación</ion-title>
-
+    <select slot="end" *ngIf="periodoLiquidacion" class="custom-select" name="tipoMonto" [(ngModel)]="periodoLiquidacion.tipO_LIQUIDACION">
+  <option value="">Seleccionar</option>
+  <option value="DI">Liquidación Diaria</option>
+  <option value="SM">Liquidación Semanal</option>
+  <option value="QN">Liquidación Quincenal</option>
+  <option value="BS">Liquidación Bisemanal</option>
+  <option value="MS">Liquidación Mensual</option>
+  <option value="BM">Liquidación Bimestral</option>
+  <option value="TM">Liquidación Trimestral</option>
+  <option value="AN">Liquidación Anual</option>
+</select>
     <ion-button
       fill="clear"
       color="dark"
@@ -22,6 +32,7 @@
       <ion-icon style="margin-right: 10px" name="search"></ion-icon>
       Usuarios
     </ion-button>
+
   </ion-toolbar>
 </ion-header>
 
@@ -57,7 +68,7 @@
                   [(ngModel)]="periodoLiquidacion.moneda"
                 >
                   <option value="C">₡</option>
-                  <option value="D">$</option>
+                  <!-- <option value="D">$</option> -->
                 </select>
               </ion-col>
               <ion-col size="4">
@@ -101,6 +112,7 @@
                   name="fechA_FINAL"
                   [readonly]="true"
                   class="input"
+                    (click)="fecha('fechaFin')"
                   ngModel="{{periodoLiquidacion.fechA_FINAL  | date}}"
                 />
               </ion-col>
@@ -178,16 +190,17 @@
       <ion-item lines="full" class="custom-item">
         <ion-grid>
           <ion-row>
-            <ion-col size="3" class="center-celement">
+            <ion-col size="2" class="center-celement">
               <ion-checkbox (ionChange)="selectAll($event)"></ion-checkbox>
+            </ion-col>
+                <ion-col size="5" class="center-celement">
+           Colaborador
             </ion-col>
             <ion-col size="3" class="center-celement">
               <ion-label>Usuario</ion-label>
             </ion-col>
-            <ion-col size="3" class="center-celement">
-              <ion-label>Monto</ion-label>
-            </ion-col>
-            <ion-col size="3" class="center-celement">
+
+            <ion-col size="2" class="center-celement">
               <ion-label>Opciones</ion-label>
             </ion-col>
           </ion-row>
@@ -205,25 +218,22 @@
       <ion-item *ngFor="let item of rows">
         <ion-grid>
           <ion-row>
-            <ion-col size="3">
+            <ion-col size="2">
               <ion-checkbox
                 [(ngModel)]="item.selected"
                 (ionChange)="updateSelection(item)"
               ></ion-checkbox>
             </ion-col>
-            <ion-col size="3">
-              <!-- <ion-label  >{{ item.usuario }}</ion-label> -->
+            <ion-col size="5">
+   
               <ion-label>{{ item.nombre }}</ion-label>
             </ion-col>
-            <ion-col size="3">
-              <ion-input
-                readonly
-                type="number"
-                [(ngModel)]="item.monto"
-                debounce="100"
-              ></ion-input>
+     <ion-col size="2">
+              <ion-label  >{{ item.usuario }}</ion-label>
+
             </ion-col>
-            <ion-col size="3">
+
+            <ion-col size="2">
               <ion-button fill="clear" (click)="borrarElemento(item)">
                 <ion-icon
                   color="danger"
@@ -271,7 +281,7 @@
             (click)="currentStep = flujoStep.id;currentStepOpen = !currentStepOpen"
             [ngClass]="{'accordion-header': currentStep === flujoStep.id && currentStepOpen}"
           >
-            <ion-label class="header-label">
+          <ion-label class="header-label ion-text-wrap">
               {{flujoStep.niveL_APROBACION}} . {{flujoStep.nombrE_FLUJO}}
             </ion-label>
 

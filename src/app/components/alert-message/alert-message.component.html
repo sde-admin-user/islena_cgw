@@ -1,0 +1,63 @@
+<div
+  class="alert success"
+  [style.bottom.px]="i * top"
+  *ngIf="alertType === 'success'"
+  [ngClass]="{ absolute: absolute }"
+>
+  ✅ {{ message }}
+  <button
+    *ngIf="closeAlerButton"
+    class="close-btn"
+    onclick="this.parentElement.classList.add('hide')"
+  >
+    ×
+  </button>
+</div>
+
+<div
+  class="alert error"
+  [style.bottom.px]="i * top"
+  [ngClass]="{ absolute: absolute }"
+  *ngIf="alertType === 'error'"
+>
+  ❌ {{ message }}
+  <button
+    *ngIf="closeAlerButton"
+    class="close-btn"
+    onclick="this.parentElement.classList.add('hide')"
+  >
+    ×
+  </button>
+</div>
+
+<div
+  class="alert warning"
+  [style.bottom.px]="i * top"
+  *ngIf="alertType === 'warning'"
+  [ngClass]="{ absolute: absolute }"
+>
+  ⚠️ {{ message }}
+  <button
+    *ngIf="closeAlerButton"
+    class="close-btn"
+    onclick="this.parentElement.classList.add('hide')"
+  >
+    ×
+  </button>
+</div>
+
+<div
+  class="alert info"
+  [style.bottom.px]="i * top"
+  *ngIf="alertType === 'info'"
+  [ngClass]="{ absolute: absolute }"
+>
+  ℹ️ {{ message }}
+  <button
+    *ngIf="closeAlerButton"
+    class="close-btn"
+    onclick="this.parentElement.classList.add('hide')"
+  >
+    ×
+  </button>
+</div>

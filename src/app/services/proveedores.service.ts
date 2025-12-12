@@ -32,6 +32,12 @@ export class ProveedoresService {
     const URL = this.getAPI('get/proveedores/softland');
     return this.http.get<any[]>(URL);
   }
+  private getProveedoresSoftlandContribuyente(contribuyente: string) {
+    let URL = this.getAPI('get/proveedores/softland?contribuyente=');
+        URL = URL + contribuyente;
+    return this.http.get<any[]>(URL);
+  }
+
   private postProveedor(proveedor: any) {
     const URL = this.getAPI('post/proveedor');
     const options = {
@@ -75,6 +81,10 @@ export class ProveedoresService {
   syncGetProveedoresByIdGastoToPromise(idGasto: number) {
     return this.getProveedoresByIdGasto(idGasto).toPromise();
   }
+  syncGetProveedoresSoflandContribuyenteToPromise(contribuyente: string) {
+    return this.getProveedoresSoftlandContribuyente(contribuyente).toPromise();
+  }
+
   syncGetProveedoresToPromise() {
     return this.getProveedores().toPromise();
   }

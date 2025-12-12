@@ -4,8 +4,8 @@
   menuId="cuentas-gastos-menu"
   contentId="cuentas-gastos-content"
 >
-  <ion-header>
-    <ion-toolbar>
+  <ion-header mode="ios">
+    <ion-toolbar mode="md">
       <ion-button (click)="abrirMenu()" fill="clear" mode="ios" slot="start">
         <ion-icon color="dark" name="close-outline"></ion-icon>
       </ion-button>
@@ -54,7 +54,7 @@
           <select name="estado" id="estado" [(ngModel)]="banco.iD_MONEDA">
             <option value="" disabled selected>Seleccionar</option>
             <option value="C">Colones</option>
-            <option value="D">Dolares</option>
+            <!-- <option value="D">Dolares</option> -->
           </select>
         </ion-col>
         <ion-col size="12">

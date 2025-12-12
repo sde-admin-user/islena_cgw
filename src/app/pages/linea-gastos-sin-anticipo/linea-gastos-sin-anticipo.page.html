@@ -10,18 +10,85 @@
 </ion-header>
 
 <ion-content>
+
+ <ion-grid>
+    <ion-row>
+      <ion-col size="6">
+        <label for="" class="label">Colaborador</label>
+        <input
+          readonly
+          type="text"
+          class="input"
+          placeholder="Colaborador"
+          [value]="linea.usuario | usuarios:'usuario'"
+        />
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">Usuario</label>
+        <input
+          name="monto"
+          type="text"
+          class="input"
+          placeholder="usuario"
+          [(ngModel)]="linea.usuario"
+          readonly
+        />
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">Estado</label>
+        <select name="estado" [(ngModel)]="linea.estado" [disabled]="linea.estado === 'X'">
+          <option value="X" *ngIf="linea.estado === 'X'">Sin Iniciar</option>
+          <option value="P">En Proceso</option>
+          <option value="RA">Requiere Aprobacion</option>
+          <option value="A">Aprobado</option>
+          <option value="R">Rechazado</option>
+          <option value="C">Cancelado</option>
+        </select>
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">Monto</label>
+        <input
+          name="monto"
+          type="number"
+          class="input"
+          placeholder="0"
+          [(ngModel)]="linea.monto"
+          [readonly]="linea.estado !=='X' ?  true : false"
+        />
+      </ion-col>
+
+
+    </ion-row>
+  </ion-grid>
   <div class="tabs">
-    <div class="tab active" onclick="openTab(event, 'tab1')">
-      <ion-icon name="list-outline"></ion-icon> Todos los gastos
+    <div class="tab" [ngClass]="{'active': tab === 'A'}" (click)="openTab('A')">
+
+      <i>
+        <img src="assets/google_icons/format_list_bulleted_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg" alt="t">
+      </i>
+
+      Todos los gastos
   </div>
-  <div class="tab" onclick="openTab(event, 'tab2')">
-      <ion-icon name="card-outline"></ion-icon> Tarjeta
+  <div class="tab" (click)="openTab('T')" [ngClass]="{'active': tab === 'T'}" >
+
+  <i>
+    <img src="assets/google_icons/credit_card_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg" alt="t">
+  </i>
+    Tarjeta
   </div>
-  <div class="tab" onclick="openTab(event, 'tab3')">
-      <ion-icon name="cash-outline"></ion-icon> Efectivo
+  <div class="tab" (click)="openTab('E')" [ngClass]="{'active': tab === 'E'}" >
+    <i>
+      <img src="assets/google_icons/payments_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg" alt="t">
+    </i>
+
+      Efectivo
   </div>
-  <div class="tab" onclick="openTab(event, 'tab4')">
-      <ion-icon name="phone-portrait-outline"></ion-icon> SINPE
+  <div class="tab" (click)="openTab('S')" [ngClass]="{'active': tab === 'S'}" >
+    <i>
+      <img src="assets/google_icons/smartphone_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg" alt="t">
+    </i>
+
+      SINPE
   </div>
 
 </div>
@@ -46,3 +113,15 @@
     </ion-item>
   </ion-list>
 </ion-content>
+<ion-footer *ngIf="estado ==='RA' || estado ==='R' || estado ==='A'" class="ion-no-border">
+  <ion-toolbar class="ion-no-border">
+    <ion-button
+      (click)="actualizarLinea()"
+      color="dark"
+      mode="ios"
+      class="ion-margin"
+      expand="block"
+      >Editar Linea Anticipo</ion-button
+    >
+  </ion-toolbar>
+</ion-footer>

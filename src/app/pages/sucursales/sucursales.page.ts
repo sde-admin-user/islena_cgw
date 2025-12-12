@@ -39,11 +39,10 @@ export class SucursalesPage {
 
   pageSize = 6;
   currentPage = 1;
-  filtro: filtros = { nombre: 'Nombre', filtro: 'nombre' };
+  filtro: filtros = { nombre: 'Sucursal', filtro: 'nombrE_SUCURSAL' };
   filtros: any = [
-    { nombre: 'Usuario', filtro: 'usuario' },
-    { nombre: 'Nombre', filtro: 'nombre' },
-    { nombre: 'Apellido', filtro: 'apellido' },
+    { nombre: 'Sucursal', filtro: 'nombrE_SUCURSAL' },
+    { nombre: 'Código', filtro: 'codigO_SUCURSAL' },
   ];
   sucursal = {
     id: null, // ID autoincrementable (starts from 1)
@@ -55,19 +54,19 @@ export class SucursalesPage {
     estado: 'A', // Status of the branch ('A' for active, etc.)
     fechA_CREACION: new Date(), // Creation date (default to current date in actual DB)
     fechA_EDICION: new Date(), // Edit date (nullable)
-    creadO_POR: 'sdeadmin', // User who created the record
+    creadO_POR: this.usuariosService.usuario.usuario, // User who created the record
     editadO_POR: null, // User who edited the record (nullable)
   };
-  departamento:any = {
+  departamento: any = {
     id: null,
-    iD_SUCURSAL:this.sucursal.id,
-    codigO_DEPARTAMENTO:null,
-    nombrE_DEPARTAMENTO:null,
-    descripcion:null
-  }
-gestionarDepartamento = false;
-departamentos:any[]=[];
-indexDepartamento = null;
+    iD_SUCURSAL: this.sucursal.id,
+    codigO_DEPARTAMENTO: null,
+    nombrE_DEPARTAMENTO: null,
+    descripcion: null,
+  };
+  gestionarDepartamento = false;
+  departamentos: any[] = [];
+  indexDepartamento = null;
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -81,7 +80,7 @@ indexDepartamento = null;
     public menuCtrl: MenuController,
     public sucursalesService: SucursalesService,
     public centrosDeCostoServie: UsuarioCentrosCostosService,
-    public departamentosService:DepartamentosService
+    public departamentosService: DepartamentosService
   ) {
     this.checkScreenSize();
   }
@@ -93,28 +92,43 @@ indexDepartamento = null;
     this.isSmallScreen = window.innerWidth < 768;
   }
   resetearDatos() {
-    this.indexDepartamento = null;
-    this.departamentos = [];
+    this.data = [];
+    this.temp = [];
+
+    this.pageSize = 6;
+    this.currentPage = 1;
+
+    this.filtro = { nombre: 'Sucursal', filtro: 'nombrE_SUCURSAL' };
+    this.filtros = [
+      { nombre: 'Sucursal', filtro: 'nombrE_SUCURSAL' },
+      { nombre: 'Código', filtro: 'codigO_SUCURSAL' },
+    ];
+
     this.sucursal = {
-      id: null, // ID autoincrementable (starts from 1)
-      nombrE_SUCURSAL: null, // Name of the branch
-      codigO_SUCURSAL: null, // Branch code
-      telefono: null, // Phone number of the branch
-      correO_ELECTRONICO: null, // Email address
-      descripcion: null, // Description of the branch (optional)
-      estado: 'A', // Status of the branch ('A' for active, etc.)
-      fechA_CREACION: new Date(), // Creation date (default to current date in actual DB)
-      fechA_EDICION: new Date(), // Edit date (nullable)
-      creadO_POR: 'sdeadmin', // User who created the record
-      editadO_POR: null, // User who edited the record (nullable)
+      id: null,
+      nombrE_SUCURSAL: null,
+      codigO_SUCURSAL: null,
+      telefono: null,
+      correO_ELECTRONICO: null,
+      descripcion: null,
+      estado: 'A',
+      fechA_CREACION: new Date(),
+      fechA_EDICION: new Date(),
+      creadO_POR: this.usuariosService.usuario.usuario,
+      editadO_POR: null,
     };
+
     this.departamento = {
       id: null,
-      iD_SUCURSAL:this.sucursal.id,
-      codigO_DEPARTAMENTO:null,
-      nombrE_DEPARTAMENTO:null,
-      descripcion:null
-    }
+      iD_SUCURSAL: null, // Set to null instead of this.sucursal.id since sucursal is reset
+      codigO_DEPARTAMENTO: null,
+      nombrE_DEPARTAMENTO: null,
+      descripcion: null,
+    };
+
+    this.gestionarDepartamento = false;
+    this.departamentos = [];
+    this.indexDepartamento = null;
   }
   async tableOptions(e: Event) {
     const popover = await this.popoverController.create({
@@ -140,7 +154,7 @@ indexDepartamento = null;
     this.resetearDatos();
     this.toggleMenu();
   }
-  // Load user data
+
   cargarDatos() {
     this.alertasService.presentaLoading('Cargando datos...');
     this.sucursalesService.syncGetSucursalesToPromise().then(
@@ -159,13 +173,10 @@ indexDepartamento = null;
     );
   }
 
-  // Lifecycle hook when the page is about to enter
   ionViewWillEnter() {
     this.cargarDatos();
   }
 
-
-  // Update filter based on user input
   updateFilter(event, filtro: filtros) {
     const val = event.target.value.toLowerCase();
     const temp = this.temp.filter(function (d) {
@@ -174,22 +185,19 @@ indexDepartamento = null;
     this.data = temp;
   }
 
-  // Export data to Excel
   descargarDatos() {
     this.excelservice.exportToExcel(
       this.data.filter((e) => e.seleccionado == true).length > 0
         ? this.data.filter((e) => e.seleccionado == true)
         : this.data,
-      'ControlUsuarios'
+      'Sucursales'
     );
   }
 
-  // Get total pages for pagination
   get totalPages(): number {
     return Math.ceil(this.data.length / this.pageSize);
   }
 
-  // Edit user element
   async editarElemento(row) {
     this.resetearDatos();
     let i = this.data.findIndex((e) => e.id == row.id);
@@ -200,7 +208,6 @@ indexDepartamento = null;
     }
   }
 
-  // Delete user element
   borrarElemento(row) {
     let i = this.data.findIndex((e) => e.id == row.id);
     if (i >= 0) {
@@ -208,7 +215,6 @@ indexDepartamento = null;
     }
   }
 
-  // Edit user details
   async editarUsuario(usuario: Usuarios) {
     let rolesArray =
       await this.usuarioMatrizAccesoService.syncGetUsuariosMatrizAccesoByIDtoToPromise(
@@ -226,7 +232,6 @@ indexDepartamento = null;
     });
   }
 
-  // Convert model to data type
   async retornarArreglo(array: any[], id: string, valor: string) {
     let data: data[] = [];
     array.forEach((element, index) => {
@@ -356,7 +361,6 @@ indexDepartamento = null;
     }
   }
 
-
   async postSucursal() {
     try {
       // Show loading indicator
@@ -367,13 +371,13 @@ indexDepartamento = null;
         this.sucursal
       );
 
+      for (let i = 0; i < this.departamentos.length; i++) {
+        this.departamentos[i].iD_SUCURSAL = resp.id;
 
-            for(let i = 0; i < this.departamentos.length; i++){
-              this.departamentos[i].iD_SUCURSAL =  resp.id;
-
-             await this.departamentosService.syncPostDepartamentoToPromise(this.departamentos[i]);
-            }
-
+        await this.departamentosService.syncPostDepartamentoToPromise(
+          this.departamentos[i]
+        );
+      }
 
       // Hide the loading indicator after the API call
       await this.alertasService.loadingDissmiss();
@@ -394,92 +398,85 @@ indexDepartamento = null;
     }
   }
 
-  agregarDepartamento (){
-
+  agregarDepartamento() {
     this.gestionarDepartamento = !this.gestionarDepartamento;
   }
-  guardarDepartamento(){
-
-    if(this.sucursal.id){
-      console.log('guardarDepartamento',this.departamento,this.sucursal,'sucu')
-
-
-if(this.departamento.id){
-
-this.putDepartamento();
-}else {
-
-  this.departamento.iD_SUCURSAL = this.sucursal.id;
-  this.postDepartamento();
-}
-    }else {
- 
-   if(this.indexDepartamento || this.indexDepartamento === 0){
-    this.departamentos[this.indexDepartamento] = {...this.departamento};
-   }else {
-    this.departamentos.push({...this.departamento});
-   }
+  guardarDepartamento() {
+    if (this.sucursal.id) {
+      if (this.departamento.id) {
+        this.putDepartamento();
+      } else {
+        this.departamento.iD_SUCURSAL = this.sucursal.id;
+        this.postDepartamento();
+      }
+    } else {
+      if (this.indexDepartamento || this.indexDepartamento === 0) {
+        this.departamentos[this.indexDepartamento] = { ...this.departamento };
+      } else {
+        this.departamentos.push({ ...this.departamento });
+      }
       this.departamento = {
         id: null,
-        iD_SUCURSAL:this.sucursal.id,
-        codigO_DEPARTAMENTO:null,
-        nombrE_DEPARTAMENTO:null,
-        descripcion:null
-      }
+        iD_SUCURSAL: this.sucursal.id,
+        codigO_DEPARTAMENTO: null,
+        nombrE_DEPARTAMENTO: null,
+        descripcion: null,
+      };
       this.indexDepartamento = null;
-      this.gestionarDepartamento  = false;
+      this.gestionarDepartamento = false;
     }
-
   }
 
-  async postDepartamento(){
-    console.log('postDepartamento',this.departamento,this.sucursal,'sucu')
-    this.departamentosService.syncPostDepartamentoToPromise(this.departamento).then( resp =>{
-this.cargarDeparamentos();
-    }, error =>{
-
-    })
-
+  async postDepartamento() {
+    this.departamentosService
+      .syncPostDepartamentoToPromise(this.departamento)
+      .then(
+        (resp) => {
+          this.cargarDeparamentos();
+        },
+        (error) => {}
+      );
   }
-  async putDepartamento(){
-    this.departamentosService.syncPutDepartamentoToPromise(this.departamento).then( resp =>{
-this.cargarDeparamentos();
-    }, error =>{
 
-    })
-
+  async putDepartamento() {
+    this.departamentosService
+      .syncPutDepartamentoToPromise(this.departamento)
+      .then(
+        (resp) => {
+          this.cargarDeparamentos();
+        },
+        (error) => {}
+      );
   }
-  async cargarDeparamentos(){
+
+  async cargarDeparamentos() {
     this.gestionarDepartamento = false;
     this.departamento = {
       id: null,
-      iD_SUCURSAL:this.sucursal.id,
-      codigO_DEPARTAMENTO:null,
-      nombrE_DEPARTAMENTO:null,
-      descripcion:null
-    }
-    let departamentos = await this.departamentosService.syncGetDepartamentosSucursaltoToPromise(
-      this.sucursal.id
-    );
+      iD_SUCURSAL: this.sucursal.id,
+      codigO_DEPARTAMENTO: null,
+      nombrE_DEPARTAMENTO: null,
+      descripcion: null,
+    };
+    let departamentos =
+      await this.departamentosService.syncGetDepartamentosSucursaltoToPromise(
+        this.sucursal.id
+      );
     this.departamentos = departamentos;
-        console.log('departamentos',departamentos);
   }
 
-  editarDepartamento(item,index){
+  editarDepartamento(item, index) {
     this.gestionarDepartamento = true;
-    this.departamento = {...item};
+    this.departamento = { ...item };
     this.indexDepartamento = index;
-    console.log('this.indexDepartamento ',this.indexDepartamento );
-
   }
 
-  async eliminarDepartamento(item, index){
-    if(this.sucursal.id){
+  async eliminarDepartamento(item, index) {
+    if (this.sucursal.id) {
       await this.departamentosService.syncDeleteDepartamentoToPromise(item.id);
       this.cargarDeparamentos();
-    }else {
+    } else {
       this.departamentos.splice(index, 1);
     }
-
   }
 }

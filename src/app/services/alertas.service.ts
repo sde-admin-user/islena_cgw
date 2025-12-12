@@ -63,18 +63,5 @@ export class AlertasService {
     });
   }
 
-  async messageOculto(header: string, message: string) {
-    await Swal.fire({
-      title: header,
-      text: message,
-      backdrop: false,
-      footer: '<span>¡Has encontrado un mensaje oculto!</span>', // Using footer for subheader
-      icon: 'info',
-      confirmButtonText: 'OK',
-      customClass: {
-        popup: 'my-custom-class' // Optional: add your custom class for styling
-      }
-    });
-  }
 
 }

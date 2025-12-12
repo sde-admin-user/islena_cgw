@@ -1,6 +1,9 @@
 ion-button.save-changes-button {
   margin-right: 20px;
 }
+ion-title {
+  font-weight: bold;
+}
 .return-btn ion-icon {
   color: #121212;
   font-size: 26px;
@@ -307,4 +310,85 @@ ion-label {
  display: flex;
  align-items: center;
  gap: 10px;
+}
+
+ion-menu {
+  --width: 30vw;
+}
+//
+
+.unread-indicator {
+  background: var(--ion-color-primary);
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 100%;
+
+  position: absolute;
+
+  inset-inline-start: 12px;
+  top: 12px;
+}
+
+.metadata-end-wrapper {
+  position: absolute;
+
+  top: 10px;
+  inset-inline-end: 10px;
+
+  font-size: 0.8rem;
+
+  display: flex;
+  align-items: center;
+}
+
+ion-label strong {
+  display: block;
+
+  max-width: calc(100% - 60px);
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+ion-label ion-note {
+  font-size: 0.9rem;
+}
+
+//
+
+.empty-state-container {
+  width: 90%;
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 2rem;
+  text-align: center;
+  background-color: #f5f5f5;
+  border-radius: 8px;
+}
+
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: #777;
+}
+
+.empty-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 0.8rem;
+  color: #444;
+}
+
+.empty-message {
+  font-size: 0.9rem;
+  color: #666;
+  line-height: 1.4;
+}
+.custom-select {
+  background-color: transparent;
+ border: none;
+ outline: none;
 }

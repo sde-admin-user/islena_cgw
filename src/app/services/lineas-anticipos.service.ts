@@ -76,6 +76,22 @@ export class LineasAnticiposService {
     console.log('lineaAnticipo', lineaAnticipo)
     return this.http.put(URL, lineaAnticipo, options);
   }
+
+  private deletelineaAnticipo(id: number) {
+    let URL = this.getAPI('delete/linea/anticipo?id=');
+    URL = URL + id;
+    const options = {
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'Access-Control-Allow-Origin': '*',
+      },
+    };
+    return this.http.delete(URL, options);
+  }
+
+
+
   syncGetLineasAnriciposToPromise(id:number) {
     return this.getLineasAnticipos(id).toPromise();
   }
@@ -98,4 +114,9 @@ export class LineasAnticiposService {
   syncPostLineaAnticipoToPromise(lineaAnticipo: LineaAnticipo) {
     return this.postLineaAnticipo(lineaAnticipo).toPromise();
   }
+
+    syncDeleteLineaAnticipoToPromise(id: any) {
+    return this.deletelineaAnticipo(id).toPromise();
+  }
+
 }

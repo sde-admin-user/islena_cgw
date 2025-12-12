@@ -10,6 +10,7 @@ import { LineaGastosPage } from './linea-gastos.page';
 import { PipesModule } from 'src/app/pipes/pipes.module';
 import { ComponentModule } from 'src/app/components/component.module';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
+import { Select2Module } from 'ng-select2-component';
 
 @NgModule({
   imports: [
@@ -19,7 +20,8 @@ import { NgxDatatableModule } from '@swimlane/ngx-datatable';
     LineaGastosPageRoutingModule,
     PipesModule,
     ComponentModule,
-    NgxDatatableModule
+    NgxDatatableModule,
+    Select2Module
   ],
   declarations: [LineaGastosPage]
 })

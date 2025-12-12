@@ -90,8 +90,8 @@
     </ion-button>
 
     <ion-title class="title-style">
-      Editar Periodo Liquidación #{{ periodoLiquidacion?.id }} |
-      {{ periodoLiquidacion?.iD_SUCURSAL | sucursales: 'id' }}
+      Editar Periodo Liquidación #{{ periodoLiquidacion?.id }}
+
     </ion-title>
 
 
@@ -109,7 +109,20 @@ Comentarios
 <ion-badge style="margin-left: 10px;" color="warning" mode="ios">{{comentarios.length}}</ion-badge>
 </ion-button>
 
-
+<ion-button (click)="clone()"  mode="ios" slot="end" fill="clear" color="dark">
+<ion-icon name="repeat-outline"></ion-icon>
+</ion-button>
+<select disabled="true" slot="end" *ngIf="periodoLiquidacion" class="custom-select" name="tipoMonto" [(ngModel)]="periodoLiquidacion.tipO_LIQUIDACION">
+  <option value="">Seleccionar</option>
+  <option value="DI">Liquidación Diaria</option>
+  <option value="SM">Liquidación Semanal</option>
+  <option value="QN">Liquidación Quincenal</option>
+  <option value="BS">Liquidación Bisemanal</option>
+  <option value="MS">Liquidación Mensual</option>
+  <option value="BM">Liquidación Bimestral</option>
+  <option value="TM">Liquidación Trimestral</option>
+  <option value="AN">Liquidación Anual</option>
+</select>
 
   </ion-toolbar>
 </ion-header>
@@ -118,17 +131,26 @@ Comentarios
 <section class="header_content">
   <aside class="header_content--left">
     <div class="tabs">
-      <div class="tab" [ngClass]="{'active':tabActivo === 'G'}" data-tab="detalles" (click)="activarTab('G')">
+      <div class="tab" [ngClass]="{'active':tabActivo === 'D'}" data-tab="detalles" (click)="activarTab('D')">
 
         <ion-icon name="home-outline"></ion-icon>
         Detalles Generales</div>
       <div class="tab" [ngClass]="{'active':tabActivo === 'U'}" data-tab="usuarios"  (click)="activarTab('U')">
         <ion-icon name="people-outline"></ion-icon>
         Lista de Usuarios</div>
+             <div class="tab" [ngClass]="{'active':tabActivo === 'G'}" data-tab="usuarios"  (click)="activarTab('G')">
+   <ion-icon name="cash-outline"></ion-icon>
+        Lista de Gastos</div>
+        <div class="tab" [ngClass]="{'active':tabActivo === 'A'}" data-tab="adjuntos"  (click)="activarTab('A')">
+          <ion-icon name="attach-outline"></ion-icon>
+          Lista de Adjuntos
+          <ion-badge color="warning" mode="ios">{{adjuntos.length}}</ion-badge>
+
+        </div>
     </div>
 
 
-    <ion-grid *ngIf="periodoLiquidacion && tabActivo === 'G'">
+    <ion-grid *ngIf="periodoLiquidacion && tabActivo === 'D'">
       <ion-row>
         <ion-col>
           <ion-row>
@@ -155,7 +177,7 @@ Comentarios
                 [(ngModel)]="periodoLiquidacion.moneda"
               >
                 <option value="C">₡</option>
-                <option value="D">$</option>
+                <!-- <option value="D">$</option> -->
               </select>
             </ion-col>
             <ion-col size="4">
@@ -277,38 +299,25 @@ Comentarios
     <div class="tab-content active"   *ngIf="tabActivo === 'U'">
       <ion-item lines="full">
         <h3>Participantes del Periodo</h3>
+  <span  slot="end"  style="display:flex;align-items:center;margin-right: 48px;gap: 10px;">
+               <ion-searchbar style="width: 350px;" placeholder="Buscar" mode="ios" [debounce]="250"  ></ion-searchbar>
 
+        <ion-button *ngIf="!periodoLiquidacion.fechA_INICIO" (click)="listaColaboradores()" style="height: 33px;"   color="dark" mode="ios">
+            <ion-icon   name="add"></ion-icon>
+        </ion-button>
+    </span>
       </ion-item>
-      <ion-segment style="border-bottom: 1px solid #f4f4f4;" name="segment" [(ngModel)]="segment" (ionChange)="changeTabs($event)">
-        <ion-segment-button value="P">
-          <ion-label>Pendientes ( {{ p }} )</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="RA">
-          <ion-label>Requieren Aprobación ( {{ ra }} ) </ion-label>
-        </ion-segment-button>
 
-        <ion-segment-button value="A">
-          <ion-label>Aprobadas ( {{ a}} )</ion-label>
-        </ion-segment-button>
-
-
-        <ion-segment-button value="R">
-          <ion-label>Rechazadas ( {{ r }} )</ion-label>
-        </ion-segment-button>
-      </ion-segment>
       <ion-item lines="full"  class="custom-item">
         <ion-grid >
           <ion-row>
-            <ion-col size="3" class="center-celement">
+            <ion-col size="5" class="center-celement">
            Colaborador
             </ion-col>
-            <ion-col size="2" class="center-celement">
+            <ion-col size="3" class="center-celement">
               <ion-label >Usuario</ion-label>
             </ion-col>
-            <ion-col size="3" class="center-celement">
-              <ion-label >Monto</ion-label>
 
-            </ion-col>
             <ion-col size="2" class="center-celement">
               <ion-label >
                 Estado
@@ -330,21 +339,16 @@ Comentarios
         <ion-item lines="full" *ngFor="let item of rows" >
         <ion-grid >
           <ion-row>
-            <ion-col size="3">
+            <ion-col size="5">
               <ion-label  >{{ item.iD_USUARIO | usuarios : 'id'  |  titlecase }}</ion-label>
 
             </ion-col>
-            <ion-col size="2">
+            <ion-col size="3">
 
               <ion-label  >{{ item.usuario   }}</ion-label>
 
             </ion-col>
-            <ion-col size="3">
 
-              {{item.total | colones : 2 : '.' : ',' :
-              periodoLiquidacion?.moneda }}
-
-            </ion-col>
             <ion-col size="2">
               <ion-badge  color="{{getBadgeColor(item.estado)}}"
                 >{{ item.estado === 'P' ? 'Pendiente' : item.estado === 'A'
@@ -358,11 +362,27 @@ Comentarios
               <ion-button fill="clear" (click)="lineaGastos(item)">
                 <ion-icon
                   color="warning"
-                  slot="start"
+
                   name="create"
                 ></ion-icon>
-                <ion-label color="warning">Editar</ion-label>
+
               </ion-button>
+   <ion-button mode="ios"  color="dark" (click)="generarPdf2(item)">
+                <ion-icon
+
+
+                  name="download"
+                ></ion-icon>
+              </ion-button>
+
+                    <!-- <ion-button fill="clear" (click)="deleteLineaAnticipo(item)">
+                <ion-icon
+                  color="danger"
+
+                  name="trash"
+                ></ion-icon>
+
+              </ion-button> -->
             </ion-col>
 
           </ion-row>
@@ -424,6 +444,135 @@ Comentarios
 
 
     </div>
+     <div class="tab-content active"   *ngIf="tabActivo === 'G'">
+      <ion-item lines="full">
+        <h3>Gastos del Anticipo</h3>
+
+      </ion-item>
+      <ion-segment style="border-bottom: 1px solid #f4f4f4;" name="segment" [(ngModel)]="segment" (ionChange)="changeTabs($event)">
+    <ion-segment-button value="I">
+          <ion-label>En Proceso ( {{ i }} )</ion-label>
+        </ion-segment-button>
+        <!-- <ion-segment-button value="P">
+          <ion-label>Pendientes ( {{ p }} )</ion-label>
+        </ion-segment-button> -->
+        <ion-segment-button value="RA">
+          <ion-label>Requieren Aprobación ( {{ ra }} ) </ion-label>
+        </ion-segment-button>
+
+        <ion-segment-button value="A">
+          <ion-label>Aprobadas ( {{ a}} )</ion-label>
+        </ion-segment-button>
+
+
+        <ion-segment-button value="R">
+          <ion-label>Rechazadas ( {{ r }} )</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+
+      <ion-item lines="full"  class="custom-item">
+        <ion-grid >
+          <ion-row>
+
+            <ion-col size="4" class="center-celement">
+        <strong>Gasto</strong>
+            </ion-col>
+                   <ion-col size="2" class="center-celement">
+           <strong>Usuario</strong>
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+             <strong>Fecha</strong>
+
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+                  <strong>Monto</strong>
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+       <strong>Opciones</strong>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+        </ion-item>
+
+      <ion-item *ngIf="totalGastosPorEstado === 0" lines="full">
+        <ion-label class="ion-text-center">No hay gastos que mostrar!</ion-label>
+      </ion-item>
+              <ng-template ngFor let-gasto [ngForOf]="gastos" let-i="index">
+
+                     <ion-item lines="full"  class="custom-item" *ngIf="gasto.estado === this.segment">
+        <ion-grid >
+          <ion-row>
+            <ion-col size="4" class="center-celement">
+         <ion-avatar style="width: 30px;height: 30px;margin-right: 6px;">
+            <img
+              class="column-avatar"
+              src="{{ companyDomainApi }}/ver/archivo/{{ rutaImagesTiposGastos }}/{{imagenT(gasto)}}"
+              onerror="this.onerror=null;this.src='assets/noimage.jpg';"
+              alt="{{ gasto.iD_CUENTA_GASTO }}"
+            />
+           </ion-avatar>
+
+           <label for="descripcion">{{ gasto.descripcion }}</label>
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+   {{ gasto.usuario | usuarios:'usuario' }}
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+              <ion-label >  {{ gasto.fecha | date }} </ion-label>
+
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+              <ion-label >
+                {{ gasto.total | colones }}
+              </ion-label>
+            </ion-col>
+            <ion-col size="2" class="center-celement">
+  <ion-button fill="clear" (click)="gastoDetalle(gasto)">
+                <ion-icon
+                  color="warning"
+                  slot="start"
+                  name="create"
+                ></ion-icon>
+                <ion-label color="warning">Editar</ion-label>
+              </ion-button>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+        </ion-item>
+</ng-template>
+
+
+       </div>
+          <ion-item lines="full"  *ngIf="tabActivo === 'A'">
+        <h3>Lista de Adjuntos</h3>
+
+      </ion-item>
+    <ion-item lines="full" *ngIf="adjuntos.length === 0 && tabActivo === 'A'">
+      <ion-label class="ion-text-center">No hay adjuntos que mostrar</ion-label>
+    </ion-item>
+    <ng-template [ngIf]="tabActivo === 'A'">
+      <ion-item lines="full" *ngFor="let adjunto of adjuntos">
+        <ion-label>{{adjunto.nombrE_ADJUNTO}}</ion-label>
+
+  <!-- View File Icon -->
+  <ion-icon
+    style="cursor: pointer; font-size: 24px"
+    (click)="adjuntosProcesosService.viewFile(adjunto.etiqueta,adjunto.nombrE_ADJUNTO)"
+    slot="end"
+    color="dark"
+    name="eye-outline"
+  ></ion-icon>
+        <ion-icon
+          style="cursor: pointer; font-size: 24px"
+          color="dark"
+          (click)="adjuntosProcesosService.downloadFile(adjunto.etiqueta)"
+          slot="end"
+          name="cloud-download-outline"
+        ></ion-icon>
+      </ion-item>
+    </ng-template>
+
 
   </aside>
   <aside class="header_content--right">
@@ -434,7 +583,7 @@ Comentarios
 
           [ngClass]="{'accordion-header': currentStep === flujoStep.id && currentStepOpen}"
           lines="none">
-          <ion-label class="header-label">
+          <ion-label class="header-label ion-text-wrap">
             {{flujoStep.niveL_APROBACION}} .
             {{flujoStep.nombrE_FLUJO}}
 
@@ -514,8 +663,14 @@ Comentarios
 </div>
   </ion-toolbar>
 </ion-footer>
-<ion-fab-button (click)="generarPdf()" style="position: absolute;right: 31.5%;z-index: 2000;top:35px;" color="any" *ngIf="periodoLiquidacion?.estado  === 'F'">
+<ion-fab-button (click)="generarPdf()" style="position: absolute;right: 31.5%;z-index: 2000;top:35px;" color="any" *ngIf="periodoLiquidacion?.estado  === 'F' && tabActivo  === 'G'">
   <ion-avatar style="height: 40px;">
     <img style="object-fit: contain;height: 40px;" src="assets/pdf.png" alt="">
   </ion-avatar>
   </ion-fab-button>
+
+  <ion-fab-button (click)="adjuntosProcesosService.downloadAllFiles(this.adjuntos)"  style="position: absolute;right: 31.5%;z-index: 2000;top:35px;" color="any" *ngIf="tabActivo  === 'A' && adjuntos.length > 0">
+    <ion-avatar style="height: 40px;">
+      <img style="object-fit: contain;height: 40px;" src="assets/zip.png" alt="">
+    </ion-avatar>
+    </ion-fab-button>

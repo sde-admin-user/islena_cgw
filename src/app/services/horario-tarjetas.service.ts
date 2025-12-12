@@ -37,7 +37,21 @@ export class HorarioTarjetasService {
     };
     return this.http.post(URL, horario, options);
   }
+        private postHorarioTarjetas(horarios:any){
+    const URL = this.getAPI('post/horario/tarjetas');
+    const options = {
+      headers: {
+        'Content-Type':'application/json',
+        'Accept':'application/json',
+        'Access-Control':'*'
+      }
+    }
+    return this.http.post(URL, horarios, options);
 
+  }
+    syncPostHorarioTarjetasToPromise(horarios:any){
+    return this.postHorarioTarjetas(horarios).toPromise();
+  }
   private putHorarioTarjeta(horario: any) {
     let URL = this.getAPI('put/horario/tarjeta?id=');
     URL = URL + horario.id;

@@ -10,11 +10,20 @@
     </ion-button>
 
     <ion-title class="title-style"> Nueva Tarjeta </ion-title>
-
+    <ion-button
+    fill="clear"
+    color="dark"
+    mode="ios"
+    slot="end"
+    (click)="toggleSolicitudesMenu()"
+  >
+    <ion-icon  style="margin-right: 10px;" name="notifications-outline"></ion-icon>
+    Solicitudes
+    <ion-badge style="margin-left: 10px;" color="warning" mode="ios">{{solicitudes.length}}</ion-badge>
+  </ion-button>
     <ion-button
       fill="clear"
       color="dark"
-      expand="block"
       mode="ios"
       slot="end"
    (click)="toggleMenu()"
@@ -27,14 +36,71 @@
 
 
     </ion-button>
+    <span slot="end">
+      <ion-label>Predeterminada</ion-label>
+      <ion-toggle name="predeterminada" [(ngModel)]="tarjeta.predeterminada"></ion-toggle>
+    </span>
   </ion-toolbar>
 </ion-header>
 
+<aside class="side-menu"
+[ngClass]="{'open':isSolicitudesMenuOpen === true}">
+  <ion-header mode="ios">
+    <ion-toolbar mode="md" style="height: 64px;">
+      <ion-button (click)="toggleSolicitudesMenu()" fill="clear" mode="ios" slot="start">
+        <ion-icon color="dark" name="close-outline"></ion-icon>
+      </ion-button>
+      <ion-title>Solicitudes Aprobadas</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <div class="menu-content" >
+    <ion-radio-group [(ngModel)]="solicitudSeleccionada">
+      <ion-item
+        detail="false"
+        *ngFor="let solicitud of solicitudes; let last = last"
+        [lines]="last ? 'none' : 'inset'">
 
-<div class="overlay"    (click)="toggleMenu()"
+     <ion-avatar slot="start">
+      <img [src]="'assets/user.png'" />
+     </ion-avatar>
+
+        <ion-label>
+          <strong>
+            {{ solicitud.iD_USUARIO | usuarios : 'id' }}
+          </strong>
+          <ion-note color="medium" class="ion-text-wrap">
+            Solicitud de tarjeta por {{ solicitud.montO_APROBADO | currency:'CRC':'symbol' }}
+          </ion-note>
+        </ion-label>
+
+        <ion-radio
+          slot="end"
+          [value]="solicitud"
+        ></ion-radio>
+      </ion-item>
+    </ion-radio-group>
+
+  <div class="empty-state-container" *ngIf="solicitudes.length === 0">
+    <ion-icon name="document-text-outline" class="empty-icon"></ion-icon>
+    <div class="empty-title">No hay solicitudes pendientes</div>
+    <div class="empty-message">No se encontraron solicitudes de tarjetas para mostrar en este momento.</div>
+  </div>
+  </div>
+
+  <ion-footer class="menu-footer" mode="ios" *ngIf="solicitudes.length > 0">
+    <ion-toolbar mode="md">
+<ion-button (click)="agregarSolicitudes()"   expand="block" fill="solid" mode="ios" class="ion-margin">
+  Procesar Solicitud
+</ion-button>
+    </ion-toolbar>
+  </ion-footer>
+</aside>
+<div class="overlay" *ngIf="isMenuOpen"    (click)="toggleMenu()"
 [ngClass]="{'active':isMenuOpen === true}"
 ></div>
-
+<div class="overlay" *ngIf="isSolicitudesMenuOpen"    (click)="toggleSolicitudesMenu()"
+[ngClass]="{'active':isSolicitudesMenuOpen === true}"
+></div>
 <aside  class="side-menu "
 [ngClass]="{'open':isMenuOpen === true}"
 >
@@ -81,7 +147,7 @@
 
   </div>
 </aside>
-<ion-content >
+<ion-content  >
 
 
   <div class="container">
@@ -154,11 +220,27 @@
                   <option value="C">Crédito</option>
                   <option value="D">Débito</option>
                   <option value="P">Prepago</option>
+                  <option value="R">Regalo</option> <!-- Gift card -->
+                  <option value="V">Virtual</option> <!-- Solo para uso online -->
               </select>
             </ion-col>
             <ion-col size="12" size-md="6">
               <label for="card-limit" class="label">Límite de Crédito:</label>
               <input type="number" id="card-limit" class="input"  placeholder="Cantidad en €" [(ngModel)]="tarjeta.limitE_DE_CREDITO">
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <label for="card-type" class="label">Red o Marca de Tarjeta:</label>
+              <select id="card-type" class="select" name="marca" [(ngModel)]="tarjeta.iD_MARCA_TARJETA">
+                <option value="V">Visa</option>
+                <option value="M">MasterCard</option>
+                <option value="A">American Express</option>
+                <option value="D">Discover</option>
+
+              </select>
+            </ion-col>
+            <ion-col size="12" size-md="6">
+              <label for="card-limit" class="label">Fecha Creacion:</label>
+              <input type="date" id="card-limit" class="input" name="fechA_CREACION"  readonly [(ngModel)]="tarjeta.fechA_CREACION">
             </ion-col>
             <ion-col size="12" size-md="6">
               <label for="card-type" class="label">Estado de Tarjeta:</label>
@@ -250,3 +332,12 @@
     </div>
   </ion-toolbar>
 </ion-footer>
+<app-alert-message
+  *ngIf="solicitudes.length > 0"
+  [alertType]="'warning'"
+  [top]="20"
+  [i]="1"
+  [absolute]="true"
+  [closeAlerButton]="true"
+  [message]="'Se detectaron solicitudes de tarjetas aprobadas. Por favor, proceda a crear las tarjetas correspondientes.'"
+></app-alert-message>

@@ -3,13 +3,14 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: true,
+  production: false,
   maxCharCodigoProd: 6,
   preURL: 'https://islena.cr/',
   TestURL: '',
   preURL2: 'https://api_isa',
   postURL: 'pruebas/apis/control-viaticos/api/',
   prdMode: false,
+
   // APIS
   // ANTICIPOS
   getAnticipo: 'get/anticipo?id=',

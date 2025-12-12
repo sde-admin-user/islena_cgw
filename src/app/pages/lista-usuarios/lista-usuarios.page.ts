@@ -2,6 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { AlertController, ModalController } from '@ionic/angular';
 import { UsuarioExactus } from 'src/app/models/usuarios';
 import { AlertasService } from 'src/app/services/alertas.service';
+import { SucursalesService } from 'src/app/services/sucursales.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 
 @Component({
@@ -21,11 +22,50 @@ export class ListaUsuariosPage implements OnInit {
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
     public modalCtrl: ModalController,
-    public alertCtrl: AlertController
+    public alertCtrl: AlertController,
+    public sucursalesService: SucursalesService
   ) {}
 
-  ngOnInit() {
-    this.alertasService.presentaLoading('Cargando datos...');
+ngOnInit() {
+  this.alertasService.presentaLoading('Cargando datos...');
+
+  if (this.sucursal === 1) {
+    this.listaUsuarios = []; // Initialize empty array
+    this.usuarios = [];
+    let completedRequests = 0;
+    const totalRequests = this.sucursalesService.sucursales.length;
+
+    for (let s = 0; s < this.sucursalesService.sucursales.length; s++) {
+      this.usuariosService
+        .syncGetUsuariosExactusToPromise(this.sucursalesService.sucursales[s].id)
+        .then(
+          (resp) => {
+            completedRequests++;
+
+            // Only concatenate if response has data
+            if (resp && resp.length > 0) {
+              this.listaUsuarios = this.listaUsuarios.concat(resp);
+              this.usuarios = this.usuarios.concat(resp);
+            }
+
+            // Dismiss loading only when all requests are complete
+            if (completedRequests === totalRequests) {
+              this.alertasService.loadingDissmiss();
+            }
+          },
+          (error) => {
+            completedRequests++;
+            console.error('Error fetching users:', error);
+
+            // Dismiss loading when all requests are complete (even with errors)
+            if (completedRequests === totalRequests) {
+              this.alertasService.loadingDissmiss();
+              this.alertasService.message('APP', 'Lo sentimos algo salió mal..');
+            }
+          }
+        );
+    }
+  } else {
     this.usuariosService
       .syncGetUsuariosExactusToPromise(this.sucursal)
       .then(
@@ -36,10 +76,11 @@ export class ListaUsuariosPage implements OnInit {
         },
         (error) => {
           this.alertasService.loadingDissmiss();
-          this.alertasService.message('APP', 'Lo sentimos algo salio mal..');
+          this.alertasService.message('APP', 'Lo sentimos algo salió mal..');
         }
       );
   }
+}
   agregarUsuario($event, usuario: UsuarioExactus) {
     if (this.listaUsuarios.length < this.usuarios.length) {
       this.listaUsuarios = this.usuarios;

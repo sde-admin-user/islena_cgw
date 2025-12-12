@@ -8,6 +8,8 @@ import { MatrizAccesoService } from 'src/app/services/matriz-acceso.service';
 import { SucursalesService } from 'src/app/services/sucursales.service';
 import { UsuariosMatrizAccesoService } from 'src/app/services/usuarios-matriz-acceso.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
+import { Departamentos } from '../../models/departamentos';
+import { BancosService } from 'src/app/services/bancos.service';
 @Component({
   selector: 'app-editar-usuario',
   templateUrl: './editar-usuario.page.html',
@@ -21,6 +23,7 @@ export class EditarUsuarioPage {
   departamentos:any[] = [];
   selectedRole: any = "";
   sucursales:any[]=[];
+  bancos:any[] = [];
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -28,10 +31,20 @@ export class EditarUsuarioPage {
     public matrizAccesoService: MatrizAccesoService,
     public usuariosMatrizAccesoService: UsuariosMatrizAccesoService,
     public departamentoService: DepartamentosService,
-    public sucursalesService:SucursalesService
+    public sucursalesService:SucursalesService,
+    public bancosService: BancosService
   ) {}
 
-
+  async loadBancos(){
+        this.bancos = [];
+let bancos = await this.bancosService.syncGetCompaniaBancosByIdToPromise(1);
+this.bancos =
+bancos.map((banco) => ({
+value:banco.id,
+label:banco.nombrE_BANCO
+}))
+console.log('bancos',bancos);
+  }
   async cargarSucursales(){
    let idSucural = this.usuario.iD_SUCURSAL;
    this.usuario.iD_SUCURSAL = null;
@@ -44,9 +57,13 @@ export class EditarUsuarioPage {
     this.departamentoService.syncGetDepartamentosSucursaltoToPromise(
       this.usuario.iD_SUCURSAL
     ).then(
-      (departamentos:any) => {
+     async  (departamentos:any) => {
+        let data = departamentos;
+        if(data.length == 0){
+       data =  await this.departamentoService.syncGetDepartamentosSucursaltoToPromise(1)
+        }
 
-        this.departamentos =  departamentos.map ((item) => ({
+        this.departamentos =  data.map ((item) => ({
           value:item.id,
           label:item.nombrE_DEPARTAMENTO
         }))
@@ -55,7 +72,12 @@ export class EditarUsuarioPage {
       (error) => {}
     );
   }
+   updateBanco($event){
+    this.usuario.iD_BANCO = $event.value;
+    console.log('event',$event, 'usuario', this,this.usuario)
+  }
   ionViewWillEnter() {
+    this.loadBancos();
     this.cargarSucursales();
     console.log(this.usuario, 'user');
     console.log(this.matriz, 'matriz');

@@ -4,6 +4,7 @@ import {
   MenuController,
   ModalController,
   PopoverController,
+  ToastController,
 } from '@ionic/angular';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
@@ -15,7 +16,8 @@ import { TableOptionsComponent } from 'src/app/components/table-options/table-op
 import { SucursalesService } from 'src/app/services/sucursales.service';
 import { environment } from 'src/environments/environment';
 import { DepartamentosService } from 'src/app/services/departamentos.service';
-
+import { CargaMasivaComponent } from 'src/app/components/carga-masiva/carga-masiva.component';
+import * as XLSX from 'xlsx';
 interface filtros {
   nombre: any;
   filtro: any;
@@ -35,19 +37,84 @@ export class DepartamentosPage {
   pageSize = 6;
   currentPage = 1;
   filtro: filtros = { nombre: 'Nombre', filtro: 'nombrE_DEPARTAMENTO' };
-  filtros: any = [{ nombre: 'Nombre', filtro: 'nombrE_DEPARTAMENTO' }];
+  filtros: any = [{ nombre: 'Nombre', filtro: 'nombrE_DEPARTAMENTO' },
+        { nombre: 'Código', filtro: 'codigO_DEPARTAMENTO' },
+  ];
 
   departamento: any = {
     id: null,
+    estado: 'A',
     iD_SUCURSAL: null,
     codigO_DEPARTAMENTO: null,
     nombrE_DEPARTAMENTO: null,
     descripcion: null,
+    creadO_POR: this.usuariosService.usuario.usuario, // User who created the record
+    editadO_POR: null, // User who edited the record (nullable)
+    fechA_CREACION: new Date(),
   };
   gestionarDepartamento = false;
   departamentos: any[] = [];
   indexDepartamento = null;
   sucursales: any[] = [];
+tabConfigs: any[] = [
+  { title: 'Limites', sheetReference: 'Limites' },
+];
+
+templateData = {
+  Limites: [
+    {
+      id: null, // Primary Key, Auto-incremented
+      iD_USUARIO: null, // Foreign Key to USUARIOS_SUCURSALES (ID)
+      iD_TIPO_GASTO: null,
+      iD_DEPARTAMENTO: null,
+      iD_PROVEEDOR: null,
+      iD_CATEGORIA: "G",
+      iD_TIPO_LIMITE: "", // VARCHAR(50)
+      nombrE_LIMITE: "", // VARCHAR(255)
+      montO_LIMITE: 0, // DECIMAL(18,2)
+      porcentajE_TOLERANCIA: 0, // DECIMAL(18,2)
+      estado: 'A',
+      creadO_POR: this.usuariosService.usuario.usuario, // User who created the record
+      editadO_POR: null, // User who edited the record (nullable)
+      fechA_CREACION: new Date()
+    },
+  ],
+};
+
+fileInstructions = [
+  'Complete todos los campos obligatorios marcados con *',
+  'El email debe tener un formato válido (ejemplo@dominio.com)',
+  'El teléfono debe contener solo números',
+  'Seleccione un departamento de la lista proporcionada',
+  'No deje celdas vacías en campos requeridos',
+  'Verifique que no haya espacios extra al inicio o final'
+];
+
+// Optional: Exclude columns that shouldn't be editable by users
+excludeColumns = {
+  Limites: [],
+};
+
+// Optional: If you have tabs to exclude (empty in this case)
+excludeTabs: string[] = [];
+
+// Required columns for validation (now per tab)
+requiredColumns = {
+  Limites: [
+    'iD_USUARIO',
+    'iD_TIPO_GASTO',
+    'iD_DEPARTAMENTO',
+    'iD_PROVEEDOR',
+    'iD_CATEGORIA',
+    'iD_TIPO_LIMITE',
+    'nombrE_LIMITE',
+    'montO_LIMITE',
+    'porcentajE_TOLERANCIA',
+    'estado',
+    'creadO_POR',
+    'fechA_CREACION'
+  ],
+};
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -61,7 +128,8 @@ export class DepartamentosPage {
     public menuCtrl: MenuController,
     public sucursalesService: SucursalesService,
     public centrosDeCostoServie: UsuarioCentrosCostosService,
-    public departamentosService: DepartamentosService
+    public departamentosService: DepartamentosService,
+    public toastController: ToastController
   ) {
     this.checkScreenSize();
   }
@@ -79,11 +147,135 @@ export class DepartamentosPage {
     this.departamento = {
       id: null,
       iD_SUCURSAL: null,
+      estado: 'A',
       codigO_DEPARTAMENTO: null,
       nombrE_DEPARTAMENTO: null,
       descripcion: null,
+      creadO_POR: this.usuariosService.usuario.usuario, // User who created the record
+      editadO_POR: null, // User who edited the record (nullable)
+      fechA_CREACION: new Date(),
     };
   }
+
+  resetear(){
+
+ this.isOpen = false;
+
+  this.data = [];
+  this.temp = [];
+
+  this.pageSize = 6;
+  this.currentPage = 1;
+
+  this.filtro = { nombre: 'Nombre', filtro: 'nombrE_DEPARTAMENTO' };
+  this.filtros = [
+    { nombre: 'Nombre', filtro: 'nombrE_DEPARTAMENTO' },
+    { nombre: 'Código', filtro: 'codigO_DEPARTAMENTO' }
+  ];
+
+  this.departamento = {
+    id: null,
+    estado: 'A',
+    iD_SUCURSAL: null,
+    codigO_DEPARTAMENTO: null,
+    nombrE_DEPARTAMENTO: null,
+    descripcion: null,
+    creadO_POR: this.usuariosService.usuario.usuario,
+    editadO_POR: null,
+    fechA_CREACION: new Date()
+  };
+
+  this.gestionarDepartamento = false;
+  this.departamentos = [];
+  this.indexDepartamento = null;
+  this.sucursales = [];
+
+  this.tabConfigs = [
+    { title: 'Limites', sheetReference: 'Limites' }
+  ];
+
+  this.templateData = {
+    Limites: [
+      {
+        id: null,
+        iD_USUARIO: null,
+        iD_TIPO_GASTO: null,
+        iD_DEPARTAMENTO: null,
+        iD_PROVEEDOR: null,
+        iD_CATEGORIA: "G",
+        iD_TIPO_LIMITE: "",
+        nombrE_LIMITE: "",
+        montO_LIMITE: 0,
+        porcentajE_TOLERANCIA: 0,
+        estado: 'A',
+        creadO_POR: this.usuariosService.usuario.usuario,
+        editadO_POR: null,
+        fechA_CREACION: new Date()
+      }
+    ]
+  };
+
+  this.fileInstructions = [
+    'Complete todos los campos obligatorios marcados con *',
+    'El email debe tener un formato válido (ejemplo@dominio.com)',
+    'El teléfono debe contener solo números',
+    'Seleccione un departamento de la lista proporcionada',
+    'No deje celdas vacías en campos requeridos',
+    'Verifique que no haya espacios extra al inicio o final'
+  ];
+
+  this.excludeColumns = {
+    Limites: []
+  };
+
+  this.excludeTabs = [];
+
+  this.requiredColumns = {
+    Limites: [
+      'iD_USUARIO',
+      'iD_TIPO_GASTO',
+      'iD_DEPARTAMENTO',
+      'iD_PROVEEDOR',
+      'iD_CATEGORIA',
+      'iD_TIPO_LIMITE',
+      'nombrE_LIMITE',
+      'montO_LIMITE',
+      'porcentajE_TOLERANCIA',
+      'estado',
+      'creadO_POR',
+      'fechA_CREACION'
+    ]
+  };
+
+  }
+  async cargaMasiva() {
+    const modal = await this.modalCtrl.create({
+      component: CargaMasivaComponent,
+      componentProps: {
+        tabConfigs: this.tabConfigs,
+        templateData: this.templateData,
+        fileInstructions: this.fileInstructions,
+        excludeColumns: this.excludeColumns,
+        excludeTabs: this.excludeTabs,
+        requiredColumns: this.requiredColumns,
+      },
+    });
+    modal.present();
+
+    const { data } = await modal.onWillDismiss();
+    if (data) {
+      console.log('data', data);
+      let dataToPost = data.data.Departamentos;
+      console.log('dataToPost', dataToPost);
+      await this.alertasService.presentaLoading('Guardando datos...');
+      await this.departamentosService.syncPostDepartamentosToPromise(
+        dataToPost
+      );
+      await this.alertasService.loadingDissmiss();
+      this.cargarDatos();
+    }
+  }
+
   async cargarSucursales() {
     let sucursales = await this.sucursalesService.syncGetSucursalesToPromise();
     this.sucursales = sucursales.map((item) => ({
@@ -117,10 +309,7 @@ export class DepartamentosPage {
   }
   // Load user data
   cargarDatos() {
-    this.pageSize = 6;
-    this.currentPage = 1;
-    this.temp = [];
-    this.data = [];
+  this.resetear();
     this.alertasService.presentaLoading('Cargando datos...');
     this.departamentosService.syncGetDepartamentoToPromise().then(
       async (res) => {
@@ -155,14 +344,181 @@ export class DepartamentosPage {
 
   // Export data to Excel
   descargarDatos() {
-    this.excelservice.exportToExcel(
+    // Filter data - selected items if any are selected, otherwise all data
+    const filteredData =
       this.data.filter((e) => e.seleccionado == true).length > 0
         ? this.data.filter((e) => e.seleccionado == true)
-        : this.data,
-      'ControlUsuarios'
+        : this.data;
+
+    if (filteredData.length === 0) {
+      this.showToast('No hay datos para exportar', 'warning');
+      return;
+    }
+
+    // Use the same configuration as the upload component
+    const tabConfigs = [
+      { title: 'Departamentos', sheetReference: 'Departamentos' },
+    ];
+
+    const templateData = {
+      Departamentos: filteredData.map((dept) => ({
+        id: dept.id,
+        estado: dept.estado,
+        iD_SUCURSAL: dept.iD_SUCURSAL,
+        codigO_DEPARTAMENTO: dept.codigO_DEPARTAMENTO,
+        nombrE_DEPARTAMENTO: dept.nombrE_DEPARTAMENTO,
+        descripcion: dept.descripcion,
+        creadO_POR: dept.creadO_POR,
+        editadO_POR: dept.editadO_POR,
+        fechA_CREACION: dept.fechA_CREACION,
+      })),
+    };
+
+    const excludeColumns = {
+      Departamentos: [], // Don't exclude any columns for export
+    };
+
+    // Generate the Excel file using the same logic as the upload component
+    this.generateExcelFile(
+      tabConfigs,
+      templateData,
+      excludeColumns,
+      filteredData.length
+    );
+  }
+  generateExcelFile(
+    tabConfigs: any[],
+    templateData: any,
+    excludeColumns: any,
+    recordCount: number
+  ) {
+    const workbook = XLSX.utils.book_new();
+
+    // Add instructions sheet
+    const fileInstructions = [
+      'Complete todos los campos obligatorios marcados con *',
+      'El ID_SUCURSAL debe corresponder a una sucursal existente',
+      'El CODIGO_DEPARTAMENTO debe ser único para cada sucursal',
+      'El NOMBRE_DEPARTAMENTO no puede estar vacío',
+      'El estado debe ser "A" (Activo) o "I" (Inactivo)',
+      'La descripción es opcional pero recomendada',
+      'No modifique los campos CREADO_POR y FECHA_CREACION si están presentes',
+      'Verifique que no haya espacios extra al inicio o final',
+    ];
+
+    const instructionsData = [
+      ['INSTRUCCIONES PARA EDITAR EL ARCHIVO'],
+      [''],
+      ['Este archivo contiene datos existentes que pueden ser modificados:'],
+      [''],
+      ...fileInstructions.map((instruction, index) => [
+        `${index + 1}. ${instruction}`,
+      ]),
+      [''],
+      ['PESTAÑAS INCLUIDAS:'],
+      ...tabConfigs.map((tab) => [
+        `- ${tab.title} (Hoja: ${tab.sheetReference})`,
+      ]),
+      [''],
+      ['IMPORTANTE:'],
+      ['- Modifique únicamente los datos necesarios'],
+      ['- No elimine ni agregue columnas'],
+      ['- No modifique los nombres de las columnas'],
+      ['- Guarde el archivo en formato Excel (.xlsx) para reimportar'],
+    ];
+
+    const instructionsSheet = XLSX.utils.aoa_to_sheet(instructionsData);
+    instructionsSheet['!cols'] = [{ width: 80 }];
+    XLSX.utils.book_append_sheet(workbook, instructionsSheet, 'Instrucciones');
+
+    // Add data sheets for each tab
+    tabConfigs.forEach((tabConfig) => {
+      const tabData = templateData[tabConfig.title] || [];
+      if (tabData.length > 0) {
+        // Filter out excluded columns
+        const excludedCols = excludeColumns[tabConfig.title] || [];
+        const filteredData = tabData.map((row: any) => {
+          const filteredRow: any = {};
+          Object.keys(row).forEach((key) => {
+            if (!excludedCols.includes(key)) {
+              filteredRow[key] = row[key];
+            }
+          });
+          return filteredRow;
+        });
+
+        const dataSheet = XLSX.utils.json_to_sheet(filteredData);
+
+        // Set column widths
+        const colWidths = this.getColumnWidths(
+          Object.keys(filteredData[0] || {})
+        );
+        dataSheet['!cols'] = colWidths;
+
+        XLSX.utils.book_append_sheet(
+          workbook,
+          dataSheet,
+          tabConfig.sheetReference
+        );
+      }
+    });
+
+    // Generate filename
+    const timestamp = new Date().toISOString();
+    const selectedCount = this.data.filter(
+      (e) => e.seleccionado == true
+    ).length;
+    const filename =
+      selectedCount > 0
+        ? `Departamentos.xlsx`
+        : `Departamentos.xlsx`;
+
+    // Download file
+    XLSX.writeFile(workbook, filename);
+
+    // Show success message
+    this.showToast(
+      `Archivo exportado exitosamente: ${recordCount} departamentos`,
+      'success'
     );
   }
 
+
+  getColumnWidths(headers: string[]): any[] {
+    const widthMap: { [key: string]: number } = {
+      id: 10,
+      estado: 10,
+      iD_SUCURSAL: 15,
+      codigO_DEPARTAMENTO: 20,
+      nombrE_DEPARTAMENTO: 30,
+      descripcion: 40,
+      creadO_POR: 15,
+      editadO_POR: 15,
+      fechA_CREACION: 20,
+    };
+
+    return headers.map((header) => ({
+      width: widthMap[header] || 15,
+    }));
+  }
+  async showToast(message: string, color: string = 'primary') {
+    const toast = await this.toastController.create({
+      message: message,
+      duration: 3000,
+      position: 'top',
+      color: color,
+      buttons: [
+        {
+          side: 'end',
+          icon: 'close',
+          handler: () => {
+            console.log('Toast closed');
+          },
+        },
+      ],
+    });
+    await toast.present();
+  }
   // Get total pages for pagination
   get totalPages(): number {
     return Math.ceil(this.data.length / this.pageSize);
@@ -288,6 +644,7 @@ export class DepartamentosPage {
           this.cargarDatos();
         },
         async (error) => {
+          console.log('errror', error);
           await this.alertasService.loadingDissmiss();
         }
       );
@@ -311,7 +668,6 @@ export class DepartamentosPage {
     this.gestionarDepartamento = true;
     this.departamento = { ...item };
     this.indexDepartamento = index;
-    console.log('this.indexDepartamento ', this.indexDepartamento);
   }
 
   async eliminarDepartamento(item, index) {

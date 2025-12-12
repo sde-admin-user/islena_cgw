@@ -22,6 +22,15 @@
           </i>
           <ion-label *ngIf="!isSmallScreen"> Filtros </ion-label>
         </button>
+            <button (click)="cargaMasiva()" *ngIf="usuariosService.moduloAcceso.r">
+          <i>
+            <img
+              src="assets/google_icons/upload_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+              alt=""
+            />
+          </i>
+          <ion-label *ngIf="!isSmallScreen">Cargar Datos</ion-label>
+        </button>
         <button
           (click)="descargarDatos()"
           *ngIf="usuariosService.moduloAcceso.r"

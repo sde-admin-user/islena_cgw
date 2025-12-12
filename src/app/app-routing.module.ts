@@ -74,16 +74,8 @@ const routes: Routes = [
     loadChildren: () => import('./pages/liquidacion-sin-anticipo/liquidacion-sin-anticipo.module').then( m => m.LiquidacionSinAnticipoPageModule)
   },
   {
-    path: 'estadisticas',
-    loadChildren: () => import('./pages/estadisticas/estadisticas.module').then( m => m.EstadisticasPageModule)
-  },
-  {
     path: 'editar-gasto',
     loadChildren: () => import('./pages/editar-gasto/editar-gasto.module').then( m => m.EditarGastoPageModule)
-  },
-  {
-    path: 'devoluciones',
-    loadChildren: () => import('./pages/devoluciones/devoluciones.module').then( m => m.DevolucionesPageModule)
   },
   {
     path: 'linea-gastos-sin-anticipo',
@@ -96,10 +88,6 @@ const routes: Routes = [
   {
     path: 'editar-gasto-sin-anticipo',
     loadChildren: () => import('./pages/editar-gasto-sin-anticipo/editar-gasto-sin-anticipo.module').then( m => m.EditarGastoSinAnticipoPageModule)
-  },
-  {
-    path: 'visor-archivos',
-    loadChildren: () => import('./pages/visor-archivos/visor-archivos.module').then( m => m.VisorArchivosPageModule)
   },
   {
     path: 'recuperar-contrasena',
@@ -121,10 +109,6 @@ const routes: Routes = [
     loadChildren: () => import('./pages/editar-solicitud/editar-solicitud.module').then( m => m.EditarSolicitudPageModule)
   },
   {
-    path: 'crear-aprobadores',
-    loadChildren: () => import('./pages/crear-aprobadores/crear-aprobadores.module').then( m => m.CrearAprobadoresPageModule)
-  },
-  {
     path: 'filtro-anticipos',
     loadChildren: () => import('./pages/filtro-anticipos/filtro-anticipos.module').then( m => m.FiltroAnticiposPageModule)
   },
@@ -135,10 +119,7 @@ const routes: Routes = [
   {
     path: 'notificaciones',
     loadChildren: () => import('./pages/notificaciones/notificaciones.module').then( m => m.NotificacionesPageModule)
-  },
-
-
-
+  }
 ];
 
 @NgModule({

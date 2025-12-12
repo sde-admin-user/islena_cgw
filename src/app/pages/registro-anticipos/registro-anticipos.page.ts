@@ -1,5 +1,9 @@
 import { Component } from '@angular/core';
-import { ModalController, PopoverController } from '@ionic/angular';
+import {
+  MenuController,
+  ModalController,
+  PopoverController,
+} from '@ionic/angular';
 import { AlertasService } from '../../services/alertas.service';
 import { GastosService } from '../../services/gastos.service';
 import { UsuariosService } from '../../services/usuarios.service';
@@ -28,10 +32,9 @@ import { BancosService } from 'src/app/services/bancos.service';
 import { FlujoAnticiposService } from '../../services/flujo-anticipos.service';
 import { CuentasBancosService } from 'src/app/services/cuentas-bancos.service';
 import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
-interface filtros {
-  nombre: any;
-  filtro: any;
-}
+import { environment } from 'src/environments/environment';
+import { AprobadoresService } from 'src/app/services/aprobadores.service';
+
 @Component({
   selector: 'app-registro-anticipos',
   templateUrl: './registro-anticipos.page.html',
@@ -49,9 +52,10 @@ export class RegistroAnticiposPage {
     mODIFICADO_POR: null,
     estado: 'P',
     iD_SUCURSAL: null,
+    tipO_LIQUIDACION: 'SM',
     iD_CUENTA_CREDITO: null,
     iD_CUENTA_DEBITO: null,
-    iD_FLUJO_APROBACION: 1,
+    iD_FLUJO_APROBACION: null,
     fecha: new Date(),
     fechA_INICIAL: new Date(),
     fechA_FINAL: new Date(),
@@ -73,8 +77,6 @@ export class RegistroAnticiposPage {
   usuariosAnticipo: UsuarioExactus[] = [];
   multi: any = 'multi';
 
-  filtro: filtros = { nombre: 'Nombre', filtro: 'nombre' };
-
   sucursales: any[] = [];
 
   flujos: any[] = [];
@@ -86,7 +88,9 @@ export class RegistroAnticiposPage {
   cuentasAnticipos: any[] = [];
   centroCosto = null;
   currentStepOpen = true;
-  currentStep = 1;
+  currentStep = null;
+  solicitudes: any[] = [];
+  solicitudesEnProceso: any[] = [];
   constructor(
     public modalCtrl: ModalController,
     public alertasService: AlertasService,
@@ -106,31 +110,154 @@ export class RegistroAnticiposPage {
     public bancosService: BancosService,
     public fjujoAprobacionesService: FlujoAnticiposService,
     public cuentasBancosService: CuentasBancosService,
-    public centroCostosService: UsuarioCentrosCostosService
+    public centroCostosService: UsuarioCentrosCostosService,
+    public menuCtrl: MenuController,
+    public aprobadoresService: AprobadoresService
   ) {}
 
+  async cargarsolicitudes() {
+    this.solicitudes = [];
+    let solicitudes: any[] =
+      await this.solicitudesService.syncGetSolicitudesPendientesToPromise(
+        'A',
+        'A'
+      );
+    this.solicitudes = solicitudes;
+  }
   async cargarFlujos() {
     let flujos: any =
       await this.fjujoAprobacionesService.syncGetFlujoAprobacionesSucursalesProcesoToPromise(
         this.adelantoViatico.iD_SUCURSAL,
         'GA'
       );
+    if (flujos.length == 0) {
+      flujos =
+        await this.fjujoAprobacionesService.syncGetFlujoAprobacionesSucursalesProcesoToPromise(
+          1,
+          'GA'
+        );
+    }
     this.flujos = flujos.sort(
       (a, b) => a.niveL_APROBACION - b.niveL_APROBACION
     );
+    if (this.flujos.length > 0) {
+      console.log('his.flujos', this.flujos);
+      this.currentStep = this.flujos[0].id;
+      this.adelantoViatico.iD_FLUJO_APROBACION = this.currentStep;
+    }
+    await this.cargarAprobadores();
+
+    if (this.adelantoViaticosService.clonar) {
+      this.adelantoViatico.iD_SUCURSAL =
+        this.adelantoViaticosService.clonar.adelantoViatico.iD_SUCURSAL;
+      this.adelantoViatico.iD_CUENTA_CREDITO =
+        this.adelantoViaticosService.clonar.adelantoViatico.iD_CUENTA_CREDITO;
+      this.adelantoViatico.iD_CUENTA_DEBITO =
+        this.adelantoViaticosService.clonar.adelantoViatico.iD_CUENTA_DEBITO;
+      this.adelantoViatico.moneda =
+        this.adelantoViaticosService.clonar.adelantoViatico.moneda;
+      this.adelantoViatico.monto =
+        this.adelantoViaticosService.clonar.adelantoViatico.monto;
+      for (
+        let c = 0;
+        c < this.adelantoViaticosService.clonar.lineas.length;
+        c++
+      ) {
+        if (this.adelantoViaticosService.clonar) {
+          console.log('clonar', this.adelantoViaticosService.clonar);
+          let usuarioIndex = this.usuariosService.usuarios.findIndex(
+            (e) =>
+              e.usuario == this.adelantoViaticosService.clonar.lineas[c].usuario
+          );
+          console.log(
+            'this.usuariosService.usuarios',
+            this.usuariosService.usuarios
+          );
+          console.log(
+            ' this.adelantoViaticosService.clonar.lineas[c]',
+            this.adelantoViaticosService.clonar.lineas[c]
+          );
+          if (usuarioIndex >= 0) {
+          }
+          let usuario = {
+            iD_USUARIO: this.usuariosService.usuarios[usuarioIndex].id,
+            nombre: this.usuariosService.usuarios[usuarioIndex].nombre,
+            clave: this.usuariosService.usuarios[usuarioIndex].clave,
+            cia: this.adelantoViaticosService.clonar.lineas[c].iD_SUCURSAL,
+            seleccionado: true,
+            monto: this.adelantoViaticosService.clonar.lineas[c].monto,
+          };
+          this.cargarUsuarios([usuario]);
+        }
+      }
+    }
+  }
+
+  async cargarAprobadores() {
+        this.aprobadores = [];
+    this.aprobadores =
+      await this.aprobadoresService.syncGetAprobadoresProcesoToPromise(
+        this.currentStep
+      );
+    this.listaUsuarios = [];
+    for (let a = 0; a < this.aprobadores.length; a++) {
+      let indexU = this.usuariosService.usuarios.findIndex(
+        (u) => u.id === this.aprobadores[a].iD_USUARIO
+      );
+      if (indexU >= 0) {
+        this.listaUsuarios.push(this.usuariosService.usuarios[indexU]);
+      }
+    }
+  }
+  toggleMenu() {
+    this.menuCtrl.toggle('solicitudes-menu');
   }
   updateSelection($event) {}
   updateValue($event) {
-    // this.editing[rowIndex + '-' + cell] = false;
-    // this.rows[rowIndex][cell] = event.target.value;
-
-    // this.rows = [...this.rows];
     setTimeout(() => {
       this.actualizarTotales();
     }, 1500);
   }
 
+  agregarSolicitudes() {
+    let validarSeleccionados = this.solicitudes.filter(
+      (s) => s.seleccionado
+    ).length;
+    if (validarSeleccionados <= 0) {
+      this.alertasService.message(
+        environment.appName,
+        'Debes de seleccionar al menos una solicitud para continuar.'
+      );
+      return;
+    }
+    for (let i = 0; i < this.solicitudes.length; i++) {
+      if (this.solicitudes[i].seleccionado) {
+        let solicitud = { ...this.solicitudes[i] };
+        this.usuarioSolicitud(solicitud);
+        this.solicitudesEnProceso.push(solicitud);
+        this.solicitudes.splice(i, 1);
+      }
+    }
+    this.toggleMenu();
+  }
+  usuarioSolicitud(solicitud) {
+    let usuarioIndex = this.usuariosService.usuarios.findIndex(
+      (e) => e.id == solicitud.iD_USUARIO
+    );
+    if (usuarioIndex >= 0) {
+      let usuario = {
+        iD_USUARIO: solicitud.iD_USUARIO,
+        nombre: this.usuariosService.usuarios[usuarioIndex].nombre,
+        clave: this.usuariosService.usuarios[usuarioIndex].clave,
+        cia: solicitud.iD_SUCURSAL,
+        seleccionado: true,
+        monto: solicitud.montO_APROBADO,
+      };
+      this.cargarUsuarios([usuario]);
+    }
+  }
   async cargarBancos() {
+    this.cuentasBancos = [];
     let cuentasBancos: any =
       await this.cuentasBancosService.syncGetCuentasBancosToPromise();
     let sucursal = this.sucursales.find(
@@ -147,11 +274,14 @@ export class RegistroAnticiposPage {
     this.cuentasBancos = cuentasBancos
       .filter(
         (item) =>
+          (item.iD_SUCURSAL == 1 &&
+            item.iD_MONEDA == this.adelantoViatico.moneda &&
+            item.iD_TIPO_CUENTA === 'B') ||
           (item.iD_TIPO_CUENTA === 'B' &&
             item.iD_SUCURSAL == this.adelantoViatico.iD_SUCURSAL &&
             item.iD_MONEDA == this.adelantoViatico.moneda) ||
           (item.iD_TIPO_CUENTA === 'B' &&
-            sucursal.code == '000' &&
+            sucursal.code == 'ALL' &&
             item.iD_MONEDA == this.adelantoViatico.moneda)
       ) // Filter first to keep only valid items
       .map((item) => ({
@@ -163,11 +293,14 @@ export class RegistroAnticiposPage {
     this.cuentasAnticipos = cuentasBancos
       .filter(
         (item) =>
+          (item.iD_SUCURSAL == 1 &&
+            item.iD_MONEDA == this.adelantoViatico.moneda &&
+            item.iD_TIPO_CUENTA === 'A') ||
           (item.iD_TIPO_CUENTA === 'A' &&
             item.iD_SUCURSAL == this.adelantoViatico.iD_SUCURSAL &&
             item.iD_MONEDA == this.adelantoViatico.moneda) ||
           (item.iD_TIPO_CUENTA === 'A' &&
-            sucursal.code == '000' &&
+            sucursal.code == 'ALL' &&
             item.iD_MONEDA == this.adelantoViatico.moneda)
       ) // Filter first to keep only valid items
       .map((item) => ({
@@ -186,15 +319,7 @@ export class RegistroAnticiposPage {
 
   ionViewWillEnter() {
     this.cargarDatos();
-    console.log(
-      'this.adelantoViaticosService.solicitudes',
-      this.adelantoViaticosService.solicitudes
-    );
-    if (this.adelantoViaticosService.solicitudes.length > 0) {
-      this.adelantoViatico.iD_SUCURSAL =
-        this.adelantoViaticosService.solicitudes[0].cia;
-      this.cargarUsuarios(this.adelantoViaticosService.solicitudes);
-    }
+    this.cargarsolicitudes();
   }
 
   obtenerFechaCorte() {
@@ -225,9 +350,9 @@ export class RegistroAnticiposPage {
 
   async cargarUsuarios(usuarios: any[]) {
     let usuariosDB = await this.usuariosService.syncGetUsuariosToPromise();
-    this.listaUsuarios = usuariosDB;
+    console.log('usuarios', usuarios, 'usuariosDB', usuariosDB);
+    //this.listaUsuarios = usuariosDB;
     this.rows = [];
-    console.log('usuariosDB', usuariosDB);
     usuarios.forEach((usuario, index) => {
       let i = this.usuarios.findIndex(
         (e) => e.usuario == usuario.usuario || e.id == usuario.iD_USUARIO
@@ -238,7 +363,6 @@ export class RegistroAnticiposPage {
           (e) => e.usuario == usuario.usuario || e.id == usuario.iD_USUARIO
         );
         if (ui >= 0) {
-          console.log('usuario', usuario, usuariosDB[ui]);
           usuario.nombre =
             usuariosDB[ui].nombre + ' ' + usuariosDB[ui].apellido;
           usuario.usuario = usuariosDB[ui].usuario;
@@ -285,7 +409,7 @@ export class RegistroAnticiposPage {
         this.usuarios.splice(u, 1);
       }
       this.rows.splice(i, 1);
-      this.cargarUsuarios(this.usuarios);
+      //  this.cargarUsuarios(this.usuarios);
     }
   }
   borrarDatos() {
@@ -297,6 +421,7 @@ export class RegistroAnticiposPage {
       mODIFICADO_POR: null,
       estado: 'P',
       iD_SUCURSAL: null,
+      tipO_LIQUIDACION: 'SM',
       iD_CUENTA_CREDITO: null,
       iD_CUENTA_DEBITO: null,
       iD_FLUJO_APROBACION: 1,
@@ -342,7 +467,8 @@ export class RegistroAnticiposPage {
           code: item.codigO_SUCURSAL,
         }));
     }
-    this.cargarUsuarios(this.usuarios);
+
+    // this.cargarUsuarios(this.usuarios);
     this.cargarFlujos();
     this.cargarBancos();
   }
@@ -362,15 +488,19 @@ export class RegistroAnticiposPage {
 
   async fecha(identificador: string) {
     let nuevaFecha = null;
+
     switch (identificador) {
       case 'fechaInicial':
-        nuevaFecha = this.adelantoViatico.fechA_INICIAL.toISOString();
-
+        nuevaFecha = this.adelantoViatico.fechA_INICIAL?.toISOString();
         break;
       case 'fechaTransaccion':
-        nuevaFecha = this.adelantoViatico.fechA_TRANSACCION.toISOString();
+        nuevaFecha = this.adelantoViatico.fechA_TRANSACCION?.toISOString();
+        break;
+      case 'fechaFin':
+        nuevaFecha = this.adelantoViatico.fechA_FINAL?.toISOString();
         break;
     }
+
     const popover = await this.popOverCtrl.create({
       component: CalendarioPopoverPage,
       cssClass: 'my-custom-class',
@@ -388,29 +518,36 @@ export class RegistroAnticiposPage {
 
       switch (identificador) {
         case 'fechaInicial':
-          if (new Date(this.formatoFecha).getDay() == 0) {
+          const diaInicial = new Date(this.formatoFecha).getDay();
+          if (diaInicial === 0 || diaInicial === 6) {
             this.alertasService.message(
-              'Control de Viáticos',
-              'Lo sentimos no se pueden utilizar fechas de corte.'
-            );
-            return;
-          } else if (new Date(this.formatoFecha).getDay() != 1) {
-            this.alertasService.message(
-              'Control de Viáticos',
-              'Lo sentimos la fecha inicial debe de ser un lunes.'
+              environment.appName,
+              'La fecha inicial no puede ser sábado ni domingo.'
             );
             return;
           }
           this.adelantoViatico.fechA_INICIAL = new Date(this.formatoFecha);
-
-          this.adelantoViatico.fechA_FINAL = this.obtenerFechaCorte();
           break;
+
         case 'fechaTransaccion':
           this.adelantoViatico.fechA_TRANSACCION = new Date(this.formatoFecha);
+          break;
+
+        case 'fechaFin':
+          const diaFin = new Date(this.formatoFecha).getDay();
+          if (diaFin != 0) {
+            this.alertasService.message(
+              environment.appName,
+              'La fecha final debe ser un domingo.'
+            );
+            return;
+          }
+          this.adelantoViatico.fechA_FINAL = new Date(this.formatoFecha);
           break;
       }
     }
   }
+
   borrarUsuario(i) {
     this.usuarios.splice(i, 1);
   }
@@ -463,6 +600,19 @@ export class RegistroAnticiposPage {
       numerO_TRANSACCION,
     } = this.adelantoViatico;
 
+    let validacionFechas = this.isValidTipo(
+      this.adelantoViatico.fechA_INICIAL,
+      this.adelantoViatico.fechA_FINAL,
+      this.adelantoViatico.tipO_LIQUIDACION
+    );
+    // if (!validacionFechas) {
+    //   this.alertasService.message(
+    //     environment.appName,
+    //     'El rango de fechas no es válido para el tipo de liquidación especificado.'
+    //   );
+    //   return;
+    // }
+
     // Validation checks
     const validationErrors = [
       {
@@ -492,33 +642,65 @@ export class RegistroAnticiposPage {
         message: 'Debes de seleccionar una fecha final',
       },
       {
-        condition: !numerO_TRANSACCION,
-        message: 'El número de transacción es obligatorio!..',
-      },
-      {
         condition: this.rows.length === 0,
         message: 'Debes de agregar al menos un usuario',
       },
-      { condition: monto == 0 || !monto, message: 'Debes de agregar un monto' },
+      { condition:  this.rows.filter( (r:any) => r.monto == 0 ||  r.monto < 0).length > 0, message: 'Hay usuarios con un monto inválido. Todos los montos deben ser mayores a cero.' },
     ];
+    let sucursal = this.sucursales.find(
+      (s) => s.value === this.adelantoViatico.iD_SUCURSAL
+    );
+
+    if (!sucursal) {
+      this.alertasService.message(
+        environment.appName,
+        'La sucursal seleccionada no es válida. Selecciona una diferente para continuar.'
+      );
+      return;
+    }
 
     for (const error of validationErrors) {
       if (error.condition) {
-        return this.showAlert('Control de Viáticos', error.message);
+        return this.showAlert(environment.appName, error.message);
       }
     }
-
+    if (this.listaUsuarios.length > 0) {
+      let indexU = this.listaUsuarios.findIndex(
+        (u) => u.id === this.usuariosService.usuario.id
+      );
+      if (indexU < 0) {
+        return this.showAlert(
+          environment.appName,
+          'Solamente un aprobador puede crear el anticipo!'
+        );
+      }
+    }
     try {
       // Start the process
       this.alertasService.presentaLoading('Guardando Datos...');
-
+      let indexFlujos = this.flujos.findIndex(
+        (f) => Number(f.id) === Number(this.adelantoViatico.iD_FLUJO_APROBACION)
+      );
+      console.log(
+        'indexFlujos',
+        indexFlujos,
+        this.flujos,
+        this.adelantoViatico
+      );
+      if (indexFlujos >= 0 && indexFlujos < this.flujos.length - 1) {
+        // Also fixed the bounds check
+        this.adelantoViatico.iD_FLUJO_APROBACION =
+          this.flujos[indexFlujos + 1].id;
+      }
       // Generate asiento number
       const paquete = 'CB';
+      let sucursal = this.sucursales.find((c) => c.value === iD_SUCURSAL);
       const consecutivo =
         await this.adelantoViaticosService.syncGetUltimoConsecutivo(
-          iD_SUCURSAL,
+          sucursal.label,
           paquete
         );
+
       const numAsiento = this.incrementString(
         paquete,
         consecutivo ? consecutivo.asiento : null
@@ -532,14 +714,29 @@ export class RegistroAnticiposPage {
 
       // Post the adelanto
       let anticipo: any = await this.createAdelantoViatico();
-
-      this.completarPost(anticipo.id, paquete, numAsiento);
+      this.actualizarSolicitudesEnProceso(anticipo.id, numAsiento);
+      this.completarPost(anticipo.id, paquete, numAsiento, sucursal.label);
     } catch (error) {
       this.alertasService.loadingDissmiss();
       this.alertasService.message(
-        'Control de Viáticos',
+        environment.appName,
         'Lo sentimos algo salio mal...'
       );
+    }
+  }
+
+  async actualizarSolicitudesEnProceso(idAnticipo, numAsiento) {
+    for (let i = 0; this.solicitudesEnProceso.length; i++) {
+      let solicitud = { ...this.solicitudesEnProceso[i] };
+      solicitud.estado = 'F';
+      solicitud.iD_APROBACION_SOLICITUD = idAnticipo;
+      solicitud.referencia = numAsiento;
+      solicitud.editadO_POR = this.usuariosService.usuario.usuario;
+      solicitud.completadO_POR = this.usuariosService.usuario.usuario;
+      await this.solicitudesService.syncPutSolicitudToPromise(solicitud);
+      if (i === this.solicitudesEnProceso.length - 1) {
+        this.solicitudesEnProceso = [];
+      }
     }
   }
 
@@ -560,11 +757,15 @@ export class RegistroAnticiposPage {
   // Update all solicitudes
   private async updateSolicitudes(numAsiento: string) {
     const updatePromises =
-      this.adelantoViaticosService.solicitudesActualizar.map((solicitud) => {
-        solicitud.estado = 'F';
-        solicitud.asiento = numAsiento;
-        return this.solicitudesService.syncPutSolicitudToPromise(solicitud);
-      });
+      this.adelantoViaticosService.solicitudesActualizar.map(
+        (solicitud: any) => {
+          solicitud.estado = 'F';
+          solicitud.asiento = numAsiento;
+          solicitud.editadO_POR = this.usuariosService.usuario.usuario;
+          solicitud.completadO_POR = this.usuariosService.usuario.usuario;
+          return this.solicitudesService.syncPutSolicitudToPromise(solicitud);
+        }
+      );
 
     // Wait for all updates to finish
     await Promise.all(updatePromises);
@@ -572,10 +773,6 @@ export class RegistroAnticiposPage {
 
   // Create adelanto viatico
   private async createAdelantoViatico() {
-    if (this.flujos.length > 1) {
-      this.adelantoViatico.iD_FLUJO_APROBACION =
-        this.flujos[1].niveL_APROBACION;
-    }
     // Await the response from the service call and return it
     const resp =
       await this.adelantoViaticosService.syncPostAdelantoViaticosToPromise(
@@ -607,7 +804,7 @@ export class RegistroAnticiposPage {
     await this.procesoContableService.syncPostMovDirToPromise(movDir);
   }
 
-  async postAsientoDiario(paquete: string, numAsiento: string) {
+  async postAsientoDiario(paquete: string, numAsiento: string, cia: string) {
     let origen = 'CB';
     let clasE_ASIENTO = 'C';
     let tipO_ASIENTO = 'CB';
@@ -629,10 +826,11 @@ export class RegistroAnticiposPage {
         this.adelantoViatico.monto,
         true,
         false,
-        `Anticipos  viáticos ${format(
+        `Anticipos Viáticos ${format(
           this.adelantoViatico.fechA_INICIAL,
           'MM/dd/yyyy'
-        )}  / ${format(this.adelantoViatico.fechA_FINAL, 'MM/dd/yyyy')}`
+        )}  / ${format(this.adelantoViatico.fechA_FINAL, 'MM/dd/yyyy')}`,
+        cia
       );
 
     // Post the generated asiento diario object asynchronously
@@ -651,6 +849,9 @@ export class RegistroAnticiposPage {
     let consecutivoNum = 0;
     let centroCosto = this.centroCosto;
     let usuariosSinMontoAsignado = 0;
+    let sucursal = this.sucursales.find(
+      (s) => s.value === this.adelantoViatico.iD_SUCURSAL
+    );
 
     // Collect all promises in an array
     const promises = this.usuarios.map(async (usuario, index) => {
@@ -666,13 +867,19 @@ export class RegistroAnticiposPage {
         numAsiento,
         consecutivoNum,
         centroCosto,
-        `Usuario: ${usuario.nombre} - Cedula ${usuario.usuario} - Bancos Viaticos - Agosto. 2023-08-15 / 2023-08-20`,
+        `Usuario: ${usuario.nombre} - Cedula ${
+          usuario.usuario
+        } - Bancos Viáticos.  ${format(
+          this.adelantoViatico.fechA_INICIAL,
+          'MM/dd/yyyy'
+        )} / ${format(this.adelantoViatico.fechA_FINAL, 'MM/dd/yyyy')}`,
         true,
         this.adelantoViatico.moneda,
         usuario.monto,
         true,
         false,
-        cuentaBanco.account
+        cuentaBanco.account,
+        sucursal.code //remplazar
       );
 
       consecutivoNum++;
@@ -684,13 +891,19 @@ export class RegistroAnticiposPage {
         numAsiento,
         consecutivoNum,
         centroCosto,
-        `Usuario: ${usuario.nombre}- Cedula ${usuario.usuario} - Anticipo Viaticos - Agosto. 2023-08-15 / 2023-08-20`,
+        `Usuario: ${usuario.nombre}- Cedula ${
+          usuario.usuario
+        } - Anticipo Viáticos.  ${format(
+          this.adelantoViatico.fechA_INICIAL,
+          'MM/dd/yyyy'
+        )} / ${format(this.adelantoViatico.fechA_FINAL, 'MM/dd/yyyy')}`,
         false,
         this.adelantoViatico.moneda,
         usuario.monto,
         false,
         true,
-        cuentaAnticipo.account
+        cuentaAnticipo.account,
+        sucursal.code //remplazar
       );
 
       // Post the diario entries
@@ -704,12 +917,15 @@ export class RegistroAnticiposPage {
         id: null,
         iD_ANTICIPO: idAnticipo,
         correO_ENVIADO: 0,
-        estado: 'P',
+        estado: 'X',
         usuario: usuario.usuario,
+        iD_BANCO: usuario.iD_BANCO,
+        cuentA_BANCO: usuario.cuentA_BANCO,
         monto: usuario.monto,
         utilizado: 0,
         restante: usuario.monto,
         excedente: 0,
+        observaciones: '',
       };
 
       // Post the linea anticipo
@@ -729,16 +945,16 @@ export class RegistroAnticiposPage {
       this.rows = [];
       this.temp = [];
       // this.alertasService.loadingDissmiss();
-      //  this.alertasService.message('Control de Viáticos', 'El Anticipo se creó con éxito!');
+      //  this.alertasService.message(environment.appName, 'El Anticipo se creó con éxito!');
     }
   }
 
-  async completarPost(idAnticipo, paquete, numAsiento) {
+  async completarPost(idAnticipo, paquete, numAsiento, cia: string) {
     // Call postMovDir and wait for it to complete
     await this.postMovDir();
 
     // Call postAsientoDiario and wait for it to complete
-    await this.postAsientoDiario(paquete, numAsiento);
+    await this.postAsientoDiario(paquete, numAsiento, cia);
 
     // Call postDiario and wait for it to complete
     await this.postDiario(idAnticipo, numAsiento);
@@ -750,21 +966,22 @@ export class RegistroAnticiposPage {
     this.router.navigateByUrl('/inicio/detalle-anticipo/' + idAnticipo);
     this.alertasService.loadingDissmiss();
     this.alertasService.message(
-      'Control de Viáticos',
+      environment.appName,
       'El Anticipo se creo con exito!.'
     );
     this.borrarDatos();
   }
-
-  notificarUsuario(idUsuario, referencia) {
-    let usuario = this.usuarios.find((u) => u.usuario == idUsuario);
+  notificarUsuario(nombreUsuario, referencia) {
+    let usuario = this.usuariosService.usuarios.find(
+      (u) => u.usuario == nombreUsuario
+    );
     let notificacion: Notificaciones = {
       id: 0,
       remitente: this.usuariosService.usuario.id,
       iD_USUARIO: usuario.id,
       canal: 'co',
       tipo: 'RA', // Registro Anticipo
-      referencia: referencia,
+      referencia: `Registro Anticipo ${referencia}`,
       estado: 'P',
       fecha: new Date(),
       fechaLimite: new Date(),
@@ -776,5 +993,73 @@ export class RegistroAnticiposPage {
       (resp) => {},
       (error) => {}
     );
+  }
+
+  isValidTipo(startDateStr: any, endDateStr: any, tipo: any) {
+    const startDate: any = new Date(startDateStr);
+    const endDate: any = new Date(endDateStr);
+
+    // Normalize time to 00:00 to avoid time-related errors
+    startDate.setHours(0, 0, 0, 0);
+    endDate.setHours(0, 0, 0, 0);
+
+    const dayInMs = 1000 * 60 * 60 * 24;
+    const diffDays = Math.round((endDate - startDate) / dayInMs) + 1; // inclusive of both dates
+
+    switch (tipo) {
+      case 'DI': // Daily
+        return diffDays === 1;
+
+      case 'SM': // Weekly
+        return diffDays === 7;
+
+      case 'QN': // Biweekly (15 days)
+        return diffDays === 15;
+
+      case 'BS': // Twice a month – might vary, treat like 15 days for now
+        return diffDays === 15;
+
+      case 'MS': // Monthly
+        return (
+          (startDate.getDate() === endDate.getDate() ||
+            (startDate.getDate() === 1 &&
+              new Date(
+                startDate.getFullYear(),
+                startDate.getMonth() + 1,
+                0
+              ).getDate() === endDate.getDate())) &&
+          startDate.getMonth() !== endDate.getMonth()
+        );
+
+      case 'BM': // Bimonthly
+        const bmStart = new Date(startDate);
+        bmStart.setMonth(bmStart.getMonth() + 2);
+        return (
+          bmStart.getDate() === endDate.getDate() &&
+          bmStart.getMonth() === endDate.getMonth() &&
+          bmStart.getFullYear() === endDate.getFullYear()
+        );
+
+      case 'TM': // Quarterly (3 months)
+        const tmStart = new Date(startDate);
+        tmStart.setMonth(tmStart.getMonth() + 3);
+        return (
+          tmStart.getDate() === endDate.getDate() &&
+          tmStart.getMonth() === endDate.getMonth() &&
+          tmStart.getFullYear() === endDate.getFullYear()
+        );
+
+      case 'AN': // Yearly
+        const anStart = new Date(startDate);
+        anStart.setFullYear(anStart.getFullYear() + 1);
+        return (
+          anStart.getDate() === endDate.getDate() &&
+          anStart.getMonth() === endDate.getMonth() &&
+          anStart.getFullYear() === endDate.getFullYear()
+        );
+
+      default:
+        return false;
+    }
   }
 }

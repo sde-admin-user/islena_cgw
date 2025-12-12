@@ -1,16 +1,10 @@
 <ion-app class="secondary">
-
-
-  <section  class="sidebar" [ngClass]="{'active': settingsService.isSidebarExpanded }">
-
+  <section class="sidebar" [ngClass]="{'active': settingsService.isSidebarExpanded}">
     <div class="nav-header">
-
       <p *ngIf="settingsService.isSidebarExpanded" class="logo">
         {{ company }}
       </p>
-
       <i
-
         (click)="settingsService.toggleSidebar()"
         [ngClass]="{'margin': settingsService.isSidebarExpanded}"
       >
@@ -22,64 +16,33 @@
       </i>
     </div>
 
-
-
     <ul class="nav-links">
+      <ng-container *ngFor="let page of appPages; let i = index">
+        <!-- FIXED: Only show menu items that the user has permission to access -->
+        <!-- This prevents showing empty expandable sections -->
+        <li *ngIf="shouldShowMenuItem(page)"
+            [ngClass]="{'active': router.url === page.url || (page.subPages && isAnySubPageActive(page.subPages))}">
 
+          <!-- Items without submenu -->
+          <ng-container *ngIf="!page.subPages || page.subPages.length === 0 || getAccessibleSubPages(page.subPages).length === 0">
+            <a (click)="handleMenuClick(page.url, page.title, i, false)">
+              <i>
+                <img
+                  [ngClass]="{'img': !settingsService.isSidebarExpanded}"
+                  src="assets/google_icons/{{page.icon}}"
+                  class="icon"
+                />
+              </i>
+              <span class="title">{{ page.title }}</span>
+            </a>
+            <span class="tooltip">{{ page.title }}</span>
+          </ng-container>
 
-      <ng-template ngFor let-page [ngForOf]="appPages" let-i="index">
-
-
-
-        <ng-template [ngIf]="!page.subPages || page.subPages.length === 0">
-          <!-- No submenu -->
-
-
-          <li  [ngClass]="{'active': router.url === page.url}"   >
-
-            <ng-template [ngIf]="revisarAcceso(page.url) || page.url === '/inicio/detalle' || page.url === 'perfil' || page.url === 'salir'">
-
-              <a (click)="menuAction(page.url,page.title)"  >
-                <i>
-                  <img
-                    [ngClass]="{'img': !settingsService.isSidebarExpanded}"
-                    src="assets/google_icons/{{page.icon}}"
-                    class="icon"
-                  />
-                </i>
-                <span class="title">{{ page.title }}</span>
-              </a>
-              <span class="tooltip">{{ page.title }}</span>
-
-
-            </ng-template>
-
-
-
-
-          </li>
-
-
-
-
-
-        </ng-template>
-
-
-
-
-
-
-
-        <ng-template [ngIf]="page.subPages && page.subPages.length > 0">
-          <li
-            [ngClass]="{
-              'active': currentDropDown === i || router.url.includes('/dfb/products') ||
-                        router.url.includes('/dfb/categories') || router.url.includes('/dfb/subcategories') ||
-                        router.url.includes('/dfb/measurements')
-            }"
-          >
-            <a (click)="toggleDropdown(i)" class="dropdown-toggle">
+          <!-- Items with submenu (only show if there are accessible subpages) -->
+          <ng-container *ngIf="page.subPages && page.subPages.length > 0 && getAccessibleSubPages(page.subPages).length > 0">
+            <a (click)="handleMenuClick(page.url, page.title, i, true)"
+               class="dropdown-toggle"
+               [ngClass]="{'active': currentDropDown === i || isAnySubPageActive(page.subPages)}">
               <i>
                 <img
                   [ngClass]="{'img': !settingsService.isSidebarExpanded}"
@@ -92,29 +55,29 @@
             </a>
 
             <ul class="dropdown-menu" [class.show]="currentDropDown === i">
-              <li *ngFor="let subPage of page.subPages">
-                <a class="dropdown-item" (click)="menuAction(subPage.url,subPage.title)" >
+              <li *ngFor="let subPage of getAccessibleSubPages(page.subPages)">
+                <a class="dropdown-item"
+                   (click)="handleSubMenuClick(subPage.url, subPage.title)"
+                   [ngClass]="{'active': router.url === subPage.url}">
+                  <i>
+                    <img
+                      [ngClass]="{'img': !settingsService.isSidebarExpanded}"
+                      src="assets/google_icons/{{subPage.icon}}"
+                      class="icon"
+                    />
+                  </i>
                   <span class="title">{{subPage.title}}</span>
                 </a>
               </li>
-
             </ul>
             <span class="tooltip">{{page.title}}</span>
-          </li>
-        </ng-template>
-      </ng-template>
-
-
-
-
-
-
+          </ng-container>
+        </li>
+      </ng-container>
     </ul>
-
   </section>
+
   <section class="home">
-    <ion-router-outlet> </ion-router-outlet>
+    <ion-router-outlet></ion-router-outlet>
   </section>
-
-
 </ion-app>

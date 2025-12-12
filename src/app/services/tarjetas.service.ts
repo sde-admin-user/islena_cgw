@@ -68,6 +68,23 @@ export class TarjetasService {
     return this.http.delete(URL, options);
   }
 
+      private postTarjetas(tarjetas:any){
+    const URL = this.getAPI('post/tarjetas');
+    const options = {
+      headers: {
+        'Content-Type':'application/json',
+        'Accept':'application/json',
+        'Access-Control':'*'
+      }
+    }
+    return this.http.post(URL, tarjetas, options);
+
+  }
+    syncPostTarjetasToPromise(departamentos:any){
+    return this.postTarjetas(departamentos).toPromise();
+  }
+
+
   syncGetTarjetasToPromise() {
     return this.getTarjetas().toPromise();
   }

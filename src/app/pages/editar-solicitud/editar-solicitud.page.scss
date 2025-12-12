@@ -5,3 +5,28 @@ ion-toolbar{
   color: #121212;
   font-size: 26px;
 }
+
+//
+
+
+
+/* Underline Tabs */
+.underline-tabs {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  border-bottom: 1px solid var(--ion-color-light);
+}
+
+.underline-tabs li {
+  padding: 1rem;
+  cursor: pointer;
+  color: var(--ion-color-dark);
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s ease;
+}
+
+.underline-tabs li.active {
+  border-bottom-color: #667eea;
+}

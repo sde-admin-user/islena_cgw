@@ -12,25 +12,25 @@
   <ion-grid >
     <ion-row>
       <ion-col size="6">
-    
+
         <ion-label>Fecha</ion-label>
         <ion-item (click)="fecha()" class="ion-item" lines="none">
          <ion-input  readonly  [value]="formatoFecha  | date" type="text" placeholder="Fecha"></ion-input>
         </ion-item>
       </ion-col>
-    
+
       <ion-col size="6">
-    
+
         <ion-label>Monto</ion-label>
         <ion-item class="ion-item" lines="none">
          <ion-input name="monto" [(ngModel)]="estadoCuenta.monto" type="number" placeholder="Monto"></ion-input>
         </ion-item>
       </ion-col>
-  
+
       <ion-col size="12">
         <ion-label>Archivo</ion-label>
         <ion-item class="ion-item" lines="none">
-    
+
             <ion-input [value]="fileName" placeholder="Archivo" ></ion-input>
             <ion-fab-button size="small" slot="end" >
               <label for="input" style="font-size: 20pt; padding: 20px" >
@@ -39,7 +39,7 @@
               <input  id="input" type="file" class="hideInput" (change)="adjuntarArchivo($event)">
             </ion-fab-button>
           </ion-item>
-       
+
       </ion-col>
       <ion-col size="12">
         <ion-radio-group [value]="usuario">
@@ -51,19 +51,19 @@
               <ion-label>{{usuario.usuario}}</ion-label>
             <ion-radio [value]="usuario.usuario"></ion-radio>
             </ion-item>
-      
-          
+
+
           </ion-list>
         </ion-radio-group>
-  
-        
+
+
       </ion-col>
     </ion-row>
   </ion-grid>
 
 </ion-content>
 
- 
+
 <ion-footer class="ion-no-border">
   <ion-toolbar class="ion-padding">
 <ion-button (click)="generarPost()" expand="block" fill="solid" color="dark">

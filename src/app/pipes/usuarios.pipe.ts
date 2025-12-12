@@ -14,6 +14,6 @@ export class UsuariosPipe implements PipeTransform {
     const usuario = this.usuariosService.usuarios.find(user => user[columna] === value);
 console.log('this.usuariosService.usuarios',this.usuariosService.usuarios);
     // Return the NOMBRE_USUARIO or an empty string if not found
-    return usuario ? usuario.nombre : 'Desconocido';
+    return usuario ? usuario.nombre + ' ' + usuario.apellido : 'Desconocido';
   }
 }

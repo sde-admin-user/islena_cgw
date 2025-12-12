@@ -6,10 +6,85 @@
       </ion-button>
     </ion-buttons>
     <ion-title>Liquidación Gastos</ion-title>
+    <ion-toggle slot="end" [(ngModel)]="excepcion"></ion-toggle>
   </ion-toolbar>
 </ion-header>
-
+<!-- <ul class="underline-tabs">
+           <li class="active">Detalles Generales</li>
+           <li>Gastos Registrados</li>
+       </ul> -->
 <ion-content class="ion-padding custom-content">
+  <ion-grid>
+    <ion-row>
+      <ion-col size="6">
+        <label for="" class="label">Colaborador</label>
+        <input
+          readonly
+          type="text"
+          class="input"
+          placeholder="Colaborador"
+          [value]="linea.usuario | usuarios:'usuario'"
+        />
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">Usuario</label>
+        <input
+          name="monto"
+          type="text"
+          class="input"
+          placeholder="usuario"
+          [(ngModel)]="linea.usuario"
+          readonly
+        />
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">Estado</label>
+        <select name="estado" [(ngModel)]="linea.estado" [disabled]="linea.estado === 'X'">
+          <option value="X" *ngIf="linea.estado === 'X'">Sin Iniciar</option>
+          <option value="P">En Proceso</option>
+          <option value="RA">Requiere Aprobacion</option>
+          <option value="A">Aprobado</option>
+          <option value="R">Rechazado</option>
+          <option value="C">Cancelado</option>
+        </select>
+      </ion-col>
+      <ion-col size="6">
+        <label for="" class="label">Monto</label>
+        <input
+          name="monto"
+          type="number"
+          class="input"
+          placeholder="0"
+          [(ngModel)]="linea.monto"
+          [readonly]="linea.estado !=='X' ?  true : false"
+        />
+      </ion-col>
+      <ion-col size="6">
+        <label class="label">Banco</label>
+        <select2
+          [disabled]="linea.estado !=='X' ?  true : false"
+          placeholder="Seleccionar"
+          [data]="bancos"
+          name="banco"
+          class="select2"
+          [value]="linea.iD_BANCO"
+          (update)="updateBanco($event)"
+        >
+        </select2>
+      </ion-col>
+      <ion-col size="6">
+        <label class="label">Cuenta Bancaria</label>
+        <input
+          [disabled]="linea.estado !=='X' ?  true : false"
+          class="input"
+          type="text"
+          name="CuentaBancaria"
+          [(ngModel)]="linea.cuentA_BANCO"
+          placeholder="Cuenta Bancaria"
+        />
+      </ion-col>
+    </ion-row>
+  </ion-grid>
   <div class="summary-section">
     <ion-list class="summary-list">
       <ion-item lines="full" mode="md" class="summary-item">
@@ -38,33 +113,6 @@
     </ion-list>
   </div>
 
-  <div class="expenses-section">
-    <ion-list class="expenses-list">
-      <ion-list-header class="custom-header">
-        <ion-label>Gastos Registrados</ion-label>
-      </ion-list-header>
-      <ion-item
-        *ngFor="let row of rows"
-        (click)="editarElemento(row)"
-        button
-        mode="md"
-        class="expense-item"
-      >
-        <div class="flag-container" slot="start">
-          <ion-icon
-            [color]="row.estado == 'A' ? 'success' : 'warning'"
-            name="flag"
-            class="flag-icon"
-          ></ion-icon>
-        </div>
-        <ion-label>{{ row.descripcion }}</ion-label>
-        <ion-label slot="end" class="amount-label"
-          >{{ row.monto | colones }}</ion-label
-        >
-      </ion-item>
-    </ion-list>
-  </div>
-
   <div class="balances-section" *ngIf="sobrante || excedente">
     <ion-list class="balances-list">
       <ion-list-header class="custom-header">
@@ -79,14 +127,14 @@
       >
         <div class="flag-container" slot="start">
           <ion-icon
-            [color]="sobrante.estado == 'A' ? 'success' : 'warning'"
+            [color]="sobrante.estado === 'A' ? 'success' : 'warning'"
             name="flag"
             class="flag-icon"
           ></ion-icon>
         </div>
         <ion-label>Solicitud Sobrante</ion-label>
         <ion-label slot="end" class="amount-label"
-          >{{linea.restante | colones}}</ion-label
+          >{{(linea.restante) | colones}}</ion-label
         >
       </ion-item>
       <ion-item
@@ -98,7 +146,7 @@
       >
         <div class="flag-container" slot="start">
           <ion-icon
-            [color]="excedente.estado == 'A' ? 'success' : 'warning'"
+            [color]="excedente.estado === 'A' ? 'success' : 'warning'"
             name="flag"
             class="flag-icon"
           ></ion-icon>
@@ -110,11 +158,25 @@
       </ion-item>
     </ion-list>
   </div>
+
+  <div>
+    <label for="" class="label">Observaciones</label>
+    <textarea
+      placeholder="Observaciones"
+      name="obervaciones"
+      [(ngModel)]="linea.observaciones"
+    ></textarea>
+  </div>
 </ion-content>
 
 <ion-footer
   class="ion-no-border"
-  *ngIf="sobrante && sobrante.estado =='A' && linea.estado !='A' || linea.restante == 0 && linea.utilizado == linea.monto && sobrante && sobrante.estado !='A' && !excedente || linea.restante == 0 && linea.utilizado == linea.monto && !sobrante && this.linea.estado !='A' && !excedente || excedente && excedente.estado =='A' && linea.estado !='A'"
+  *ngIf="sobrante && sobrante.estado ==='A' && estado !=='A' ||
+  linea.restante === 0 && linea.utilizado === linea.monto &&
+   sobrante && sobrante.estado !=='A'  ||
+   linea.restante === 0 && linea.utilizado === linea.monto && !sobrante &&
+  estado !=='A'   && !excedente && estado !== 'X' && !excedente ||
+   excedente && excedente.estado ==='A' && estado !=='A'"
 >
   <ion-toolbar class="ion-no-border">
     <ion-button
@@ -124,6 +186,19 @@
       class="ion-margin"
       expand="block"
       >Completar Linea Anticipo</ion-button
+    >
+  </ion-toolbar>
+</ion-footer>
+
+<ion-footer *ngIf=" estado ==='X' || estado ==='C' ||  estado ==='R' || excepcion" class="ion-no-border">
+  <ion-toolbar class="ion-no-border">
+    <ion-button
+      (click)="actualizarLinea()"
+      color="dark"
+      mode="ios"
+      class="ion-margin"
+      expand="block"
+      >Editar Linea Anticipo</ion-button
     >
   </ion-toolbar>
 </ion-footer>

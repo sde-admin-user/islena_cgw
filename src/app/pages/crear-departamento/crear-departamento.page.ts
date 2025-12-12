@@ -3,6 +3,7 @@ import { ModalController } from '@ionic/angular';
 import { Departamentos } from 'src/app/models/departamentos';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { DepartamentosService } from 'src/app/services/departamentos.service';
+import { UsuariosService } from 'src/app/services/usuarios.service';
 
 @Component({
   selector: 'app-crear-departamento',
@@ -10,17 +11,20 @@ import { DepartamentosService } from 'src/app/services/departamentos.service';
   styleUrls: ['./crear-departamento.page.scss'],
 })
 export class CrearDepartamentoPage implements OnInit {
-  departamento: Departamentos = {
+  departamento: any = {
     id: null,
     nombre: null,
     correo: null,
     telefono: null,
     descripcion: null,
+    creadO_POR: this.usuariosService.usuario.usuario, // User who created the record
+    editadO_POR: null, // User who edited the record (nullable)
   };
   constructor(
     public modalCtrl: ModalController,
     public alertasService: AlertasService,
-    public departamentosService: DepartamentosService
+    public departamentosService: DepartamentosService,
+    public usuariosService: UsuariosService
   ) {}
 
   ngOnInit() {}

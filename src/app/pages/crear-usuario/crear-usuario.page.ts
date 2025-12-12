@@ -2,9 +2,9 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { EmpleadoSoland } from 'src/app/models/empleadoSofland';
 import { UsuariosMatrizAcceso } from 'src/app/models/matrizAcceso';
-import { UsuarioCentroCosto } from 'src/app/models/usuarioCentroCosto';
 import { Usuarios } from 'src/app/models/usuarios';
 import { AlertasService } from 'src/app/services/alertas.service';
+import { BancosService } from 'src/app/services/bancos.service';
 import { CompaniasService } from 'src/app/services/companias.service';
 import { DepartamentosService } from 'src/app/services/departamentos.service';
 import { MatrizAccesoService } from 'src/app/services/matriz-acceso.service';
@@ -27,7 +27,7 @@ export class CrearUsuarioPage implements OnInit {
   usuarioConfirmado: Boolean = false;
   codCompania = 'ISLENA';
   codDepartamento = null;
-  usuario: Usuarios = {
+  usuario: any = {
     id: null,
     iD_SUCURSAL: 1,
     iD_DEPARTAMENTO: null,
@@ -42,9 +42,14 @@ export class CrearUsuarioPage implements OnInit {
     estado: true,
     fecha: new Date(),
     seleccionado: null,
+    creadO_POR: this.usuariosService.usuario.usuario, // User who created the record
+    editadO_POR: null, // User who edited the record (nullable)
+    fechA_CREACION: new Date(),
+    iD_BANCO:null,
+    cuentA_BANCO:null
   };
   textoBuscar = '';
-  centro: UsuarioCentroCosto = {
+  centro: any = {
     id: null,
     iD_USUARIO: null,
     iD_SUCURSAL: null,
@@ -54,6 +59,10 @@ export class CrearUsuarioPage implements OnInit {
     descripcion: 'Centro de costo asignado desde sofland',
     centrO_COSTO: null,
     predetermiando: true,
+    estado:'A',
+    creadO_POR: this.usuariosService.usuario.usuario, // User who created the record
+    editadO_POR: null, // User who edited the record (nullable)
+    fechA_CREACION: new Date()
   };
   roles: [] = [];
   matriz = [];
@@ -64,6 +73,7 @@ export class CrearUsuarioPage implements OnInit {
   usuarioSofland: EmpleadoSoland = null;
   true = true;
   sucursales: any[] = [];
+  bancos:any[] = [];
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -74,7 +84,8 @@ export class CrearUsuarioPage implements OnInit {
     public departamentoService: DepartamentosService,
     public cd: ChangeDetectorRef,
     public usuariosCentroCostoService: UsuarioCentrosCostosService,
-    public sucursalesService: SucursalesService
+    public sucursalesService: SucursalesService,
+    public bancosService: BancosService
   ) {}
 
   async cargarSucursales() {
@@ -84,7 +95,23 @@ export class CrearUsuarioPage implements OnInit {
       label: item.nombrE_SUCURSAL,
     }));
   }
+
+  async loadBancos(){
+        this.bancos = [];
+let bancos = await this.bancosService.syncGetCompaniaBancosByIdToPromise(1);
+this.bancos =
+bancos.map((banco) => ({
+value:banco.id,
+label:banco.nombrE_BANCO
+}))
+console.log('bancos',bancos);
+  }
+  updateBanco($event){
+    this.usuario.iD_BANCO = $event.value;
+    console.log('event',$event, 'usuario', this,this.usuario)
+  }
   async ngOnInit() {
+    this.loadBancos();
     let matriz =
       await this.matrizAccesoService.syncGetMatrizAccesotoToPromise();
     this.matriz = await this.retornarArreglo(

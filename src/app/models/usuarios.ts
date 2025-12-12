@@ -13,7 +13,9 @@ export class Usuarios {
         public estado: boolean,
         public apellido: string,
         public fecha: Date,
-        public seleccionado: boolean
+        public seleccionado: boolean,
+        public iD_BANCO:number,
+        public cuentA_BANCO:string
     ) { }
 }
 export class UsuarioExactus {

@@ -18,10 +18,6 @@ const routes: Routes = [
         loadChildren: () => import('../detalle/detalle.module').then( m => m.DetallePageModule),
       },
       {
-        path: 'control-departamentos',
-        loadChildren: () => import('../control-departamentos/control-departamentos.module').then( m => m.ControlDepartamentosPageModule)
-      },
-      {
         path: 'control-usuarios',
         loadChildren: () => import('../control-usuarios/control-usuarios.module').then( m => m.ControlUsuariosPageModule)
       },
@@ -129,7 +125,6 @@ const routes: Routes = [
         path: 'limites',
         loadChildren: () => import('../limites/limites.module').then( m => m.LimitesPageModule)
       },
-
     ]
   },
 

@@ -11,6 +11,8 @@ import { MenuButtonComponent } from './menu-button/menu-button.component';
 import { MainHeaderComponent } from './main-header/main-header.component';
 import { HomeAccountOptionsComponent } from './home-account-options/home-account-options.component';
 import { TableOptionsComponent } from './table-options/table-options.component';
+import { AlertMessageComponent } from './alert-message/alert-message.component';
+import { CargaMasivaComponent } from './carga-masiva/carga-masiva.component';
 
 @NgModule({
   declarations: [
@@ -21,8 +23,10 @@ import { TableOptionsComponent } from './table-options/table-options.component';
     MenuButtonComponent,
     MainHeaderComponent,
     HomeAccountOptionsComponent,
-    TableOptionsComponent
-    
+    TableOptionsComponent,
+    AlertMessageComponent,
+    CargaMasivaComponent
+
   ],
   imports: [
     CommonModule,
@@ -38,7 +42,9 @@ import { TableOptionsComponent } from './table-options/table-options.component';
     MenuButtonComponent,
     MainHeaderComponent,
     HomeAccountOptionsComponent,
-    TableOptionsComponent
+    TableOptionsComponent,
+    AlertMessageComponent,
+    CargaMasivaComponent
   ]
 })
 export class ComponentModule { }

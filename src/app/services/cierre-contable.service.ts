@@ -53,10 +53,13 @@ bancoDaViviendaDolares = '1-01-02-002-008';
     const day = date.getDate();
     return new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
   }
-  async generarAsiento(compania:any,asiento:string,asientO_CIERRE:string,paquete:string,tipO_ASIENTO:string,contabilidad:string,origen:string,clasE_ASIENTO:string,bancos:boolean,moneda:string, monto:number, credito:boolean,debito:boolean, notas:string) {
+  async generarAsiento(compania:any,asiento:string,asientO_CIERRE:string,paquete:string,tipO_ASIENTO:string,
+    contabilidad:string,origen:string,clasE_ASIENTO:string,bancos:boolean,moneda:string, monto:number, credito:boolean,debito:boolean, notas:string,
+    cia:string
+  ) {
 
-    let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(compania,'TVEN');
-    let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(compania,'TCOM');
+    let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(cia,'TVEN');
+    let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(cia,'TCOM');
 
     let montoColones = 0;
     let montoDolares = 0;
@@ -121,7 +124,8 @@ bancoDaViviendaDolares = '1-01-02-002-008';
     monto: number,
     credito: boolean,
     debito: boolean,
-    cuenta: string
+    cuenta: string,
+    cia:string
   ) {
     // let usuario = await this.usuariosService.syncGetUsuariosExactusID();
 
@@ -136,8 +140,8 @@ bancoDaViviendaDolares = '1-01-02-002-008';
 
 
 
-    let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(1, 'TVEN');
-    let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(1, 'TCOM');
+    let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(cia, 'TVEN');
+    let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(cia, 'TCOM');
 
     let montoColones = 0;
     let montoDolares = 0;
@@ -159,7 +163,7 @@ bancoDaViviendaDolares = '1-01-02-002-008';
     let cuentaContable = cuenta ? cuenta : (bancos ? cuentsBancostilizar?.cuenta : cuentaAnticipo?.cuenta);
 
     // If neither 'cuenta' nor the other options are available, set a default value to avoid issues
- 
+
 
     let diario: ONE_Diario = {
       id: null,

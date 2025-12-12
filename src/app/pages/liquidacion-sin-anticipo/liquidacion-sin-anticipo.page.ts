@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlertController, PopoverController } from '@ionic/angular';
+import { AlertController, MenuController, PopoverController } from '@ionic/angular';
 import { format } from 'date-fns';
 import { GastoSinAnticipo } from 'src/app/models/gastoSinAnticipo';
 import { ONE_Asiento_Diario, ONE_Diario } from 'src/app/models/procesoContable';
@@ -23,6 +23,11 @@ import { CuentasGastosService } from 'src/app/services/cuentas-gastos.service';
 import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
 import { environment } from 'src/environments/environment';
 import Swal from 'sweetalert2';
+import { TarjetasService } from 'src/app/services/tarjetas.service';
+import { ProveedoresService } from 'src/app/services/proveedores.service';
+import { DocumentosCpService } from 'src/app/services/documentos-cp.service';
+import { BancosService } from 'src/app/services/bancos.service';
+import { SucursalesService } from 'src/app/services/sucursales.service';
 interface gastosSin {
   usuario: string;
   totalColones: number;
@@ -59,7 +64,6 @@ export class LiquidacionSinAnticipoPage {
   postAsiento: ONE_Diario = null;
 
   total = 0;
-  gastosSinAnticipo: gastosSin[] = [];
   periodoLiquidacion: any = {
     id: null,
     iD_SUCURSAL: 1,
@@ -82,7 +86,13 @@ export class LiquidacionSinAnticipoPage {
     total: 0,
     ultimA_FECHA_MODIFICACION: new Date(),
   };
-
+tarjetas: any[] = [];
+estadosDeCuenta:any[] =[];
+documentosCp:any[]=[];
+cuentas:any[]=[];
+cuentaSeleccionada = null;
+consecutivoDiario = null;
+sucursal = null;
   constructor(
     public adelantosService: AdelantoViaticosService,
     public procesoContableService: ProcesoContableService,
@@ -103,9 +113,16 @@ export class LiquidacionSinAnticipoPage {
     public periodosLiquidacionesService: PeriodosLiquidacionesService,
     public route: ActivatedRoute,
     public cuentasGastosService: CuentasGastosService,
-    public centrosDeCostosService: UsuarioCentrosCostosService
+    public centrosDeCostosService: UsuarioCentrosCostosService,
+    public tarjetasService: TarjetasService,
+    public proveedoresService: ProveedoresService,
+    public documentosCpService: DocumentosCpService,
+    public menuCtrl:MenuController,
+    public bancosService: BancosService,
+    public sucursalesService: SucursalesService
   ) {
     this.cargarCuentasGastos();
+    this.cargarCuentasBancos();
   }
   regresar() {
     this.router.navigateByUrl(
@@ -113,10 +130,43 @@ export class LiquidacionSinAnticipoPage {
         this.periodoLiquidacion.id
     );
   }
+  toggleMenu(){
+    this.menuCtrl.toggle('cuentas-gastos-menu');
+  }
+  cambiarCuentaContable(cuenta,consecutivo){
+    this.cuentaSeleccionada = cuenta;
+    this.consecutivoDiario =  consecutivo;
+    console.log(this.cuentaSeleccionada)
+    console.log(this.consecutivoDiario)
+    this.menuCtrl.toggle('cuentas-gastos-menu');
+  }
+  editarCuentaContable($event){
+
+let index = this.diario.findIndex( f => f.consecutivo = this.consecutivoDiario);
+let value =  $event.detail.value;
+console.log(this.diario,this.consecutivoDiario,'index',index,'value',value)
+if(index >=0){
+  console.log('this.diario[index]',this.diario[index])
+  this.diario[index].cuentA_CONTABLE = value;
+  console.log('this.diario[index]',this.diario[index]);
+
+}
+// this.consecutivoDiario = null;
+// this.cuentaSeleccionada = null;
+console.log('this.diario[index]',this.diario[index])
+this.menuCtrl.close('cuentas-gastos-menu');
+  }
   async cargarCuentasGastos() {
     let cuentasGastos: any =
       await this.cuentasGastosService.syncGetCuentasGastosToPromise();
     this.cuentasGastos = cuentasGastos;
+    console.log('cuentasGastos',this.cuentasGastos );
+  }
+  async cargarCuentasBancos() {
+    let cuentasBancos: any =
+      await this.bancosService.syncGetCompaniaBancosByIdToPromise(1);
+    this.cuentasBancos = cuentasBancos;
+    console.log('cuentasBancos',this.cuentasBancos );
   }
   incrementString(paquete: string, str: string): string {
     let prefix = paquete; // get the first two letters
@@ -160,28 +210,114 @@ export class LiquidacionSinAnticipoPage {
   }
 
   async cargarDatos() {
+  let sucursales = await  this.sucursalesService.syncGetSucursalesToPromise();
+       this.sucursal = sucursales.find(
+          (s) => s.id === this.periodoLiquidacion.iD_SUCURSAL
+        );
+
+    await this.alertasService.presentaLoading('Cargando datos...');
+    let tipoCambioVenta = await this.adelantosService.syncGetTipoCambio(this.sucursal.codigO_SUCURSAL, 'TVEN');
+    let tipoCambioCompra = await this.adelantosService.syncGetTipoCambio(this.sucursal.codigO_SUCURSAL, 'TCOM');
+    let cuentasGastos = await this.cuentasGastosService.syncGetCuentasGastosToPromise();
+    console.log('cuentasGastos',cuentasGastos);
     this.total = 0;
     this.totalCredito = 0;
     this.totalDebito = 0;
+    this.tarjetas = [];
+    this.gastos  = [];
+    this.documentosCp = [];
 
-    this.gastos =
-      await this.gastosSinAnticipoService.syncGetGastosPeriodooPromise(
-        this.periodoLiquidacion.id
-      );
+    // Fetch gastos
+    this.gastos = await this.gastosSinAnticipoService.syncGetGastosPeriodooPromise(
+      this.periodoLiquidacion.id
+    );
+    console.log('this.gastos', this.gastos, this.gastos.length);
+
+    for (let g = 0; g < this.gastos.length; g++) {
+if(this.gastos[g].numero){
+  let proveedor =   await this.proveedoresService.syncGetProveedoresSoflandContribuyenteToPromise(
+    this.gastos[g].numero
+  );
+  let cuenta = this.cuentasGastos.find( c => c.cuentA_ID ==
+    this.gastos[g].iD_CUENTA_GASTO
+  )
+  console.log('cuenta')
+if(proveedor.length > 0){
+  console.log('gasto', this.gastos[g])
+
+  let subtipo = cuenta.subtipo ? cuenta.subtipo : null;
+  console.log('subtipo',subtipo);
+  let documentoCp =  this.documentosCpService.crearDocumentoCP(
+    this.gastos[g],
+    proveedor[0],
+    tipoCambioCompra.monto,
+    subtipo
+  );
+  this.documentosCp.push(documentoCp);
+  console.log('documentoCp',documentoCp);
+}
+  console.log('proveedor',proveedor);
+}
+
+      // Create estadoCuenta object
+      let estadoCuenta: EstadosCuenta = {
+        id: null,
+        anticipo: false,
+        referencia: this.periodoLiquidacion.id,
+        iD_USUARIO: this.gastos[g].iD_USUARIO,
+        fecha: format(new Date(), 'MM/dd/yyyy'),
+        fechA_INICIAL: format(new Date(this.periodoLiquidacion.fechA_INICIAL), 'MM/dd/yyyy'),
+        fechA_FINAL: format(new Date(this.periodoLiquidacion.fechA_FINAL), 'MM/dd/yyyy'),
+        monto: this.gastos[g].total,
+        restante: 0,
+        utilizado: 0,
+        observaciones: 'observaciones',
+      };
+
+      // Check if the estadoCuenta already exists, if not, add it
+      let indexEstadoCuenta = this.estadosDeCuenta.findIndex(e => e.iD_USUARIO === estadoCuenta.iD_USUARIO);
+
+      if (indexEstadoCuenta === -1) {
+        this.estadosDeCuenta.push(estadoCuenta);
+      } else {
+        this.estadosDeCuenta[indexEstadoCuenta].monto += this.gastos[g].total;
+      }
+    }
+
+    console.log('estadosDeCuenta', this.estadosDeCuenta);
     this.pageSize = this.gastos.length;
+
     if (!this.periodoLiquidacion) {
       return this.router.navigateByUrl('/inicio/gastos-sin-anticipo', {
         replaceUrl: true,
       });
     }
-    await this.alertasService.presentaLoading('Cargando datos...');
+
+    // Filter gastos with 'T' method of payment
+    let gatosConTarjeta = this.gastos.filter(g => g.metodO_DE_PAGO === 'T');
+
+    for (let i = 0; i < gatosConTarjeta.length; i++) {
+      let gasto = gatosConTarjeta[i];
+      let tarjeta = await this.tarjetasService.syncGetTarjetaByIdToPromise(
+        gasto.iD_METODO_DE_PAGO
+      );
+      if (tarjeta.length > 0) {
+        let indexTarjeta = this.tarjetas.findIndex(t => t.id == tarjeta[0].id);
+        if (indexTarjeta < 0) {
+          this.tarjetas.push(tarjeta[0]);
+        }
+      }
+    }
+
+    console.log('tarjetas', this.tarjetas);
+    console.log('gastos', this.gastos, 'gatosConTarjeta', gatosConTarjeta);
+
     let index = 0;
     let paquete = 'CG';
-    let consecutivo =
-      await this.adelantoViaticosService.syncGetUltimoConsecutivo(
-        this.periodoLiquidacion.iD_SUCURSAL,
-        paquete
-      );
+    let consecutivo = await this.adelantoViaticosService.syncGetUltimoConsecutivo(
+      this.periodoLiquidacion.iD_SUCURSAL,
+      paquete
+    );
 
     let numAsiento = this.incrementString(
       paquete,
@@ -191,8 +327,15 @@ export class LiquidacionSinAnticipoPage {
     let contabilidad = 'A';
     let origen = 'CG';
     let clasE_ASIENTO = 'N';
-    let gastoIndex = 0; // initialize gastoIndex to 0
+    let gastoIndex = 0;
 
+    if(this.gastos.length == 0){
+       await this.alertasService.loadingDissmiss();
+       await this.alertasService.message(
+        environment.appName,
+        'No se encontraron gastos para liquidar!'
+       );
+    }
     for (let indexU = 0; indexU < this.gastos.length; indexU++) {
       if (this.gastos[indexU]) {
         let cuentaGasto = this.cuentasGastos.find(
@@ -201,75 +344,60 @@ export class LiquidacionSinAnticipoPage {
         let usuario = this.usuariosService.usuarios.find(
           (u) => u.id == this.gastos[indexU].iD_USUARIO
         );
-        gastoIndex++; // increment gastoIndex
+        gastoIndex++;
         index++;
-        // new
-        let gastoU = {
-          usuario: usuario.usuario ? usuario.usuario : 'SIN USUARIO',
-          totalColones:
-            this.gastos[indexU].moneda == '¢' ? +this.gastos[indexU].monto : 0,
-          totalDolares:
-            this.gastos[indexU].moneda == '$' ? +this.gastos[indexU].monto : 0,
-          gastos: [this.gastos[indexU]],
-        };
-        let i = this.gastosSinAnticipo.findIndex(
-          (e) => e.usuario == this.gastos[indexU].usuario
-        );
-        if (i < 0) {
-          this.gastosSinAnticipo.push(gastoU);
-        } else {
-          this.gastosSinAnticipo[i].totalColones += this.gastos[indexU].monto;
-          this.gastosSinAnticipo[i].gastos.push(this.gastos[indexU]);
-        }
 
-        //
+
 
         let referencia = `Liquidación gastos sin anticipo ${
           this.gastos[indexU].descripcion
-        } | ${usuario.nombre + ' ' + usuario.apellido}  | ${
-          usuario.usuario
-        } ${format(
+        } | ${usuario.nombre + ' ' + usuario.apellido}  | ${usuario.usuario} ${format(
           new Date(this.periodoLiquidacion.fechA_INICIAL),
           'MM/dd/yyyy'
-        )} + ${format(
-          new Date(this.periodoLiquidacion.fechA_FINAL),
-          'MM/dd/yyyy'
-        )}`;
-        this.total += this.gastos[indexU].monto;
-        this.totalCredito += this.gastos[indexU].monto;
-        // DIARIO
+        )} + ${format(new Date(this.periodoLiquidacion.fechA_FINAL), 'MM/dd/yyyy')}`;
+
+        this.total += this.gastos[indexU].total;
+        this.totalCredito += this.gastos[indexU].total;
+
+        // Add to diario
         this.diario.push(
           await this.cierreContableService.generarDiario(
             paquete,
             this.periodoLiquidacion.iD_SUCURSAL,
             numAsiento,
             gastoIndex, // use gastoIndex instead of gastoIndex++
-            this.gastos[indexU].centrO_COSTOS, // centro costo
+            '00-00-00-00',//   this.gastos[indexU].centrO_COSTOS, // centro costo
             referencia,
             false,
             this.gastosSinAnticipoService.moneda,
-            this.gastos[indexU].monto,
+            this.gastos[indexU].total,
             true,
             false,
-            cuentaGasto.numerO_CUENTA // cuenta gasto
+            cuentaGasto.numerO_CUENTA, // cuenta gasto,
+            this.sucursal.codigO_SUCURSAL//remplazar
           )
         );
+
+        // Finalize the postAsiento and asientoDiario if all gastos are processed
         if (index == this.gastos.length) {
-          await this.alertasService.loadingDissmiss();
+
           this.totalDebito = this.total;
+          let indexFinal =  this.gastos.length;
+          indexFinal++;
           this.postAsiento = await this.cierreContableService.generarDiario(
             paquete,
             this.periodoLiquidacion.iD_SUCURSAL,
             numAsiento,
-            (this.gastos.length += 1), // use gastoIndex instead of gastoIndex++
-            this.gastos[indexU].centrO_COSTOS, // centro costo
+            indexFinal,// (this.gastos.length += 1), // use gastoIndex instead of gastoIndex++
+            '00-00-000-000-000',  // this.gastos[indexU].centrO_COSTOS, // centro costo
             `Liquidacion Gastos Sin Anticipo Asiento #  ${numAsiento}`,
             false,
             this.gastosSinAnticipoService.moneda,
             this.total,
             false,
             true,
-            cuentaGasto.numerO_CUENTA // cuenta gasto
+            cuentaGasto.numerO_CUENTA, // cuenta gasto
+            this.sucursal.codigO_SUCURSAL//remplazar
           );
           this.diario.push(this.postAsiento);
           this.asientoDiario = await this.cierreContableService.generarAsiento(
@@ -286,7 +414,8 @@ export class LiquidacionSinAnticipoPage {
             this.total,
             true,
             false,
-            `Liquidacion Gastos Sin Anticipo`
+            `Liquidacion Gastos Sin Anticipo`,
+            this.sucursal.codigO_SUCURSAL // replace
           );
 
           this.data = this.diario;
@@ -300,9 +429,14 @@ export class LiquidacionSinAnticipoPage {
             }
           });
           this.nuevosDiarioDB.sort((a, b) => a.consecutivo - b.consecutivo);
+          await this.alertasService.loadingDissmiss();
+          console.log(this.gastos,'gastos', this.gastos.length)
         }
       }
     }
+
+    console.log('    this.diario.',    this.diario)
+
   }
 
   async confirmarLiquidacion() {
@@ -322,64 +456,54 @@ export class LiquidacionSinAnticipoPage {
     }
   }
   async liquidar() {
-    await this.alertasService.presentaLoading('guardando cambios...');
-    let indexG = 0;
-    indexG++;
+    await this.alertasService.presentaLoading('Guardando cambios...');
+
     this.periodoLiquidacion.estado = 'F';
+    // this.periodoLiquidacion.adelantoViatico.editadO_POR = this.usuariosService.usuario.usuario;
+    // this.periodoLiquidacion.adelantoViatico.completadO_POR = this.usuariosService.usuario.usuario;
     await this.periodosLiquidacionesService.syncPutPeriodoLiquidacionToPromise(
-      this.periodoLiquidacion
-    );
-    this.gastos.forEach(async (gasto, index) => {
-      gasto.estado = 'F';
-      if (indexG == index) {
-        await this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise(
-          gasto
-        );
-        this.gastosSinAnticipo.forEach(async (gastoSin, index2) => {
-          let estadoCuenta: EstadosCuenta = {
-            id: null,
-            anticipo: false,
-            referencia: gasto.identificador,
-            iD_USUARIO: 1,
-            fecha: format(new Date(), 'MM/dd/yyyy'),
-            fechA_INICIAL: format(new Date(gasto.fechA_INICIAL), 'MM/dd/yyyy'),
-            fechA_FINAL: format(new Date(gasto.fechA_FINAL), 'MM/dd/yyyy'),
-            monto:
-              gastoSin.totalColones > 0
-                ? gastoSin.totalColones
-                : gastoSin.totalDolares,
-            restante: 0,
-            utilizado:
-              gastoSin.totalColones > 0
-                ? gastoSin.totalColones
-                : gastoSin.totalDolares,
-            observaciones: 'observaciones',
-          };
-          await this.estadosCuentaService.syncPostEstadosCuentaToPromise(
-            estadoCuenta
-          );
-          if (this.gastosSinAnticipo.length - 1 == index2) {
-            if (this.diario) {
-              await this.procesoContableService.syncPostDiarioToPromise(
-                this.diario
-              );
-            }
-            await this.procesoContableService.syncPostAsientoDiarioToPromise(
-              this.asientoDiario
-            );
-            await this.alertasService.loadingDissmiss();
-            this.alertasService.message(
-              'Control de Viáticos',
-              'Gastos Sin Anticipo liquidados!..'
-            );
-            this.router.navigateByUrl('/inicio/control-estados-cuenta', {
-              replaceUrl: true,
-            });
-          }
-        });
+       this.periodoLiquidacion
+     );
+
+    for(let i =0; i <  this.tarjetas.length; i++){
+      let tarjeta =  this.tarjetas[i];
+          tarjeta.saldo  = tarjeta.limitE_DE_CREDITO;
+           await this.tarjetasService.syncPutTarjetaToPromise(
+           tarjeta
+           );
+    }
+    // Procesar cada 'gasto' de forma secuencial
+    console.log('this.gastos',  this.gastos, this.gastos.length);
+    for(let g =0; g < this.gastos.length; g++){
+     let gasto =  this.gastos[g];
+     console.log('gasto',gasto)
+     gasto.estado = 'F';
+     await this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise(gasto);
+    }
+
+    for(let e = 0; e < this.estadosDeCuenta.length; e++){
+    await this.estadosCuentaService.syncPostEstadosCuentaToPromise(this.estadosDeCuenta[e]);
+    }
+
+    for(let d = 0; d < this.documentosCp.length; d++){
+      await this.documentosCpService.syncPostDocumentoCPToPromise(this.documentosCp[d]);
       }
-    });
-  }
+
+    // Ejecutar procesos contables finales una vez que todos los 'gastos' han sido procesados
+    if (this.diario) {
+     await this.procesoContableService.syncPostDiarioToPromise(this.diario);
+    }
+    if(this.asientoDiario){
+  await this.procesoContableService.syncPostAsientoDiarioToPromise(this.asientoDiario);
+    }
+
+
+    await this.alertasService.loadingDissmiss();
+    this.alertasService.message('Control de Viáticos', 'Gastos Sin Anticipo liquidados!..');
+
+ this.router.navigateByUrl('/inicio/control-estados-cuenta', { replaceUrl: true });
+}
+
 
   get paginatedData(): any[] {
     const startIndex = (this.currentPage - 1) * this.pageSize;
@@ -446,4 +570,14 @@ export class LiquidacionSinAnticipoPage {
       });
     }
   }
+
+  convertirColonesADolares(tipoCambio, montoColones) {
+    if (tipoCambio <= 0) {
+        throw new Error("El tipo de cambio debe ser mayor que cero.");
+    }
+
+    return montoColones / tipoCambio;
+}
+
+
 }

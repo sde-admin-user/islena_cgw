@@ -38,8 +38,8 @@ export class ProveedoresPage   {
 
   pageSize = 6;
   currentPage = 1;
-  filtro: filtros = { nombre: 'Nombre', filtro: 'nombrE_DEPARTAMENTO' };
-  filtros: any = [{ nombre: 'Nombre', filtro: 'nombrE_DEPARTAMENTO' }];
+  filtro: filtros = { nombre: 'Nombre', filtro: 'nombrE_PROVEEDOR' };
+  filtros: any = [{ nombre: 'Nombre', filtro: 'nombrE_PROVEEDOR' }];
 
   sucursales: any[] = [];
   proveedor = {
@@ -109,6 +109,56 @@ await this.proveedoresTiposDeGastosService.syncDeleteProveedorTipoDeGastoToPromi
  this.tiposDeGastosProveedores.slice(index, 1);
  this.cargarGastos();
   }
+
+  resetear() {
+  this.isOpen = false;
+
+  this.data = [];
+  this.temp = [];
+
+  this.pageSize = 6;
+  this.currentPage = 1;
+
+  this.filtro = { nombre: 'Nombre', filtro: 'nombrE_PROVEEDOR' };
+  this.filtros = [
+    { nombre: 'Nombre', filtro: 'nombrE_PROVEEDOR' }
+  ];
+
+  this.sucursales = [];
+
+  this.proveedor = {
+    id: null,
+    iD_SUCURSAL: 1, // Preserving initial default
+    codigO_PROVEEDOR: null,
+    nombrE_PROVEEDOR: null,
+    cedulA_JURIDICA: null,
+    correo: null,
+    telefono: null,
+    descripcion: null,
+    estado: 'A',
+    fechA_CREACION: new Date(),
+    fechA_EDICION: null,
+    creadO_POR: 'sdeuser',
+    editadO_POR: null
+  };
+
+  this.softland = 'N';
+
+  this.proveedoresDB = [];
+  this.proveedoresDBSoftland = [];
+
+  this.tiposDeGastos = [];
+
+  this.tipoDeGasto = {
+    id: null,
+    iD_PROVEEDOR: null,
+    iD_TIPO_DE_GASTO: null
+  };
+
+  this.tiposDeGastosProveedores = [];
+  this.gestionarTipoDeGasto = false;
+}
+
   async cargarGastos(){
     let tiposDeGastosProveedores: any  =
     await this.proveedoresTiposDeGastosService.syncGetProveedoresByIdProveedorPromise(
@@ -208,10 +258,7 @@ this.tipoDeGasto =  {
   }
   // Load user data
   cargarDatos() {
-    this.pageSize = 6;
-    this.currentPage = 1;
-    this.temp = [];
-    this.data = [];
+  this.resetear();
     this.alertasService.presentaLoading('Cargando datos...');
     this.proveedoresService.syncGetProveedoresToPromise().then(
       async (res) => {
@@ -250,7 +297,7 @@ this.tipoDeGasto =  {
       this.data.filter((e) => e.seleccionado == true).length > 0
         ? this.data.filter((e) => e.seleccionado == true)
         : this.data,
-      'ControlUsuarios'
+      'Proveedores'
     );
   }
 

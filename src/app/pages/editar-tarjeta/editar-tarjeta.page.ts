@@ -24,17 +24,22 @@ export class EditarTarjetaPage implements OnInit {
     numerO_TARJETA: null,
     fechA_VENCIMIENTO: null,
     iD_TIPO_TARJETA: 'C',
+    iD_MARCA_TARJETA: 'V',
     limitE_DE_CREDITO: 0,
+    saldo: 0,
     estado: 'A',
     descripcion: null,
+    iD_MONEDA:'C',
     creado_POR: this.usuariosService.usuario.id,
     editadO_POR: null,
-    fechA_CREACION: new Date(),
+    fechA_CREACION: new Date().toISOString().split('T')[0],
+    ultimA_FECHA_LIQUIDACION: new Date(),
     fechA_EDICION: null,
+      predeterminada: false,
   };
   dias: any[] = [
     {
-      id: 0,
+      id: 1,
       iD_TARJETA: null,
       dia: 'Lunes',
       horA_INICIO: 0,
@@ -42,7 +47,7 @@ export class EditarTarjetaPage implements OnInit {
       estado: true,
     },
     {
-      id: 1,
+      id: 2,
       iD_TARJETA: null,
       dia: 'Martes',
       horA_INICIO: 0,
@@ -50,7 +55,7 @@ export class EditarTarjetaPage implements OnInit {
       estado: true,
     },
     {
-      id: 2,
+      id: 3,
       iD_TARJETA: null,
       dia: 'Miércoles',
       horA_INICIO: 0,
@@ -58,7 +63,7 @@ export class EditarTarjetaPage implements OnInit {
       estado: true,
     },
     {
-      id: 3,
+      id: 4,
       iD_TARJETA: null,
       dia: 'Jueves',
       horA_INICIO: 0,
@@ -66,7 +71,7 @@ export class EditarTarjetaPage implements OnInit {
       estado: true,
     },
     {
-      id: 4,
+      id: 5,
       iD_TARJETA: null,
       dia: 'Viernes',
       horA_INICIO: 0,
@@ -74,7 +79,7 @@ export class EditarTarjetaPage implements OnInit {
       estado: true,
     },
     {
-      id: 5,
+      id: 6,
       iD_TARJETA: null,
       dia: 'Sábado',
       horA_INICIO: 0,
@@ -82,7 +87,7 @@ export class EditarTarjetaPage implements OnInit {
       estado: true,
     },
     {
-      id: 6,
+      id: 0,
       iD_TARJETA: null,
       dia: 'Domingo',
       horA_INICIO: 0,
@@ -149,6 +154,7 @@ export class EditarTarjetaPage implements OnInit {
   async cargarTarjeta() {
     let tarjeta = await this.tarjetasService.syncGetTarjetaByIdToPromise(this.id);
     this.tarjeta = tarjeta[0];
+    this.tarjeta.fechA_CREACION =  new Date(this.tarjeta.fechA_CREACION).toISOString().split('T')[0];
   }
   async cargarHorarioTarjeta() {
     let horarioTarjeta = await this.horarioTarjetasService.syncGetHorarioTarjetaToPromise(this.id);
@@ -282,24 +288,108 @@ export class EditarTarjetaPage implements OnInit {
       const tarjeta: any = await this.tarjetasService.syncPutTarjetaToPromise(
         this.tarjeta
       );
+let dias = [
+  {
+    id: 1,
+    iD_TARJETA: null,
+    dia: 'Lunes',
+    horA_INICIO: 0,
+    horA_FIN: 23,
+    estado: true,
+  },
+  {
+    id: 2,
+    iD_TARJETA: null,
+    dia: 'Martes',
+    horA_INICIO: 0,
+    horA_FIN: 23,
+    estado: true,
+  },
+  {
+    id: 3,
+    iD_TARJETA: null,
+    dia: 'Miércoles',
+    horA_INICIO: 0,
+    horA_FIN: 23,
+    estado: true,
+  },
+  {
+    id: 4,
+    iD_TARJETA: null,
+    dia: 'Jueves',
+    horA_INICIO: 0,
+    horA_FIN: 23,
+    estado: true,
+  },
+  {
+    id: 5,
+    iD_TARJETA: null,
+    dia: 'Viernes',
+    horA_INICIO: 0,
+    horA_FIN: 23,
+    estado: true,
+  },
+  {
+    id: 6,
+    iD_TARJETA: null,
+    dia: 'Sábado',
+    horA_INICIO: 0,
+    horA_FIN: 23,
+    estado: true,
+  },
+  {
+    id: 0,
+    iD_TARJETA: null,
+    dia: 'Domingo',
+    horA_INICIO: 0,
+    horA_FIN: 23,
+    estado: true,
+  },
+];
 
-      // Process `dias`
-      for (let d = 0; d < this.dias.length; d++) {
-        let indexDia =  this.horarioTarjetaDB.findIndex( h => h.dia == this.dias[d].id);
-        if(indexDia >=0){
-          this.horarioTarjetaDB[indexDia].dia = Number(this.dias[d].id);
-          this.horarioTarjetaDB[indexDia].horA_INICIO = Number(this.dias[d].horA_INICIO);
-          this.horarioTarjetaDB[indexDia].horA_FIN = Number(this.dias[d].horA_FIN);
-          this.horarioTarjetaDB[indexDia].estado = Number(this.dias[d].estado);
-          await this.horarioTarjetasService.syncPutHorarioTarjetaToPromise(
-            this.horarioTarjetaDB[indexDia]
-          );
-        }
+ for (let d = 0; d < this.dias.length; d++) {
+  let indexDia = this.horarioTarjetaDB.findIndex(h => h.dia == this.dias[d].id);
 
+  if (indexDia >= 0) {
+    // Update existing record
+    this.horarioTarjetaDB[indexDia].dia = Number(this.dias[d].id);
+    this.horarioTarjetaDB[indexDia].horA_INICIO = Number(this.dias[d].horA_INICIO);
+    this.horarioTarjetaDB[indexDia].horA_FIN = Number(this.dias[d].horA_FIN);
+    this.horarioTarjetaDB[indexDia].estado = Number(this.dias[d].estado);
 
+    await this.horarioTarjetasService.syncPostHorarioTarjetasToPromise(
+      [this.horarioTarjetaDB[indexDia]]
+    );
+  } else {
+    // Create new record when index not found
+    // Find the template from dias array to get default settings
+    let templateDia = dias.find(dia => dia.id == this.dias[d].id);
 
-      }
+    if (templateDia) {
+      // Create new object with same structure as existing horarioTarjetaDB items
+      // but with settings from the missing dia
+      let newHorario = {
+        // Copy structure from existing item if available, otherwise use defaults
+        ...(this.horarioTarjetaDB[0] || {}), // Use first item as template for structure
+        // Override with specific values for this dia
+        dia: Number(this.dias[d].id),
+        horA_INICIO: Number(this.dias[d].horA_INICIO),
+        horA_FIN: Number(this.dias[d].horA_FIN),
+        estado: Number(this.dias[d].estado),
+        // You might need to set other properties like iD_TARJETA based on your needs
+      };
 
+      // Remove any id property to avoid conflicts when creating new record
+      delete newHorario.id;
+
+      // Add to array
+      this.horarioTarjetaDB.push(newHorario);
+
+      // Sync the new record
+      await this.horarioTarjetasService.syncPostHorarioTarjetasToPromise([newHorario]);
+    }
+  }
+ }
       // Process `tiposGastos` (Fixing infinite loop)
       for (let i = 0; i < this.tiposGastos.length; i++) {
         let indexTipoGasto =  this.tiposDeGastosTarjetaDB.findIndex( tg => tg.iD_TIPO_GASTO == this.tiposGastos[i].id);
@@ -319,13 +409,14 @@ export class EditarTarjetaPage implements OnInit {
     iD_TIPO_GASTO: this.tiposGastos[i].id,
     estado: true,
   };
-  await this.tiposdeGastosTarjetasService.syncPostTipoDeGastoTarjetaToPromise(
-    tipoDeGasto
+  await this.tiposdeGastosTarjetasService.syncPostTipoDeGastoTarjetasToPromise(
+    [tipoDeGasto]
   );
 }
         }
 
       }
+
 
       await this.alertasService.loadingDissmiss();
       this.alertasService.message(environment.appName,'Tarjeta actualizada con éxito!.');

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import {
   AlertController,
   ModalController,
@@ -6,21 +6,16 @@ import {
 } from '@ionic/angular';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
-import { CalendarioPopoverPage } from '../calendario-popover/calendario-popover.page';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 import { TiposGastos } from 'src/app/models/tiposGastos';
 import { NgForm } from '@angular/forms';
-import { GastoConAnticipo } from 'src/app/models/gastoConAnticipo';
 import { GastosAnticiposService } from 'src/app/services/gastos-anticipos.service';
 import { Notificaciones } from 'src/app/models/notificaciones';
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
-import { LineaGasto } from 'src/app/models/gastos';
-import { VisorArchivosPage } from '../visor-archivos/visor-archivos.page';
 import { CentroCostosPage } from '../centro-costos/centro-costos.page';
 import { AdjuntosProcesosService } from 'src/app/services/adjuntos-procesos.service';
 import { environment } from 'src/environments/environment';
 import { CuentasGastosService } from 'src/app/services/cuentas-gastos.service';
-import { cuentasGastos } from '../../models/cuentsaGastos';
 import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
 
 @Component({
@@ -29,8 +24,7 @@ import { ComentariosProcesosService } from 'src/app/services/comentarios-proceso
   styleUrls: ['./editar-gasto.page.scss'],
 })
 export class EditarGastoPage {
-  @Input() nuevoGasto: GastoConAnticipo;
-  @Input() linea: LineaGasto;
+  @Input() nuevoGasto: any;
   tipoGasto: TiposGastos;
   montoAnterior = 0;
   restanteAnterior = 0;
@@ -76,6 +70,7 @@ export class EditarGastoPage {
     proceso: 'GAL',
     fecha: new Date(),
   };
+
   constructor(
     public modalCtrl: ModalController,
     public changeDetector: ChangeDetectorRef,
@@ -207,7 +202,14 @@ export class EditarGastoPage {
     this.alertasService.presentaLoading('Guardando cambios...');
     // this.nuevoGasto.estado = ngForm.value.estado;
     // console.log(ngForm.value, 'valor')
-    console.log(this.nuevoGasto.estado, 'this.nuevoGasto.estado');
+    console.log(this.nuevoGasto, 'this.nuevoGasto.estado', this.estado);
+    this.nuevoGasto.editadO_POR = this.usuariosService.usuario.usuario;
+    if(this.nuevoGasto.estado === 'A'){
+      this.nuevoGasto.aprobadO_POR = this.usuariosService.usuario.usuario;
+    }
+    if(this.nuevoGasto.estado === 'R'){
+      this.nuevoGasto.rechazadO_POR = this.usuariosService.usuario.usuario;
+    }
     // this.nuevoGasto.estado
     this.gastosConAnticipoService.syncPutGastoConAnticipo(this.nuevoGasto).then(
       async (resp) => {
@@ -215,16 +217,8 @@ export class EditarGastoPage {
 
         if (this.nuevoGasto.estado == 'R') {
           this.notificarUsuario();
-          this.linea.estado = 'R';
-        } else if (
-          this.nuevoGasto.estado == 'RA' ||
-          this.nuevoGasto.estado == 'P'
-        ) {
-          this.linea.estado = this.nuevoGasto.estado;
         }
-        await this.gastosAnticiposService.syncPuLineatGastoToPromise(
-          this.linea
-        );
+
         this.alertasService.message(
           'Control de Viáticos',
           'Gasto Actualizado!..'
@@ -306,55 +300,6 @@ export class EditarGastoPage {
       },
       (error) => {}
     );
-  }
-
-  async mostrarArchivo(file: string) {
-    this.isOpen = true;
-
-    const modal = await this.modalCtrl.create({
-      component: VisorArchivosPage,
-      cssClass: 'ui-modal',
-      mode: 'ios',
-      componentProps: {
-        file,
-      },
-    });
-
-    if (this.isOpen) {
-      modal.present();
-      const { data } = await modal.onWillDismiss();
-      this.isOpen = false;
-      if (data != undefined) {
-      }
-    }
-  }
-
-  downloadFile(fileName: string): void {
-    let url =
-      environment.companyDomainApi +
-      '/ver/archivo/' +
-      'CGW/Adjuntos/' +
-      fileName;
-    // Use the fetch API to get the file from the URL
-    fetch(url)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
-        }
-        return response.blob(); // Convert the response to a Blob
-      })
-      .then((blob) => {
-        // Create an anchor element to trigger the download
-        const link = document.createElement('a');
-        const objectURL = URL.createObjectURL(blob); // Create a URL for the Blob
-        link.href = objectURL;
-        link.download = fileName; // Set the filename for the download
-        link.click(); // Programmatically click the link to trigger the download
-        URL.revokeObjectURL(objectURL); // Clean up the object URL
-      })
-      .catch((error) => {
-        console.error('There was an error downloading the file:', error);
-      });
   }
 
 

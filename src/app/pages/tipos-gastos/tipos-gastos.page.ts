@@ -273,11 +273,86 @@ this.indexProveedor = null;
       });
     }
   }
+resetearrDatos() {
+  this.data = [];
+  this.temp = [];
+  this.pageSize = 6;
+  this.currentPage = 1;
+
+  this.filtro = { nombre: 'Nombre', filtro: 'nombrE_GASTO' };
+  this.filtros = [
+    { nombre: 'Nombre', filtro: 'nombrE_GASTO' },
+    { nombre: 'Código Gasto', filtro: 'codigO_GASTO' }
+  ];
+
+  this.gasto = {
+    id: null,
+    iD_COMPANIA: 1,
+    nombrE_GASTO: null,
+    codigO_GASTO: null,
+    descripcion: null,
+    imagen: null,
+    estado: 'A',
+    incluyE_LIMITE: false,
+    creadO_POR: 'sdeuser',
+    editadO_POR: null,
+    fechA_CREACION: new Date(),
+    fechA_EDICION: new Date()
+  };
+
+  this.proveedor = {
+    id: null,
+    iD_GASTO: null,
+    nombrE_PROVEEDOR: null,
+    cedulA_JURIDICA: null,
+    correo: null,
+    telefono: null,
+    descripcion: null,
+    estado: 'A',
+    fechA_CREACION: new Date(),
+    fechA_EDICION: null,
+    creadO_POR: 'sdeuser',
+    editadO_POR: null
+  };
+
+  this.proveedores = [];
+
+  this.imagePreview = null;
+  this.accordion = 'first';
+  this.agregarProveedor = false;
+  this.editarProveedor = false;
+
+  this.proveedorEditar = {
+    id: null,
+    iD_GASTO: null,
+    nombrE_PROVEEDOR: null,
+    cedulA_JURIDICA: null,
+    correo: null,
+    telefono: null,
+    descripcion: null,
+    estado: 'A',
+    fechA_CREACION: new Date(),
+    fechA_EDICION: null,
+    creadO_POR: 'sdeuser',
+    editadO_POR: null
+  };
+
+  this.indexProveedor = null;
+
+  this.selectedFile = null;
+  this.selectedFileName = null;
+  this.imagenAnterior = null;
+
+  // If needed, reset image route and company API (these are constants)
+  this.rutaImagesTiposGastos = environment.rutaImagesTiposGastos;
+  this.companyDomainApi = environment.companyDomainApi;
+}
 
   async ngOnInit() {
     this.cargarDatos();
   }
   async cargarDatos() {
+    this.resetearrDatos();
     this.data = await this.tiposGastosService.getgastosToPromise();
     this.temp = [...this.data];
   }

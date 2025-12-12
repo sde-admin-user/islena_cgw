@@ -1,6 +1,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import {
   AlertController,
+  MenuController,
   ModalController,
   PopoverController,
 } from '@ionic/angular';
@@ -19,6 +20,7 @@ import { FiltroSolicitudesPage } from '../filtro-solicitudes/filtro-solicitudes.
 import { Notificaciones } from 'src/app/models/notificaciones';
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
 import { TableOptionsComponent } from 'src/app/components/table-options/table-options.component';
+import { AprobacionSolicitudesService } from '../../services/aprobacion-solicitudes';
 interface filtros {
   nombre: any;
   filtro: any;
@@ -42,6 +44,7 @@ export class SolicitudesPage implements OnInit {
   ];
   aprobadores: any = [];
   usuarios: Usuarios[] = [];
+  solicitudesEnProceso:any[] = [];
 
   constructor(
     public usuariosService: UsuariosService,
@@ -56,7 +59,9 @@ export class SolicitudesPage implements OnInit {
     public aprobadoresService: AprobadoresService,
     public alertasService: AlertasService,
     public notificacionesService: NotificacionesService,
-    public popoverController: PopoverController
+    public popoverController: PopoverController,
+    public menuCtrl: MenuController,
+    public aprobacionesSolicitudesService: AprobacionSolicitudesService
   ) {
     this.checkScreenSize();
   }
@@ -95,6 +100,13 @@ export class SolicitudesPage implements OnInit {
   async cargarDatos() {
     this.data = await this.solicitudesService.syncGetSolicitudesToPromise();
     this.temp = [...this.data];
+    console.log(this.temp,'temp')
+  }
+
+  async cargarSolicitudesPendientes(){
+    let solicitudes =  await  this.aprobacionesSolicitudesService.syncGetAprobacionSolicitudesToPromise();
+    console.log('solicitudes', solicitudes);
+    this.solicitudesEnProceso = solicitudes.filter((e)=>e.estado == 'P');
   }
 
   //  FILTRO BUSQUEDA
@@ -169,12 +181,14 @@ export class SolicitudesPage implements OnInit {
   }
 
   async editarElemento(solicitud: Solicitudes) {
+    console.log('solicitud', solicitud)
     const modal = await this.modalCtrl.create({
       component: EditarSolicitudPage,
       cssClass: 'ui-modal',
       mode: 'md',
       componentProps: {
         solicitud,
+        editar: true
       },
     });
     await modal.present();
@@ -216,11 +230,11 @@ export class SolicitudesPage implements OnInit {
           type: 'radio',
           value: 'COLONES',
         },
-        {
-          label: 'Crear Anticipo Dolares',
-          type: 'radio',
-          value: 'DOLARES',
-        },
+        // {
+        //   label: 'Crear Anticipo Dolares',
+        //   type: 'radio',
+        //   value: 'DOLARES',
+        // },
       ],
     });
 
@@ -365,5 +379,26 @@ export class SolicitudesPage implements OnInit {
           this.data = resp;
         });
     }
+  }
+
+  procesarSolicitudes(){
+    this.router.navigateByUrl('/inicio/aprobacion-solicitudes', {
+      replaceUrl: true,
+    });
+  }
+
+  toggleMenu(){
+    this.menuCtrl.toggle('solicitudes-menu');
+  }
+
+
+  editarSolicitudPendiente(id){
+    this.router.navigateByUrl(`/inicio/editar-aprobacion-solicitudes/${id}`, {
+      replaceUrl: true,
+    });
+  }
+
+  getTotalSolicitudesEstado(estado: string): number {
+    return this.data.filter((solicitud) => solicitud.estado === estado).length;
   }
 }

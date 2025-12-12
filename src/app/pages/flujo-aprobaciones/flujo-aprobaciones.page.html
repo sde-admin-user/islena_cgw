@@ -47,6 +47,17 @@
                   <option value="GSA">Liquidación de gastos sin anticipo</option>
                   <option value="AS">Aprobación de solicitudes</option>
                 </select>
+              </ion-col>      <ion-col size="12">
+                <label for="estado" class="label"> Requiere Aprobacion </label>
+                <select
+                  name="requierE_APROBACION"
+                  id="requierE_APROBACION"
+                  [(ngModel)]="flujo.requierE_APROBACION"
+                >
+                  <option value="null" disabled selected>Seleccionar</option>
+                  <option [value]="true">Si</option>
+                  <option [value]="false">No</option>
+                </select>
               </ion-col>
 
               <ion-col size="12">
@@ -61,7 +72,18 @@
                   <option value="N">No</option>
                 </select>
               </ion-col>
-
+<ion-col size="12">
+                <label for="estado" class="label"> Requiere Adjunto </label>
+                <select
+                  name="requierE_ADJUNTO"
+                  id="requierE_ADJUNTO"
+                  [(ngModel)]="flujo.requierE_ADJUNTO"
+                >
+                  <option value="null" disabled selected>Seleccionar</option>
+                  <option [value]="true">Si</option>
+                  <option [value]="false">No</option>
+                </select>
+              </ion-col>
               <ion-col size="12">
                 <label for="estado" class="label"> Estado </label>
                 <select name="estado" id="estado" [(ngModel)]="flujo.estado">
@@ -126,10 +148,16 @@
           <ion-label>2. Aprobadores</ion-label>
         </ion-item>
         <div slot="content">
-          <ion-item lines="full">
-            <ion-input type="text" placeholder="Buscar Usuario"></ion-input>
-          </ion-item>
-          <ion-item *ngFor="let usuario of usuarios">
+            <ion-item  mode="md" lines="full">
+      <ion-icon slot="start" name="search"></ion-icon>
+      <ion-input
+        (ionChange)="onSearchChange($event)"
+        [debounce]="250"
+        mode="ios"
+        placeholder="Buscar"
+      ></ion-input>
+    </ion-item>
+          <ion-item *ngFor="let usuario of usuarios  | filtro: textoBuscar:'nombre'">
             <ion-avatar slot="start">
               <img [src]="'assets/user.png'" />
             </ion-avatar>

@@ -37,6 +37,23 @@ export class TiposDeGastosTarjetasService {
     };
     return this.http.post(URL, tipoDeGasto, options);
   }
+        private postTipoDeGastoTarjetas(tipoDeGastos:any){
+    const URL = this.getAPI('post/tipos/de/gasto/tarjetas');
+    const options = {
+      headers: {
+        'Content-Type':'application/json',
+        'Accept':'application/json',
+        'Access-Control':'*'
+      }
+    }
+    return this.http.post(URL, tipoDeGastos, options);
+
+  }
+    syncPostTipoDeGastoTarjetasToPromise(tipoDeGastos:any){
+    return this.postTipoDeGastoTarjetas(tipoDeGastos).toPromise();
+  }
+
+
 
   private putTipoDeGastoTarjeta(tipoDeGasto: any) {
     let URL = this.getAPI('put/tipo/de/gasto/tarjeta?id=');

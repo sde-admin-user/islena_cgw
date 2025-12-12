@@ -113,6 +113,24 @@ export class MatrizAccesoGuard {
                 }
 
 
+                let indexSolicitudes = accesos.findIndex(
+                  (e) => e.ruta == '/inicio/solicitudes'
+                );
+                if (
+                  (indexLimites  >= 0 &&
+                    this.currentUrl == '/inicio/aprobacion-solicitudes')
+                    ||
+                    (indexLimites >= 0 &&
+                      this.currentUrl.includes('/inicio/editar-aprobacion-solicitudes/'))
+                ) {
+                  this.usuariosService.moduloAcceso = null;
+                  this.usuariosService.moduloAcceso =
+                    accesos[indexLimites];
+                  return true;
+                }
+
+
+
                 let indexLiquidacionGastosSinAnticipo = accesos.findIndex(
                   (e) => e.ruta == '/inicio/gastos-sin-anticipo'
                 );

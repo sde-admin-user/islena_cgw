@@ -17,6 +17,7 @@ export class AdelantoViaticosService {
   solicitudes:any[]=[]
   solicitudesActualizar: Solicitudes[]=[];
   gastos:any[] = [];
+  clonar:any = null;
   constructor(
     public http: HttpClient
 
@@ -47,15 +48,15 @@ export class AdelantoViaticosService {
   private getUltimoConsecutivo(compania:string,tipo:string) {
 
     let URL = this.getAPI(environment.getUltimoConsecitvo);
-        URL = URL + compania + '&tipo=' + tipo;
-    console.log('URL', URL)
+        URL = URL + 1 + '&tipo=' + tipo;
+    console.log('getUltimoConsecutivo', URL)
     return this.http.get<ONE_Asiento_Diario>(URL);
   }
   private GetTipoCambio(compania:string,tipo:string) {
 
     let URL = this.getAPI(environment.getTipoCambo);
-    URL = URL + compania + '&tipo=' + tipo;
-    console.log('URL', URL)
+    URL = URL + 1 + '&tipo=' + tipo;
+    console.log('GetTipoCambio', URL)
     return this.http.get<TipoCambio>(URL);
   }
   private getGastosAnticipo(id:number) {
@@ -74,7 +75,7 @@ export class AdelantoViaticosService {
         'Access-Control-Origin': '*'
       }
     }
-    console.log('URL', URL)
+    console.log('PUTT URL', URL)
     return this.http.post(URL, adelanto, options);
   }
   private putAdelantoViaticos(adelanto: adelantoViaticos) {

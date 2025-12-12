@@ -18,7 +18,7 @@ import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { FileOpener } from '@ionic-native/file-opener/ngx';
 
 // set font to PDF
-//PdfMakeWrapper.setFonts(pdfFonts);
+PdfMakeWrapper.setFonts(pdfFonts);
 @NgModule({
   declarations: [AppComponent],
   bootstrap: [AppComponent],
@@ -36,3 +36,5 @@ import { FileOpener } from '@ionic-native/file-opener/ngx';
   ],
 })
 export class AppModule {}
+
+

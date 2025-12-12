@@ -1,17 +1,17 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { NgForm } from '@angular/forms';
 import { AlertController, ModalController } from '@ionic/angular';
-import { GastoSinAnticipo } from 'src/app/models/gastoSinAnticipo';
 import { Notificaciones } from 'src/app/models/notificaciones';
 import { TiposGastos } from 'src/app/models/tiposGastos';
 import { AlertasService } from 'src/app/services/alertas.service';
 import { GastosSinAnticipoService } from 'src/app/services/gastos-sin-anticipo.service';
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
-import { VisorArchivosPage } from '../visor-archivos/visor-archivos.page';
 import { CentroCostosPage } from '../centro-costos/centro-costos.page';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
+import { environment } from 'src/environments/environment';
+import { CuentasGastosService } from 'src/app/services/cuentas-gastos.service';
+import { AdjuntosProcesosService } from 'src/app/services/adjuntos-procesos.service';
 
 @Component({
   selector: 'app-editar-gasto-sin-anticipo',
@@ -20,11 +20,17 @@ import { ComentariosProcesosService } from 'src/app/services/comentarios-proceso
 })
 export class EditarGastoSinAnticipoPage implements OnInit {
   @Input() nuevoGasto: any;
+   companyDomainApi = environment.companyDomainApi;
+    rutaImagesTiposGastos = environment.rutaImagesTiposGastos;
   tipoGasto: TiposGastos;
   montoAnterior = 0;
   restanteAnterior = 0;
   motivoRechazo = null;
   estatus = [
+    {
+      id: 'I',
+      valor: 'En Proceso',
+    },
     {
       id: 'P',
       valor: 'Pendiente',
@@ -44,7 +50,7 @@ export class EditarGastoSinAnticipoPage implements OnInit {
   ];
   isOpen = false;
   true = true;
-  estado = null;
+  @Input() estado = null;
 
   comentario = {
     id: null,
@@ -58,6 +64,7 @@ export class EditarGastoSinAnticipoPage implements OnInit {
   agregarComentario = false;
   adjuntos:any[]=[];
 tabActual = 'G'; // G / C
+cuentasGastos : any[]=[];
   constructor(
     public tiposGastosService: TiposGastosService,
     public gastosSinAnticipoService: GastosSinAnticipoService,
@@ -66,7 +73,9 @@ tabActual = 'G'; // G / C
     public modalCtrl: ModalController,
     public alertCtrl: AlertController,
     public usuariosService: UsuariosService,
-    public comentatiosProcesosService:ComentariosProcesosService
+    public comentatiosProcesosService:ComentariosProcesosService,
+    public cuentasGastosService: CuentasGastosService,
+    public adjuntosProcesosService: AdjuntosProcesosService
   ) {}
 
   async ngOnInit() {
@@ -79,9 +88,24 @@ tabActual = 'G'; // G / C
     console.log(this.nuevoGasto);
 
     console.log(tiposGastos);
-    this.estado = this.nuevoGasto.estado;
+    this.cargarCuentasGastos();
     this.cargarComentarios();
+    this.cargarAdjuntos();
     console.log(this.nuevoGasto, 'gastooo');
+  }
+  async cargarAdjuntos() {
+    let adjuntos =
+      await this.adjuntosProcesosService.syncGetAdjuntosByIdProcesoToPromise(
+        this.nuevoGasto.id,
+        'GSAL'
+      );
+    console.log('adjuntos', adjuntos);
+    this.adjuntos = adjuntos;
+  }
+  async cargarCuentasGastos(){
+    let cuentas =  await this.cuentasGastosService.syncGetCompaniaCuentaGastosByoPromise();
+    this.cuentasGastos =  cuentas;
+    console.log('cuentas',cuentas)
   }
   estadoGasto(fRegistroGasto) {}
 
@@ -124,7 +148,7 @@ tabActual = 'G'; // G / C
       mode: 'ios',
       componentProps: {
         compania:
-          this.gastosSinAnticipoService.liquidacionAnticipo.coD_COMPANIA,
+          this.gastosSinAnticipoService.liquidacionAnticipo.iD_SUCURSAL
       },
     });
 
@@ -149,6 +173,14 @@ tabActual = 'G'; // G / C
       .then(
         async (resp) => {
           this.alertasService.loadingDissmiss();
+
+          this.nuevoGasto.editadO_POR = this.usuariosService.usuario.usuario;
+          if(this.nuevoGasto.estado === 'A'){
+            this.nuevoGasto.aprobadO_POR = this.usuariosService.usuario.usuario;
+          }
+          if(this.nuevoGasto.estado === 'R'){
+            this.nuevoGasto.rechazadO_POR = this.usuariosService.usuario.usuario;
+          }
 
           if (this.nuevoGasto.estado == 'R') {
             this.notificarUsuario();
@@ -176,26 +208,6 @@ tabActual = 'G'; // G / C
           );
         }
       );
-  }
-  async mostrarArchivo(file: string) {
-    this.isOpen = true;
-
-    const modal = await this.modalCtrl.create({
-      component: VisorArchivosPage,
-      cssClass: 'ui-modal',
-      mode: 'ios',
-      componentProps: {
-        file,
-      },
-    });
-
-    if (this.isOpen) {
-      modal.present();
-      const { data } = await modal.onWillDismiss();
-      this.isOpen = false;
-      if (data != undefined) {
-      }
-    }
   }
   notificarUsuario() {
     let notificacion: Notificaciones = {

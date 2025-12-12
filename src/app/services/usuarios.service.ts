@@ -101,6 +101,17 @@ export class UsuariosService {
     };
     return this.http.post(URL, usuario, options);
   }
+    private postUsuarios(usuarios: any) {
+    const URL = this.getAPI('post/usuarios');
+    const options = {
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'Access-Control': '*',
+      },
+    };
+    return this.http.post(URL, usuarios, options);
+  }
 
   private putUsuario(usuario: Usuarios) {
     let URL = this.getAPI(environment.putUsuario);
@@ -147,6 +158,10 @@ export class UsuariosService {
 
   syncPostUsuarioToPromise(usuario: Usuarios) {
     return this.postUsuario(usuario).toPromise();
+  }
+
+  syncPostUsuariosToPromise(usuarios: any) {
+    return this.postUsuarios(usuarios).toPromise();
   }
   syncPutUsuarioToPromise(usuario: Usuarios) {
     return this.putUsuario(usuario).toPromise();

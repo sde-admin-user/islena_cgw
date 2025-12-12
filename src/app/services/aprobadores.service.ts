@@ -73,6 +73,7 @@ export class AprobadoresService {
                 'Access-Control-Allow-Origin': '*'
               }
             }
+            console.log('DELETE URL', URL);
         return this.http.delete(URL,options);
       }
 

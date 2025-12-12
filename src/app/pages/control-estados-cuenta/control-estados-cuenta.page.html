@@ -87,7 +87,7 @@
             <div class="column-info">
               <div>
                 <div class="column-name">
-                  {{item.usuario}}
+                  {{item.iD_USUARIO | usuarios : 'id'}}
                 </div>
               </div>
             </div>
@@ -114,7 +114,7 @@
                 class="btn-icon"
                 title="Eliminar Usuario"
                 (click)="borrarElemento(item)"
-                *ngIf="usuariosService.moduloAcceso.d" 
+                *ngIf="usuariosService.moduloAcceso.d"
               >
                 <i>
                   <img
@@ -167,4 +167,3 @@
     </table>
   </div>
 </ion-content>
- 

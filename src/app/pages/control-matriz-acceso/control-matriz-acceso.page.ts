@@ -77,8 +77,18 @@ export class ControlMatrizAccesoPage {
     }
   }
 
+  reset(){
+  this.data  = [];
+  this.temp = [];
+  this.modulos   = [];
+  this.pageSize = 6;
+  this.currentPage = 1;
+  this.filtro = { nombre: 'Nombre', filtro: 'nombre' };
+  }
+
   // Method to load data
   cargarDatos() {
+    this.reset();
     this.alertasService.presentaLoading('Cargando datos...');
     this.modulosService.syncGetModulosToPromise().then(
       (modulos) => {
@@ -123,7 +133,7 @@ export class ControlMatrizAccesoPage {
       this.data.filter((e) => e.seleccionado == true).length > 0
         ? this.data.filter((e) => e.seleccionado == true)
         : this.data,
-      'ControlAcceso'
+      'Roles'
     );
   }
 

@@ -39,6 +39,20 @@ export class LimiteCuentasGastosService {
     return this.http.post(URL, limite, options);
   }
 
+    private postLimitesCuentaGastos(limites: any) {
+    const URL = this.getAPI('post/limites/cuenta/gastos');
+    const options = {
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'Access-Control': '*',
+      },
+    };
+    console.log('URL',URL)
+    return this.http.post(URL, limites, options);
+  }
+
+
   private putLimiteCuentaGasto(limite: any) {
     let URL = this.getAPI('put/limite/cuenta/gasto?id=');
     URL = URL + limite.id;
@@ -75,6 +89,10 @@ export class LimiteCuentasGastosService {
 
   syncPostLimiteCuentaGastoToPromise(limite: any) {
     return this.postLimiteCuentaGasto(limite).toPromise();
+  }
+
+    syncPostLimitesCuentaGastosToPromise(limites: any) {
+    return this.postLimitesCuentaGastos(limites).toPromise();
   }
   syncPutLimiteCuentaGastoToPromise(limite: any) {
     return this.putLimiteCuentaGasto(limite).toPromise();

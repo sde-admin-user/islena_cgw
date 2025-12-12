@@ -9,7 +9,7 @@ export const environment = {
   TestURL: '',
   preURL2: 'https://api_isa',
   postURL: 'pruebas/apis/control-viaticos/api/',
-  prdMode: false,
+  prdMode: true,
 
   // APIS
   // ANTICIPOS
@@ -66,12 +66,12 @@ export const environment = {
   //  DIARIO
   getDiario: 'get/diario?asiento=',
   postDiario: 'post/diario',
-  getusuariosSoflandCompania: 'get/usuarios/compania?id=',
+  getusuariosSoflandCompania: 'get/usuarios/sucursales?id=',
   getGastosAnticipos: 'get/gastos/anticipo?id=',
 
   // USUARIOS
   getUsuarios: 'get/usuarios',
-  getUsuarioID: 'get/usuario.correo=',
+  getUsuarioID: 'get/usuario?Correo=',
   postUsuario: 'post/usuario',
   putUsuario: 'put/usuario?id=',
   deleteUsuario: 'delete/usuario?id=',
@@ -139,6 +139,7 @@ export const environment = {
   // CUENTAS GASTOS
   getCompamiaCuentaGastos: 'get/compania/cuenta/gastos?id=',
   // CUENTAS BANCOS
+
   getCompamiaCuentaBancos: 'get/compania/cuenta/bancos?id=',
   getTipoCambo: 'get/tipo/cambio?compania=',
   // DEVOLUCIONES
@@ -167,20 +168,22 @@ export const environment = {
   deleteAprobador: 'delete/aprobador?id=',
 
   anticipoCompaniaMonedaEstadoRangoFecha:
-    'get/anticipo/compania/moneda/estado/rango/fecha?compania=',
+    'get/anticipo/compania/moneda/estado/rango/fecha?sucursal=',
   solitudesCompaniaMonedaEstadoRangoFecha:
     'get/solicitudes/compania/moneda/estado/rango/fecha?compania=',
+
   // new
   getLiquidacionSinAnticipos: 'get/liquidacion/sin/anticipo',
   postLiquidacionSinAnticipo: 'post/liquidacion/sin/anticipo',
   putLiquidacionSinAnticipo: 'put/liquidacion/sin/anticipo?id=',
   getLiquidacionSinAnticipo: 'get/liquidacion/sin/anticipo?id=',
+
   // get gastos lineas
   getGastosSinAnticipoLinea: 'get/gastos/sin/anticipo/linea?id=',
   putTipoGasto: 'put/tipo/gasto?id=',
+  postTipoGasto: 'post/tipo/gasto',
   appName: 'Control Viaticos',
   company: 'Distribuidora Isleña',
-  postTipoGasto: 'post/tipo/gasto',
   rutaImagesTiposGastos: 'CGW/Tipos/Gastos/',
   companyDomainApi: 'https://islena.cr/pruebas/apis/control-viaticos/api',
 };

@@ -138,3 +138,21 @@ ion-item[button]:active {
   margin-bottom: 16px;
   overflow: hidden;
 }
+
+
+       /* Underline Tabs */
+       .underline-tabs {
+           display: flex;
+           list-style: none;
+           border-bottom: 1px solid #ddd;
+       }
+
+       .underline-tabs li {
+           padding: 10px;
+           cursor: pointer;
+       }
+
+       .underline-tabs li.active {
+           color: #3498db;
+           border-bottom: 3px solid #3498db;
+       }

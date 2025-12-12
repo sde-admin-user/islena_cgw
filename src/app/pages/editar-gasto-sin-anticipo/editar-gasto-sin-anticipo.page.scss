@@ -140,6 +140,9 @@ h3 {
 
 .tab.active {
   color: #2196F3;
+  i {
+    filter: brightness(0) saturate(100%) invert(43%) sepia(93%) saturate(2098%) hue-rotate(187deg) brightness(103%) contrast(91%);
+  }
 }
 
 .tab.active::after {

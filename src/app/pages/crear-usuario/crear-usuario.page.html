@@ -107,6 +107,32 @@
             placeholder="Apellido"
           />
         </ion-col>
+                <ion-col size="6" *ngIf="!softland || usuarioConfirmado">
+          <label class="label">Banco</label>
+           <select2
+              placeholder="Seleccionar"
+              [data]="bancos"
+              name="banco"
+              class="select2"
+              [value]="usuario.iD_BANCO"
+              (update)="updateBanco($event)"
+            >
+            </select2>
+        </ion-col>
+            <ion-col size="6" *ngIf="!softland || usuarioConfirmado">
+          <label class="label">Cuenta Bancaria</label>
+          <input
+            class="input"
+            type="text"
+            name="CuentaBancaria"
+            [(ngModel)]="usuario.cuentA_BANCO"
+            placeholder="Cuenta Bancaria"
+          />
+
+
+
+
+        </ion-col>
         <ion-col size="6" *ngIf="!softland || usuarioConfirmado">
           <label class="label">Centro Costo</label>
           <input
@@ -114,9 +140,10 @@
             type="text"
             name="centrO_COSTO"
             [(ngModel)]="centro.centrO_COSTO"
-            placeholder="00-00-00"
+            placeholder="00-00-000-000-000"
           />
         </ion-col>
+
         <ion-col size="6" *ngIf="!softland || usuarioConfirmado">
           <label class="label">Telefono</label>
           <input
@@ -127,6 +154,7 @@
             placeholder="Telefono"
           />
         </ion-col>
+
 
         <ion-col size="6" *ngIf="!softland || usuarioConfirmado">
           <label class="label">Correo</label>

@@ -1,7 +1,7 @@
 <app-main-header></app-main-header>
 <ion-menu side="end" menuId="cuentas-gastos-menu" contentId="cuentas-gastos-content">
-  <ion-header>
-    <ion-toolbar>
+  <ion-header mode="ios">
+    <ion-toolbar mode="md">
       <ion-button (click)="abrirMenu()"   fill="clear"  mode="ios" slot="start">
         <ion-icon color="dark" name="close-outline"></ion-icon>
       </ion-button>
@@ -116,6 +116,18 @@
           </i>
           <ion-label *ngIf="!isSmallScreen"> Filtros </ion-label>
         </button>
+                     <button
+          (click)="cargaMasiva()"
+          *ngIf="usuariosService.moduloAcceso.r"
+        >
+          <i>
+            <img
+              src="assets/google_icons/upload_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+              alt=""
+            />
+          </i>
+          <ion-label *ngIf="!isSmallScreen">Cargar Datos</ion-label>
+        </button>
         <button (click)="descargarDatos()" *ngIf="usuariosService.moduloAcceso.r">
           <i>
             <img
@@ -125,6 +137,7 @@
           </i>
           <ion-label *ngIf="!isSmallScreen">Descargar</ion-label>
         </button>
+
       </div>
       <div class="right">
         <button class="create-columns" (click)="abrirMenu()"  *ngIf="usuariosService.moduloAcceso.c">
@@ -167,9 +180,8 @@
           </th>
           <th *ngIf="!isSmallScreen">TIPO</th>
           <th>RELACION</th>
-          <th>nombre</th>
+          <th>NOMBRE</th>
           <th>CENTRO DE COSTO</th>
-
 
           <th *ngIf="!isSmallScreen">OPCIONES</th>
         </tr>

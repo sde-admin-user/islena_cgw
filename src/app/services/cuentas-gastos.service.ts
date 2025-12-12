@@ -24,6 +24,11 @@ private getCompaniaCuentaGastos(){
   console.log('URL',URL)
   return this.http.get<cuentasGastos[]>(URL);
   }
+  private getSubtiposDocumentosCp(){
+    const URL = this.getAPI('get/compania/subtipo/documentos/cp');
+    console.log('URL',URL)
+    return this.http.get<any[]>(URL);
+    }
 private getCompaniaCuentaGastosId(id){
   const URL = this.getAPI(environment.getCompamiaCuentaGastos)+id;
   console.log('URL',URL)
@@ -96,7 +101,10 @@ syncGetCuentasGastosToPromise(){
   return this.getCompaniaCuentaGastos().toPromise();
 }
 
-
+syncGetSubtiposDocumentosCpToPromise(){
+  return this.getSubtiposDocumentosCp().toPromise();
+}
+ 
 
 syncPostCuentaGastoToPromise(cuentaGasto:any){
   return this.postCuentaGasto(cuentaGasto).toPromise();

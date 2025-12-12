@@ -38,11 +38,11 @@ isSmallScreen: boolean | any;
 
   pageSize = 6;
   currentPage = 1;
-  filtro: filtros = { nombre: 'Nombre', filtro: 'nombre' };
+  filtro: filtros = { nombre: 'Gasto', filtro: 'nombrE_CUENTA' };
   filtros: any = [
-    { nombre: 'Usuario', filtro: 'usuario' },
-    { nombre: 'Nombre', filtro: 'nombre' },
-    { nombre: 'Apellido', filtro: 'apellido' },
+    { nombre: 'Gasto', filtro: 'nombrE_CUENTA' },
+    { nombre: 'Sucursal', filtro: 'nombrE_SUCURSAL' },
+    { nombre: 'Número Cuenta', filtro: 'numerO_CUENTA' },
   ];
   limiteGasto = false;
 
@@ -51,6 +51,9 @@ isSmallScreen: boolean | any;
     iD_SUCURSAL:null,
     iD_TIPO_GASTO:'',
     iD_MONEDA:'C',
+    subtipo:null,
+    tipo:null,
+    descripcioN_SUBTIPO:null,
     nombrE_CUENTA:'',
     numerO_CUENTA:'',
     descripcion:'',
@@ -101,6 +104,8 @@ agregarLimiteUsuario = false;
 usuarios:any[]=[];
 rutaImagesTiposGastos = environment.rutaImagesTiposGastos;
 companyDomainApi = environment.companyDomainApi;
+subtipos: any[] =[];
+subtiposDB:any[] =[];
   constructor(
     public usuariosService: UsuariosService,
     public alertasService: AlertasService,
@@ -229,20 +234,18 @@ this.postLimite(limite);
   }
   resetearDatos(){
     this.limiteGasto = false;
-  //  this.tipoLimite = 'U';  // Initially no option selected
-  //  this.montoLimite = null;   // For 'U' limit
-   // this.nombreLimite = '';    // For 'M' limit name
-  //  this.montoLimiteMultiple = null; // For 'M' limit amount
-  //  this.limites = [];  // Store multiple limit options
     this.cuentaGasto = {
       id: null,
       iD_SUCURSAL:null,
       iD_MONEDA:'C',
+      subtipo:null,
+      tipo:null,
       iD_TIPO_GASTO:'',
       nombrE_CUENTA:'',
       numerO_CUENTA:'',
       descripcion:'',
-      estado: "A",                          // Status of the branch ('A' for active, etc.)
+      estado: "A",
+      descripcioN_SUBTIPO:null,                // Status of the branch ('A' for active, etc.)
       fechA_CREACION: new Date(), // Creation date (default to current date in actual DB)
       fechA_EDICION: new Date(),                  // Edit date (nullable)
       creadO_POR: "sdeadmin",                  // User who created the record
@@ -251,6 +254,94 @@ this.postLimite(limite);
 
     }
   }
+
+  resetear() {
+  this.isOpen = false;
+
+  this.data = [];
+  this.temp = [];
+
+  this.pageSize = 6;
+  this.currentPage = 1;
+
+  this.filtro = { nombre: 'Gasto', filtro: 'nombrE_CUENTA' };
+  this.filtros = [
+    { nombre: 'Gasto', filtro: 'nombrE_CUENTA' },
+    { nombre: 'Sucursal', filtro: 'nombrE_SUCURSAL' },
+    { nombre: 'Número Cuenta', filtro: 'numerO_CUENTA' },
+  ];
+
+  this.limiteGasto = false;
+
+  this.cuentaGasto = {
+    id: null,
+    iD_SUCURSAL: null,
+    iD_TIPO_GASTO: '',
+    iD_MONEDA: 'C',
+    subtipo: null,
+    tipo: null,
+    descripcioN_SUBTIPO: null,
+    nombrE_CUENTA: '',
+    numerO_CUENTA: '',
+    descripcion: '',
+    estado: 'A',
+    fechA_CREACION: new Date(),
+    fechA_EDICION: new Date(),
+    creadO_POR: 'sdeadmin',
+    editadO_POR: null,
+    predeterminado: 'N'
+  };
+
+  this.tiposGastos = [];
+  this.sucursales = [];
+  this.accordion = 'first';
+
+  this.limiteGeneral = {
+    id: null,
+    iD_CUENTA_GASTO: null, // Reset to null because cuentaGasto.id is null
+    iD_CATEGORIA: 'G',
+    iD_TIPO_LIMITE: 'G',
+    iD_USUARIO: null,
+    nombrE_LIMITE: null,
+    montO_LIMITE: 0,
+    porcentajE_TOLERANCIA: 0,
+    fechA_CREACION: new Date(),
+    fechA_EDICION: null,
+    creadO_POR: 'sdeuser',
+    editadO_POR: null
+  };
+
+  this.limitePorUsuario = {
+    id: null,
+    iD_CUENTA_GASTO: null, // Reset to null because cuentaGasto.id is null
+    iD_CATEGORIA: 'I',
+    iD_TIPO_LIMITE: 'M',
+    iD_USUARIO: null,
+    nombrE_LIMITE: null,
+    montO_LIMITE: 0,
+    porcentajE_TOLERANCIA: 0,
+    fechA_CREACION: new Date(),
+    fechA_EDICION: null,
+    creadO_POR: 'sdeuser',
+    editadO_POR: null
+  };
+
+  this.limites = [];
+  this.limitesPorUsuario = [];
+  this.eliminarLimitesGastosGenerales = [];
+
+  this.agregarLimiteGeneral = false;
+  this.agregarLimiteUsuario = false;
+
+  this.usuarios = [];
+  this.subtipos = [];
+  this.subtiposDB = [];
+
+  // Constants (not usually reset, but reassigning to ensure consistency)
+  this.rutaImagesTiposGastos = environment.rutaImagesTiposGastos;
+  this.companyDomainApi = environment.companyDomainApi;
+}
+
   async cargarSucursales(){
     let sucursales = await this.sucursalesService.syncGetSucursalesToPromise();
     this.sucursales = sucursales;
@@ -346,8 +437,10 @@ console.log('tiposGastos',tiposGastos)
     this.toggleMenu();
   }
   // Load user data
-  cargarDatos() {
+  async cargarDatos() {
+    this.resetear();
     this.alertasService.presentaLoading('Cargando datos...');
+    await this.cargarSubtipos();
     this.cuentasGastosSErvice.syncGetCompaniaCuentaGastosByIdToPromise('ISLENA').then(
       async (res) => {
         await this.alertasService.loadingDissmiss();
@@ -366,10 +459,25 @@ console.log('tiposGastos',tiposGastos)
       }
     );
   }
-
+async cargarSubtipos(){
+  let subtipos =  await this.cuentasGastosSErvice.syncGetSubtiposDocumentosCpToPromise();
+  this.subtiposDB =  subtipos;
+  this.subtipos =  subtipos.map ((item) => ({
+    value:item.subtipo,
+    label:item.descripcion
+  }))
+      console.log('subtiposDB',this.subtiposDB);
+      console.log('subtipos',this.subtipos);
+}
   // Lifecycle hook when the page is about to enter
   ionViewWillEnter() {
     this.cargarDatos();
+  }
+  updateSubTipo($event){
+    this.cuentaGasto.subtipo =  $event.value;
+    let subtipo = this.subtiposDB.find( s => s.subtipo == this.cuentaGasto.subtipo);
+    this.cuentaGasto.descripcioN_SUBTIPO =  subtipo.descripcion;
+    console.log(subtipo,'subtipo', this.subtipos, this.cuentaGasto)
   }
 
   // Update filter based on user input
@@ -387,7 +495,7 @@ console.log('tiposGastos',tiposGastos)
       this.data.filter((e) => e.seleccionado == true).length > 0
         ? this.data.filter((e) => e.seleccionado == true)
         : this.data,
-      'ControlUsuarios'
+      'CuentasGastos'
     );
   }
 
@@ -400,11 +508,15 @@ console.log('tiposGastos',tiposGastos)
   async editarElemento(row) {
 
     this.resetearDatos();
+    console.log('row',row)
     this.cuentaGasto = {
       id: row.cuentA_ID,
       iD_SUCURSAL:row.iD_SUCURSAL,
       iD_TIPO_GASTO:row.gasto,
       iD_MONEDA:row.iD_MONEDA,
+      tipo:row.tipo,
+      descripcioN_SUBTIPO: row.descripcioN_SUBTIPO,
+      subtipo:row.subtipo,
       nombrE_CUENTA:row.nombrE_CUENTA,
       numerO_CUENTA:row.numerO_CUENTA,
       descripcion:row.descripcion,

@@ -54,6 +54,19 @@ export class DepartamentosService {
 
   }
 
+    private postDepartamentos(departamentos:any){
+    const URL = this.getAPI('post/departamentos');
+    const options = {
+      headers: {
+        'Content-Type':'application/json',
+        'Accept':'application/json',
+        'Access-Control':'*'
+      }
+    }
+    return this.http.post(URL, departamentos, options);
+
+  }
+
 
   private putDepartamento(departamento:Departamentos){
     let URL = this.getAPI(environment.putDepartamento);
@@ -94,6 +107,12 @@ export class DepartamentosService {
   syncPostDepartamentoToPromise(departamento:Departamentos){
     return this.postDepartamento(departamento).toPromise();
   }
+    syncPostDepartamentosToPromise(departamentos:any){
+    return this.postDepartamentos(departamentos).toPromise();
+  }
+
+
+
   syncPutDepartamentoToPromise(departamento:Departamentos){
     return this.putDepartamento(departamento).toPromise();
   }

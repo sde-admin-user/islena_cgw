@@ -181,7 +181,7 @@ textarea {
   align-items: center !important;
 }
 .select2-container--default .select2-results > .select2-results__options {
-  max-height: 100px !important;
+  max-height: 150px !important;
 
 
 }
@@ -802,7 +802,6 @@ ion-modal.ui-modal {
   align-items: center !important;
   border: none !important;
   background-color: transparent !important;
-  z-index: 99999!important;;
 }
 .select2-container .select2-selection--single {
   height: 46px !important;
@@ -832,4 +831,38 @@ ion-modal.ui-modal {
   color: var(--ion-color-dark);
   background-color: var(--ion-color-light) !important;
   z-index: 99999!important;;
+}
+
+
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-badge.pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.canceled {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.status-badge.completed {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.swal2-show-file {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 100% !important;
+  height: 100vh !important;
+  max-width: none;
+  max-height: none;
 }
